@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Career Guidance Platform – Frontend
+
+## Overview
+
+This project is the frontend of an AI-powered university guidance platform designed to help students make better academic decisions.
+
+The system provides:
+
+* Adaptive questionnaires
+* Personalized career recommendations
+* Dropout risk visualization
+
+Built with modern web technologies, the application focuses on user experience, performance, and scalability.
+
+---
+
+## Tech Stack
+
+* Next.js (App Router)
+* TypeScript
+* Tailwind CSS
+* ShadCN UI
+* React Hook Form
+* Zod
+
+---
+
+## Features
+
+* Interactive and adaptive questionnaire system
+* Dynamic question rendering
+* Real-time progress tracking
+* Results dashboard with recommendations
+* Clean and responsive UI
+* Integration with backend AI services
+
+---
+
+## Project Structure
+
+/app → pages and routes
+/components → reusable UI components
+/services → API communication
+/hooks → custom hooks
+/types → TypeScript types
+
+---
+
+## How It Works
+
+1. The user starts the assessment
+2. Answers are collected progressively
+3. Data is sent to the backend API
+4. Results are displayed with visual insights
+
+---
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project is optimized for deployment on Vercel.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Purpose
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is part of a university research initiative focused on reducing student dropout rates using artificial intelligence.
