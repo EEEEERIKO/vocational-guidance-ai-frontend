@@ -2,8 +2,11 @@
 
 :root {
   --background: #060e20;
+  --foreground: #dee5ff;
   --on-background: #dee5ff;
   --on-surface-variant: #9baad6;
+  --card: #0c1934;
+  --card-foreground: #dee5ff;
   --surface: #060e20;
   --surface-container-low: #081329;
   --surface-container: #0c1934;
@@ -12,8 +15,21 @@
   --surface-variant: #142449;
   --outline-variant: #38476d;
   --primary: #699cff;
+  --primary-foreground: #000311;
   --primary-container: #4388fd;
   --secondary: #ddb7ff;
+  --secondary-foreground: #060e20;
+  --muted: #142449;
+  --muted-foreground: #9baad6;
+  --accent: #142449;
+  --accent-foreground: #dee5ff;
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+  --border: #38476d;
+  --input: #101e3e;
+  --input-background: #101e3e;
+  --ring: #699cff;
+  --radius: 0.75rem;
   --tertiary: #7de9ff;
   --tertiary-container: #3adffa;
   --on-tertiary-container: #004b56;
@@ -22,7 +38,10 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-foreground: var(--foreground);
   --color-on-background: var(--on-background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-on-surface-variant: var(--on-surface-variant);
   --color-surface: var(--surface);
   --color-surface-container-low: var(--surface-container-low);
@@ -32,12 +51,28 @@
   --color-surface-variant: var(--surface-variant);
   --color-outline-variant: var(--outline-variant);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-primary-container: var(--primary-container);
   --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-ring: var(--ring);
   --color-tertiary: var(--tertiary);
   --color-tertiary-container: var(--tertiary-container);
   --color-on-tertiary-container: var(--on-tertiary-container);
   --color-on-primary-container: var(--on-primary-container);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-body);
   --font-headline: var(--font-headline);
 }

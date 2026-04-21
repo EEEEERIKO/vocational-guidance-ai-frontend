@@ -34,12 +34,12 @@ export function TopNavbar() {
         </div>
 
         <div className="flex items-center gap-2 md:gap-4">
-          <button className="px-4 py-2 font-medium text-slate-400 transition-colors hover:text-white">
+          <Link href="/login" className="px-4 py-2 font-medium text-slate-400 transition-colors hover:text-white">
             Login
-          </button>
-          <button className="rounded-full bg-gradient-to-r from-primary to-primary-container px-5 py-2.5 font-bold text-[#001e4a] transition-all hover:shadow-lg hover:shadow-primary/20 active:scale-95 md:px-6">
-            Register
-          </button>
+          </Link>
+          <Link href="/platform" className="rounded-full bg-gradient-to-r from-primary to-primary-container px-5 py-2.5 font-bold text-[#001e4a] transition-all hover:shadow-lg hover:shadow-primary/20 active:scale-95 md:px-6">
+            Plataforma
+          </Link>
         </div>
       </div>
     </nav>
