@@ -1,12 +1,50 @@
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
 import { motion } from "@/components/guidance/motion";
-import { Brain, Target, TrendingUp, Sparkles, CheckCircle2, Users, Award, Shield } from "lucide-react";
+import { Brain, Target, TrendingUp, Sparkles, CheckCircle2, Users, Award, Shield, ChevronDown, User, LogOut } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
 import { Card } from "@/components/guidance/ui/card";
+import { useRouter } from "next/navigation";
+import { clearSession, getStoredSession } from "@/lib/auth/sessionAuth";
 import Link from "next/link";
 
 export function Landing() {
   const navigate = useNavigate();
+  const router = useRouter();
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [displayName, setDisplayName] = useState("Usuario");
+
+  useEffect(() => {
+    const session = getStoredSession();
+    const user = session?.user;
+    const name = user?.name || user?.firstName || user?.email || "Usuario";
+    setDisplayName(name);
+  }, []);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  function handleProfile() {
+    setIsMenuOpen(false);
+    navigate("/dashboard");
+  }
+
+  function handleLogout() {
+    clearSession();
+    setIsMenuOpen(false);
+    router.push("/login");
+  }
+
+  const userInitial = displayName.trim().charAt(0).toUpperCase() || "U";
 
   return (
     <div className="min-h-screen">
@@ -33,13 +71,41 @@ export function Landing() {
               Testimonials
             </Link>
           </div>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <Link className="text-purple-200 hover:text-white text-sm sm:text-base px-2 sm:px-4" href="/login">
-              Login
-            </Link>
-            <Link className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-sm sm:text-base px-3 py-2 rounded-md text-white" href="/platform">
-              Plataforma
-            </Link>
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((current) => !current)}
+              className="flex items-center gap-3 rounded-xl border border-purple-500/20 bg-slate-800/50 px-3 py-2 transition-colors hover:bg-slate-800/70"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 text-sm font-bold text-white">
+                {userInitial}
+              </div>
+              <span className="max-w-[120px] truncate text-sm font-semibold text-white sm:max-w-none">
+                {displayName}
+              </span>
+              <ChevronDown className={`h-4 w-4 text-purple-200 transition-transform ${isMenuOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {isMenuOpen && (
+              <div className="absolute right-0 top-full z-50 mt-3 w-56 overflow-hidden rounded-2xl border border-purple-500/20 bg-slate-950/95 shadow-2xl shadow-black/30 backdrop-blur-xl">
+                <button
+                  type="button"
+                  onClick={handleProfile}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-white transition-colors hover:bg-white/5"
+                >
+                  <User className="h-4 w-4 text-purple-300" />
+                  Perfil
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-red-200 transition-colors hover:bg-red-500/10 hover:text-red-100"
+                >
+                  <LogOut className="h-4 w-4 text-red-300" />
+                  Cerrar sesión
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </motion.nav>

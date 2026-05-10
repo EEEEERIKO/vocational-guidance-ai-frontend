@@ -47,11 +47,11 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
             </Button>
           </div>
 
-          <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-800/50 border border-purple-500/20">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
+          <div className="flex items-center gap-3 rounded-xl border border-purple-500/20 bg-slate-800/50 px-4 py-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 text-sm font-bold text-white">
               MG
             </div>
-            <span className="text-white font-semibold">Maria Gonzalez</span>
+            <span className="font-semibold text-white">Maria Gonzalez</span>
           </div>
         </div>
       </div>

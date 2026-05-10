@@ -37,6 +37,12 @@ export function TopNavbar() {
           <Link href="/login" className="px-4 py-2 font-medium text-slate-400 transition-colors hover:text-white">
             Login
           </Link>
+          <Link
+            href="/login/register"
+            className="rounded-full border border-primary/30 px-4 py-2 font-medium text-primary transition-colors hover:bg-primary/10"
+          >
+            Crear cuenta
+          </Link>
           <Link href="/platform" className="rounded-full bg-gradient-to-r from-primary to-primary-container px-5 py-2.5 font-bold text-[#001e4a] transition-all hover:shadow-lg hover:shadow-primary/20 active:scale-95 md:px-6">
             Plataforma
           </Link>

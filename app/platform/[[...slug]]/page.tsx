@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { GuidanceApp } from "@/components/guidance/GuidanceApp";
-import { isAuthenticated } from "@/lib/auth/fakeAuth";
+import { clearSession, getStoredSession, isAuthenticated, setSession } from "@/lib/auth/sessionAuth";
+import { getCurrentUser } from "@/lib/auth/authApi";
 
 export default function PlatformPage() {
   const router = useRouter();
@@ -13,13 +14,28 @@ export default function PlatformPage() {
   const [authed, setAuthed] = useState(false);
 
   useEffect(() => {
-    const loggedIn = isAuthenticated();
-    setAuthed(loggedIn);
-    setAuthResolved(true);
+    const resolveAuth = async () => {
+      const storedSession = getStoredSession();
 
-    if (!loggedIn) {
-      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
-    }
+      if (!storedSession?.accessToken || !isAuthenticated()) {
+        clearSession();
+        setAuthed(false);
+        setAuthResolved(true);
+        router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+        return;
+      }
+
+      const currentUser = await getCurrentUser(storedSession.accessToken);
+
+      if (currentUser) {
+        setSession({ ...storedSession, user: currentUser });
+      }
+
+      setAuthed(true);
+      setAuthResolved(true);
+    };
+
+    resolveAuth();
   }, [pathname, router]);
 
   if (!authResolved || !authed) {
