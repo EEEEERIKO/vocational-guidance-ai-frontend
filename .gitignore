@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local oauth notes/config
+GOOGLE_OAUTH_SETUP.md
