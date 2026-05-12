@@ -101,12 +101,10 @@ export async function loginWithBackend(credentials: LoginCredentials): Promise<A
 }
 
 export async function registerWithBackend(payload: RegisterPayload): Promise<AuthSession> {
-  const normalizedLastName = payload.lastName.trim();
   const registerBody: BackendRegisterPayload = {
-    name: payload.firstName.trim(),
+    name: `${payload.firstName.trim()} ${payload.lastName.trim()}`,
     email: payload.email.trim().toLowerCase(),
     password: payload.password,
-    ...(normalizedLastName ? { lastName: normalizedLastName, apellido: normalizedLastName } : {}),
   };
 
   const responsePayload = await requestAuth<AuthResponse>(REGISTER_PATH, registerBody);

@@ -405,7 +405,7 @@ export function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                name: "María González",
+                name: "Estudiante de Ingeniería",
                 role: "Estudiante de Ingeniería",
                 content: "PathFinder me ayudó a descubrir que mi pasión era la ingeniería de software. ¡Ahora estoy en mi segundo año y me encanta!",
                 rating: 5,

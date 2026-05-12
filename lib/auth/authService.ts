@@ -1,0 +1,103 @@
+import { loginWithBackend, registerWithBackend } from "./authApi";
+import { clearSession, getStoredSession, setSession } from "./sessionAuth";
+import type { AuthSession, AuthUser } from "./sessionAuth";
+
+export type { AuthUser, AuthSession };
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export interface RegisterCredentials {
+  name: string;
+  email: string;
+  password: string;
+}
+
+const AUTH_TOKEN_KEY = "accessToken";
+const AUTH_USER_KEY = "authUser";
+
+class AuthService {
+  /**
+   * Hacer login con email y password
+   */
+  async login(credentials: LoginCredentials): Promise<AuthSession> {
+    const session = await loginWithBackend(credentials);
+    this.setAuthData(session);
+    return session;
+  }
+
+  /**
+   * Registrarse con nombre, email y password
+   */
+  async register(credentials: RegisterCredentials): Promise<AuthSession> {
+    const session = await registerWithBackend({
+      firstName: credentials.name,
+      lastName: "",
+      email: credentials.email,
+      password: credentials.password,
+      confirmPassword: credentials.password,
+    });
+    this.setAuthData(session);
+    return session;
+  }
+
+  /**
+   * Hacer logout y limpiar datos locales
+   */
+  logout(): void {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.removeItem(AUTH_USER_KEY);
+    }
+    clearSession();
+  }
+
+  /**
+   * Obtener el token JWT almacenado
+   */
+  getToken(): string | null {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem(AUTH_TOKEN_KEY) || getStoredSession()?.accessToken || null;
+  }
+
+  /**
+   * Obtener datos del usuario autenticado
+   */
+  getUser(): AuthUser | null {
+    if (typeof window === "undefined") return null;
+    const userStr = localStorage.getItem(AUTH_USER_KEY);
+    if (!userStr) {
+      return getStoredSession()?.user || null;
+    }
+    try {
+      return JSON.parse(userStr);
+    } catch {
+      return getStoredSession()?.user || null;
+    }
+  }
+
+  /**
+   * Verificar si está autenticado
+   */
+  isAuthenticated(): boolean {
+    return !!this.getToken();
+  }
+
+  /**
+   * Guardar datos de autenticación en localStorage
+   */
+  private setAuthData(session: AuthSession): void {
+    if (typeof window === "undefined") return;
+    setSession(session);
+    if (session.accessToken) {
+      localStorage.setItem(AUTH_TOKEN_KEY, session.accessToken);
+    }
+    if (session.user) {
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(session.user));
+    }
+  }
+}
+
+export const authService = new AuthService();

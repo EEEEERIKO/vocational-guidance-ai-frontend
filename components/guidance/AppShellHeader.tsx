@@ -1,7 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
+import { useRouter } from "next/navigation";
+import { authService, AuthUser } from "@/lib/auth/authService";
 import { Button } from "@/components/guidance/ui/button";
+import { LogOut } from "lucide-react";
 
 type AppShellHeaderProps = {
   active: "dashboard" | "results" | "risk";
@@ -9,6 +13,28 @@ type AppShellHeaderProps = {
 
 export function AppShellHeader({ active }: AppShellHeaderProps) {
   const navigate = useNavigate();
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  useEffect(() => {
+    const authUser = authService.getUser();
+    setUser(authUser);
+  }, []);
+
+  const handleLogout = () => {
+    authService.logout();
+    router.push("/login");
+  };
+
+  const getInitials = (value: string) => {
+    return value
+      .split("@")[0]
+      .split(/[._-]/)
+      .map((part) => part[0]?.toUpperCase())
+      .join("")
+      .slice(0, 2);
+  };
 
   const activeClass = "bg-slate-800/60 text-white";
   const inactiveClass = "text-purple-300 hover:text-white";
@@ -47,11 +73,34 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
             </Button>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-purple-500/20 bg-slate-800/50 px-4 py-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 text-sm font-bold text-white">
-              MG
-            </div>
-            <span className="font-semibold text-white">Maria Gonzalez</span>
+          <div className="relative">
+            <button
+              onClick={() => setShowDropdown(!showDropdown)}
+              className="flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-800/50 border border-purple-500/20 hover:border-purple-500/40 transition-all cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
+                {user ? getInitials(user.name || user.email || "Usuario") : "U"}
+              </div>
+              <div className="hidden sm:block">
+                <div className="text-white font-semibold text-sm">{user?.name || user?.email || "Usuario"}</div>
+                <div className="text-purple-300/70 text-xs">{user?.role || "user"}</div>
+              </div>
+            </button>
+
+            {showDropdown && (
+              <div className="absolute right-0 mt-2 w-48 bg-slate-900 border border-purple-500/20 rounded-xl shadow-lg overflow-hidden">
+                <div className="px-4 py-3 border-b border-purple-500/20">
+                  <p className="text-white font-semibold text-sm">{user?.name || user?.email || "Usuario"}</p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-2 px-4 py-3 text-red-400 hover:bg-red-500/10 transition-colors text-sm"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Cerrar sesión
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 // API Client para conectar con el backend
 // Use NEXT_PUBLIC_BACKEND_URL en .env.local si necesitas cambiar la URL
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3000/api";
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3001/api";
 
 // Crear o autenticar un usuario
 export async function apiAuthUser(email: string) {
