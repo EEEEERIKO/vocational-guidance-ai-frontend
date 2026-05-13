@@ -8,7 +8,7 @@ import { Button } from "@/components/guidance/ui/button";
 import { LogOut } from "lucide-react";
 
 type AppShellHeaderProps = {
-  active: "dashboard" | "results" | "risk";
+  active: "dashboard" | "results" | "risk" | "chaside";
 };
 
 export function AppShellHeader({ active }: AppShellHeaderProps) {
@@ -63,6 +63,13 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
               className={active === "results" ? activeClass : inactiveClass}
             >
               Resultados
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => navigate("/chaside")}
+              className={active === "chaside" ? activeClass : inactiveClass}
+            >
+              CHASIDE
             </Button>
             <Button
               variant="ghost"

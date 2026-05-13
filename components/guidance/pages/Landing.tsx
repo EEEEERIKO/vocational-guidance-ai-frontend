@@ -407,7 +407,7 @@ export function Landing() {
               {
                 name: "Estudiante de Ingeniería",
                 role: "Estudiante de Ingeniería",
-                content: "PathFinder me ayudó a descubrir que mi pasión era la ingeniería de software. ¡Ahora estoy en mi segundo año y me encanta!",
+                content: "OrientaAI me ayudó a descubrir que mi pasión era la ingeniería de software. ¡Ahora estoy en mi segundo año y me encanta!",
                 rating: 5,
               },
               {

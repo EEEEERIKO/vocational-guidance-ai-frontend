@@ -1,6 +1,7 @@
 "use client";
 
 import { Dashboard } from "@/components/guidance/pages/Dashboard";
+import { ChasideTest } from "@/components/guidance/pages/ChasideTest";
 import { DropoutRisk } from "@/components/guidance/pages/DropoutRisk";
 import { Landing } from "@/components/guidance/pages/Landing";
 import { NotFound } from "@/components/guidance/pages/NotFound";
@@ -21,9 +22,10 @@ export function GuidanceApp({ slug }: GuidanceAppProps) {
       {route === "onboarding" && <Onboarding />}
       {route === "questionnaire" && <Questionnaire />}
       {route === "results" && <Results />}
+      {route === "chaside" && <ChasideTest />}
       {route === "dropout-risk" && <DropoutRisk />}
       {route === "dashboard" && <Dashboard />}
-      {!["", "onboarding", "questionnaire", "results", "dropout-risk", "dashboard"].includes(route) && <NotFound />}
+      {!["", "onboarding", "questionnaire", "chaside", "results", "dropout-risk", "dashboard"].includes(route) && <NotFound />}
     </div>
   );
 }

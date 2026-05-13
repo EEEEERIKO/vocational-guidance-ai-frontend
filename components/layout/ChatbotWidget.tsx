@@ -1,0 +1,261 @@
+"use client";
+
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Link2, Loader2, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { Button } from "@/components/guidance/ui/button";
+import { authService } from "@/lib/auth/authService";
+import { sendVocationalChatMessage } from "@/lib/chasideApi";
+import { usePathname } from "next/navigation";
+
+type ChatMessage = {
+  id: string;
+  role: "assistant" | "user";
+  content: string;
+};
+
+type ChatBubbleProps = {
+  message: ChatMessage;
+  shouldAnimate?: boolean;
+  onAnimationEnd?: () => void;
+};
+
+function ChatBubble({ message, shouldAnimate = false, onAnimationEnd }: ChatBubbleProps) {
+  const [displayedContent, setDisplayedContent] = useState(
+    message.role === "assistant" && shouldAnimate ? "" : message.content,
+  );
+
+  useEffect(() => {
+    if (message.role !== "assistant" || !shouldAnimate) {
+      setDisplayedContent(message.content);
+      return;
+    }
+
+    setDisplayedContent("");
+
+    let index = 0;
+    const text = message.content;
+    const timer = window.setInterval(() => {
+      index += 1;
+      setDisplayedContent(text.slice(0, index));
+
+      if (index >= text.length) {
+        window.clearInterval(timer);
+        onAnimationEnd?.();
+      }
+    }, 18);
+
+    return () => window.clearInterval(timer);
+  }, [message.content, message.role, onAnimationEnd, shouldAnimate]);
+
+  return (
+    <div
+      className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+        message.role === "assistant"
+          ? "mr-auto border border-outline-variant/60 bg-surface-container-low text-on-background"
+          : "ml-auto bg-gradient-to-r from-primary to-tertiary text-[#021026]"
+      }`}
+    >
+      {displayedContent}
+      {message.role === "assistant" && shouldAnimate && displayedContent.length < message.content.length ? (
+        <span className="ml-1 inline-block animate-pulse text-tertiary">|</span>
+      ) : null}
+    </div>
+  );
+}
+
+export function ChatbotWidget() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: "assistant-welcome",
+      role: "assistant",
+      content:
+        "Hola. Soy tu asistente vocacional. Puedo ayudarte a interpretar tus resultados, comparar carreras y aterrizar tu perfil a opciones de estudio.",
+    },
+  ]);
+  const [input, setInput] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+  const [canChat, setCanChat] = useState(false);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setTypingMessageId(null);
+        setIsOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    setCanChat(authService.isAuthenticated());
+  }, [pathname, isOpen]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isOpen]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedMessage = input.trim();
+
+    if (!trimmedMessage || isSending) {
+      return;
+    }
+
+    if (!canChat) {
+      setError("Inicia sesión para usar el chat vocacional con tus resultados.");
+      return;
+    }
+
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: trimmedMessage,
+    };
+
+    setMessages((current) => [...current, userMessage]);
+    setInput("");
+    setError(null);
+    setIsSending(true);
+
+    try {
+      const response = await sendVocationalChatMessage({ message: trimmedMessage });
+      const assistantMessageId = crypto.randomUUID();
+
+      setMessages((current) => [
+        ...current,
+        {
+          id: assistantMessageId,
+          role: "assistant",
+          content: response.answer,
+        },
+      ]);
+      setTypingMessageId(assistantMessageId);
+    } catch (chatError) {
+      const message = chatError instanceof Error ? chatError.message : "No pudimos responder en este momento.";
+      setError(message);
+      const assistantMessageId = crypto.randomUUID();
+      setMessages((current) => [
+        ...current,
+        {
+          id: assistantMessageId,
+          role: "assistant",
+          content:
+            "Ahora mismo no pude consultar tus resultados. Vuelve a intentar en unos segundos o completa tu evaluación si todavía no tienes datos.",
+        },
+      ]);
+      setTypingMessageId(assistantMessageId);
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  return (
+    <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+      {isOpen ? (
+        <div className="w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden rounded-3xl border border-primary/20 bg-surface-container/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
+          <div className="flex items-start justify-between gap-4 border-b border-outline-variant/50 px-5 py-4">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <Sparkles className="h-4 w-4 text-tertiary" />
+                Chat vocacional
+              </div>
+              <p className="mt-1 text-xs text-on-surface-variant">
+                {canChat ? "Usa tus resultados reales para responder" : "Inicia sesión para usar tus resultados"}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTypingMessageId(null);
+                setIsOpen(false);
+              }}
+              className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-white"
+              aria-label="Cerrar chat"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex max-h-[70vh] flex-col">
+            <div className="space-y-3 overflow-y-auto px-5 py-5 no-scrollbar">
+              {!canChat ? (
+                <div className="rounded-2xl border border-amber-400/20 bg-amber-500/10 p-4 text-sm text-amber-100">
+                  Necesitas iniciar sesión para que este chat use tu historial vocacional y tus resultados.
+                  <a href="/login" className="mt-2 flex items-center gap-2 font-semibold text-amber-200 underline underline-offset-4">
+                    <Link2 className="h-4 w-4" />
+                    Ir al login
+                  </a>
+                </div>
+              ) : null}
+
+              <div className="rounded-2xl border border-primary/15 bg-surface-container-high/70 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">Enfoque</p>
+                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                  Solo respondo sobre orientación vocacional y uso el contexto de tus resultados para darte recomendaciones y comparaciones útiles.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {messages.map((message) => (
+                  <ChatBubble
+                    key={message.id}
+                    message={message}
+                    shouldAnimate={message.role === "assistant" && typingMessageId === message.id}
+                    onAnimationEnd={() => {
+                      setTypingMessageId((current) => (current === message.id ? null : current));
+                    }}
+                  />
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
+            </div>
+
+            <div className="border-t border-outline-variant/50 px-4 py-4">
+              {error ? (
+                <p className="mb-3 text-xs text-red-300">{error}</p>
+              ) : null}
+              <form onSubmit={handleSubmit} className="flex items-end gap-2">
+                <textarea
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  placeholder={canChat ? "Pregúntame sobre carreras, fortalezas o tu resultado..." : "Inicia sesión para consultar tu perfil vocacional"}
+                  className="min-h-12 max-h-32 flex-1 resize-none rounded-2xl border border-outline-variant bg-surface-container-high px-4 py-3 text-sm text-white outline-none placeholder:text-on-surface-variant/70 focus:border-primary disabled:opacity-50"
+                  disabled={!canChat || isSending}
+                  rows={2}
+                />
+                <Button
+                  type="submit"
+                  disabled={!canChat || isSending || !input.trim()}
+                  className="h-12 rounded-2xl bg-gradient-to-r from-primary to-tertiary px-4 text-[#021026] disabled:opacity-50"
+                >
+                  {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </Button>
+              </form>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <Button
+        type="button"
+        onClick={() => {
+          setTypingMessageId(null);
+          setIsOpen((value) => !value);
+        }}
+        className="h-14 rounded-full border border-primary/25 bg-gradient-to-r from-primary to-tertiary px-5 text-sm font-semibold text-[#021026] shadow-xl shadow-primary/25 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-primary/30"
+      >
+        <MessageCircle className="h-5 w-5" />
+        Chat vocacional
+      </Button>
+    </div>
+  );
+}

@@ -31,7 +31,11 @@ class ApiClient {
     const { noAuth = false, ...init } = options;
 
     const headers = new Headers(init.headers);
-    headers.set("Content-Type", "application/json");
+    const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
+
+    if (!isFormData) {
+      headers.set("Content-Type", "application/json");
+    }
 
     // Agregar JWT si no es una ruta pública
     if (!noAuth) {
@@ -67,10 +71,12 @@ class ApiClient {
     body?: unknown,
     options?: RequestOptions
   ): Promise<T> {
+    const requestBody = body instanceof FormData ? body : body ? JSON.stringify(body) : undefined;
+
     return this.request<T>(endpoint, {
       ...options,
       method: "POST",
-      body: body ? JSON.stringify(body) : undefined,
+      body: requestBody,
     });
   }
 
@@ -79,10 +85,24 @@ class ApiClient {
     body?: unknown,
     options?: RequestOptions
   ): Promise<T> {
+    const requestBody = body instanceof FormData ? body : body ? JSON.stringify(body) : undefined;
+
     return this.request<T>(endpoint, {
       ...options,
       method: "PUT",
-      body: body ? JSON.stringify(body) : undefined,
+      body: requestBody,
+    });
+  }
+
+  async postFormData<T>(
+    endpoint: string,
+    body: FormData,
+    options?: RequestOptions
+  ): Promise<T> {
+    return this.request<T>(endpoint, {
+      ...options,
+      method: "POST",
+      body,
     });
   }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
 import { motion } from "@/components/guidance/motion";
 import { AppShellHeader } from "@/components/guidance/AppShellHeader";
@@ -16,6 +16,9 @@ import {
   Plus,
   ArrowRight,
   Eye,
+  ClipboardList,
+  Upload,
+  BadgeCheck,
 } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
 import { Card } from "@/components/guidance/ui/card";
@@ -27,6 +30,11 @@ import {
   parseAssessmentAnalysis,
   type AssessmentRecord,
 } from "@/lib/assessmentApi";
+import {
+  analyzeIcfesReport,
+  getLatestIcfesReport,
+  type IcfesAnalysisRecord,
+} from "@/lib/icfesApi";
 
 type HistoryItem = {
   id: string;
@@ -54,12 +62,22 @@ export function Dashboard() {
   const [assessments, setAssessments] = useState<AssessmentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [icfesFile, setIcfesFile] = useState<File | null>(null);
+  const [icfesFileName, setIcfesFileName] = useState("");
+  const [icfesAnalysis, setIcfesAnalysis] = useState<IcfesAnalysisRecord | null>(null);
+  const [icfesLoading, setIcfesLoading] = useState(false);
+  const [icfesError, setIcfesError] = useState("");
 
   useEffect(() => {
     const loadAssessments = async () => {
       try {
-        const data = await getMyAssessments();
-        setAssessments(data);
+        const [assessmentData, icfesData] = await Promise.all([
+          getMyAssessments(),
+          getLatestIcfesReport().catch(() => null),
+        ]);
+
+        setAssessments(assessmentData);
+        setIcfesAnalysis(icfesData);
       } catch {
         setError("No pudimos cargar tu historial de evaluaciones.");
       } finally {
@@ -125,6 +143,33 @@ export function Dashboard() {
     },
   ];
 
+  const handleIcfesFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    setIcfesFile(file ?? null);
+    setIcfesFileName(file?.name ?? "");
+    setIcfesError("");
+  };
+
+  const handleIcfesUpload = async () => {
+    if (!icfesFile) {
+      setIcfesError("Selecciona un PDF de ICFES antes de analizarlo.");
+      return;
+    }
+
+    try {
+      setIcfesLoading(true);
+      setIcfesError("");
+      const report = await analyzeIcfesReport(icfesFile);
+      setIcfesAnalysis(report);
+      setIcfesFile(null);
+      setIcfesFileName("");
+    } catch (uploadError) {
+      setIcfesError(uploadError instanceof Error ? uploadError.message : "No pudimos analizar tu PDF de ICFES.");
+    } finally {
+      setIcfesLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen">
       <AppShellHeader active="dashboard" />
@@ -179,7 +224,7 @@ export function Dashboard() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12"
         >
           <Card
             className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-xl border-purple-500/30 p-8 rounded-2xl hover:border-purple-500/50 transition-all cursor-pointer group"
@@ -215,6 +260,23 @@ export function Dashboard() {
             </div>
           </Card>
 
+          <Card
+            className="bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 backdrop-blur-xl border-emerald-500/30 p-8 rounded-2xl hover:border-emerald-500/50 transition-all cursor-pointer group"
+            onClick={() => navigate("/chaside")}
+          >
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <ClipboardList className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="text-xl font-semibold text-white mb-2">Hacer Test CHASIDE</h3>
+            <p className="text-sm text-purple-200/70 mb-4">
+              Completa el test clásico para guardar un análisis vocacional en tu historial.
+            </p>
+            <div className="flex items-center text-emerald-300 group-hover:text-white transition-colors">
+              <span className="text-sm font-semibold">Iniciar test</span>
+              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </Card>
+
           <Card className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 backdrop-blur-xl border-yellow-500/30 p-8 rounded-2xl hover:border-yellow-500/50 transition-all cursor-pointer group">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
               <AlertTriangle className="w-6 h-6 text-white" />
@@ -226,6 +288,127 @@ export function Dashboard() {
             <div className="flex items-center text-yellow-300 group-hover:text-white transition-colors">
               <span className="text-sm font-semibold">Próximamente</span>
             </div>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 backdrop-blur-xl border-cyan-500/30 p-8 rounded-2xl hover:border-cyan-500/50 transition-all group md:col-span-2 xl:col-span-4">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <Upload className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-semibold text-white mb-2">Sube aquí tus ICFES</h3>
+                <p className="text-sm md:text-base text-cyan-100/80 leading-relaxed">
+                  Este apartado analiza tu PDF de ICFES en memoria, guarda solo el resumen útil y afina tus recomendaciones de carrera con tu puntaje real.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-cyan-100/80">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5">
+                    <BadgeCheck className="w-4 h-4" />
+                    Solo PDF del reporte
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5">
+                    <BadgeCheck className="w-4 h-4" />
+                    Sin guardar el archivo completo
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-950/30 p-5 lg:min-w-[300px]">
+                <label
+                  htmlFor="icfes-upload"
+                  className="cursor-pointer rounded-xl border border-dashed border-cyan-400/40 bg-cyan-500/10 px-4 py-5 text-center text-sm text-cyan-100 transition-colors hover:border-cyan-300 hover:bg-cyan-500/15"
+                >
+                  <Upload className="mx-auto mb-2 h-5 w-5" />
+                  Haz clic para seleccionar tu archivo
+                </label>
+                <input
+                  id="icfes-upload"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="hidden"
+                  onChange={handleIcfesFileChange}
+                />
+                <div className="min-h-10 rounded-xl border border-white/10 bg-slate-900/40 px-4 py-3 text-sm text-purple-100/80">
+                  {icfesFileName ? `Archivo listo: ${icfesFileName}` : "Todavía no has seleccionado ningún archivo."}
+                </div>
+                <Button
+                  onClick={handleIcfesUpload}
+                  disabled={icfesLoading || !icfesFile}
+                  className="bg-gradient-to-r from-cyan-500 to-emerald-500 text-white hover:from-cyan-600 hover:to-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {icfesLoading ? "Analizando PDF..." : "Analizar ICFES"}
+                </Button>
+                {icfesError && <p className="text-sm text-red-200">{icfesError}</p>}
+              </div>
+            </div>
+
+            {icfesAnalysis ? (
+              <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
+                  <div className="text-sm text-cyan-100/70 mb-2">Puntaje global</div>
+                  <div className="text-4xl font-bold text-white mb-2">{icfesAnalysis.globalScore}</div>
+                  <div className="text-sm text-cyan-100/70">
+                    {icfesAnalysis.globalPercentile !== null
+                      ? `Percentil nacional ${icfesAnalysis.globalPercentile}`
+                      : "Percentil nacional no identificado"}
+                  </div>
+                  <div className="mt-4 text-sm text-purple-100/80">
+                    {icfesAnalysis.summary}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
+                  <div className="text-sm text-cyan-100/70 mb-4">Fortalezas</div>
+                  <div className="space-y-3">
+                    {icfesAnalysis.strengths.map((item) => (
+                      <div key={item.subject} className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3">
+                        <div className="flex items-center justify-between gap-4">
+                          <div>
+                            <div className="font-semibold text-white">{item.subject}</div>
+                            <div className="text-sm text-emerald-100/80">{item.insight}</div>
+                          </div>
+                          <div className="text-right text-sm text-emerald-200">
+                            <div className="font-bold">{item.score}/100</div>
+                            <div>{item.percentile !== null ? `P${item.percentile}` : 'Sin percentil'}</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
+                  <div className="text-sm text-cyan-100/70 mb-4">Flaquezas y enfoque</div>
+                  <div className="space-y-3">
+                    {icfesAnalysis.weaknesses.map((item) => (
+                      <div key={item.subject} className="rounded-xl border border-orange-400/20 bg-orange-500/10 p-3">
+                        <div className="flex items-center justify-between gap-4">
+                          <div>
+                            <div className="font-semibold text-white">{item.subject}</div>
+                            <div className="text-sm text-orange-100/80">{item.insight}</div>
+                          </div>
+                          <div className="text-right text-sm text-orange-200">
+                            <div className="font-bold">{item.score}/100</div>
+                            <div>{item.percentile !== null ? `P${item.percentile}` : 'Sin percentil'}</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 rounded-xl border border-white/10 bg-slate-900/40 p-4">
+                    <div className="text-sm font-semibold text-white mb-2">Recomendaciones</div>
+                    <ul className="space-y-2 text-sm text-purple-100/80">
+                      {icfesAnalysis.recommendations.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-8 rounded-2xl border border-white/10 bg-slate-950/20 p-5 text-sm text-cyan-100/75">
+                Sube tu PDF de ICFES para obtener un resumen seguro con fortalezas, flaquezas y recomendaciones de carrera.
+              </div>
+            )}
           </Card>
         </motion.div>
 

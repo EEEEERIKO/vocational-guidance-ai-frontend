@@ -110,6 +110,38 @@ export function DropoutRisk() {
           </p>
         </motion.div>
 
+        {/* Development notice */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mb-12"
+        >
+          <Card className="border border-amber-400/20 bg-amber-500/10 p-6 rounded-3xl backdrop-blur-xl">
+            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">
+                    En desarrollo
+                  </p>
+                  <h2 className="mt-1 text-lg font-semibold text-white">
+                    Esta sección todavía no usa datos reales
+                  </h2>
+                  <p className="mt-2 max-w-3xl text-sm leading-relaxed text-purple-100/80">
+                    Los resultados mostrados aquí son solo de demostración. Aún no están conectados con datos reales del usuario ni con un modelo final de análisis, así que no deben interpretarse como un diagnóstico definitivo.
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-amber-300/20 bg-black/10 px-4 py-3 text-sm text-amber-100/90">
+                Información provisional
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+
         {/* Risk Level Card */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}

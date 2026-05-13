@@ -479,7 +479,7 @@ function detectAdaptiveRoute(answers: Record<number, unknown>, questionId: numbe
 
 function getQuestionLabel(questionId: number): QuestionPhase {
   if (questionId <= 6) {
-    return BASE_QUESTIONS[questionId - 1].phase;
+    return BASE_QUESTIONS[questionId - 1]?.phase ?? "Conociendo tu perfil";
   }
 
   if (questionId <= 8) return "Analizando habilidades";
@@ -489,23 +489,23 @@ function getQuestionLabel(questionId: number): QuestionPhase {
 }
 
 function buildAdaptiveQuestion(questionId: number, answers: Record<number, unknown>): Question {
-  const baseQuestion = BASE_QUESTIONS[questionId - 1];
+  const baseQuestion = BASE_QUESTIONS[questionId - 1] ?? BASE_QUESTIONS[0];
 
-  if (questionId <= 6 || !baseQuestion) {
+  if (questionId <= 6) {
     return baseQuestion;
   }
 
   const route = detectAdaptiveRoute(answers, questionId);
-  const routeContent = JOURNEY_CONTENT[route][questionId];
+  const routeContent = JOURNEY_CONTENT[route]?.[questionId];
 
   return {
     ...baseQuestion,
     phase: getQuestionLabel(questionId),
-    type: routeContent.type ?? baseQuestion.type,
-    question: routeContent.question ?? baseQuestion.question,
-    options: routeContent.options ?? baseQuestion.options,
-    aiHint: routeContent.aiHint ?? baseQuestion.aiHint,
-    sliderLabel: routeContent.sliderLabel ?? baseQuestion.sliderLabel,
+    type: routeContent?.type ?? baseQuestion.type,
+    question: routeContent?.question ?? baseQuestion.question,
+    options: routeContent?.options ?? baseQuestion.options,
+    aiHint: routeContent?.aiHint ?? baseQuestion.aiHint,
+    sliderLabel: routeContent?.sliderLabel ?? baseQuestion.sliderLabel,
   };
 }
 
@@ -521,10 +521,11 @@ export function Questionnaire() {
   const [multiSelectValue, setMultiSelectValue] = useState<string[]>([]);
   const [submissionError, setSubmissionError] = useState("");
 
-  const baseQuestion = BASE_QUESTIONS[currentQuestionIndex];
+  const safeQuestionIndex = Math.min(currentQuestionIndex, BASE_QUESTIONS.length - 1);
+  const baseQuestion = BASE_QUESTIONS[safeQuestionIndex] ?? BASE_QUESTIONS[0];
   const currentQuestion = useMemo(
-    () => buildAdaptiveQuestion(currentQuestionIndex + 1, answers),
-    [answers, currentQuestionIndex],
+    () => buildAdaptiveQuestion(safeQuestionIndex + 1, answers),
+    [answers, safeQuestionIndex],
   );
 
   const phaseOrder: QuestionPhase[] = [
@@ -534,8 +535,9 @@ export function Questionnaire() {
     "Profundizando motivación",
     "IA adaptativa",
   ];
-  const phaseIndex = phaseOrder.indexOf(currentQuestion.phase);
-  const phaseInfo = PHASE_COPY[currentQuestion.phase];
+  const phase = currentQuestion?.phase ?? "Conociendo tu perfil";
+  const phaseIndex = phaseOrder.indexOf(phase);
+  const phaseInfo = PHASE_COPY[phase] ?? PHASE_COPY["Conociendo tu perfil"];
   const progress = ((currentQuestionIndex + 1) / BASE_QUESTIONS.length) * 100;
 
   useEffect(() => {
