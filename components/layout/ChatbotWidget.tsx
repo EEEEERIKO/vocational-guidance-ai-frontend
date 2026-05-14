@@ -221,14 +221,14 @@ export function ChatbotWidget() {
             </div>
 
             <div className="flex items-center gap-1">
-              {canChat && conversationHistory.length > 0 && (
+              {canChat && (
                 <button
                   type="button"
                   onClick={() => setShowHistory(!showHistory)}
-                  className="rounded-full p-2 text-on-surface-variant transition-colors hover:text-tertiary text-lg"
+                  className="rounded-full p-1 text-on-surface-variant transition-colors hover:text-tertiary text-xs"
                   title="Ver historial"
                 >
-                  📚
+                  Ver Historial
                 </button>
               )}
               <button
