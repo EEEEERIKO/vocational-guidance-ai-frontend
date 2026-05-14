@@ -5,7 +5,7 @@ import { useNavigate } from "@/components/guidance/react-router-shim";
 import { useRouter } from "next/navigation";
 import { authService, AuthUser } from "@/lib/auth/authService";
 import { Button } from "@/components/guidance/ui/button";
-import { LogOut } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 
 type AppShellHeaderProps = {
   active: "dashboard" | "results" | "risk" | "chaside";
@@ -16,10 +16,12 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const authUser = authService.getUser();
     setUser(authUser);
+    setMobileMenuOpen(false);
   }, []);
 
   const handleLogout = () => {
@@ -41,7 +43,7 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
 
   return (
     <div className="sticky top-0 z-50 backdrop-blur-xl bg-slate-950/70 border-b border-purple-500/20">
-      <div className="max-w-7xl mx-auto px-6 py-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
@@ -80,7 +82,7 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
             </Button>
           </div>
 
-          <div className="relative">
+          <div className="relative hidden md:block">
             <button
               onClick={() => setShowDropdown(!showDropdown)}
               className="flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-800/50 border border-purple-500/20 hover:border-purple-500/40 transition-all cursor-pointer"
@@ -109,7 +111,56 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            className="inline-flex items-center justify-center rounded-xl border border-purple-500/20 bg-slate-800/50 p-2 text-white transition-colors hover:border-purple-500/40 md:hidden"
+            onClick={() => setMobileMenuOpen((value) => !value)}
+            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
+
+        {mobileMenuOpen ? (
+          <div className="mt-4 rounded-2xl border border-purple-500/20 bg-slate-900/95 p-4 md:hidden">
+            <div className="mb-4 flex items-center gap-3 rounded-xl border border-purple-500/20 bg-slate-800/60 px-4 py-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 text-white font-bold">
+                {user ? getInitials(user.name || user.email || "Usuario") : "U"}
+              </div>
+              <div>
+                <div className="text-white font-semibold text-sm">{user?.name || user?.email || "Usuario"}</div>
+                <div className="text-purple-300/70 text-xs">{user?.role || "user"}</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/dashboard"); }} className={active === "dashboard" ? activeClass : inactiveClass}>
+                Dashboard
+              </Button>
+              <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/results"); }} className={active === "results" ? activeClass : inactiveClass}>
+                Resultados
+              </Button>
+              <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/chaside"); }} className={active === "chaside" ? activeClass : inactiveClass}>
+                CHASIDE
+              </Button>
+              <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/dropout-risk"); }} className={active === "risk" ? activeClass : inactiveClass}>
+                Riesgo
+              </Button>
+            </div>
+
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleLogout();
+              }}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200 transition-colors hover:bg-red-500/20"
+            >
+              <LogOut className="w-4 h-4" />
+              Cerrar sesión
+            </button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

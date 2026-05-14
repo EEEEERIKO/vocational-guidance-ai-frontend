@@ -160,9 +160,20 @@ export function Dashboard() {
       setIcfesLoading(true);
       setIcfesError("");
       const report = await analyzeIcfesReport(icfesFile);
-      setIcfesAnalysis(report);
+      // Re-fetch latest persisted analysis from server to ensure we display the stored record
+      const persisted = await getLatestIcfesReport().catch(() => null);
+      setIcfesAnalysis(persisted ?? report);
       setIcfesFile(null);
       setIcfesFileName("");
+      try {
+        const storageKey = 'appFeedbackPromptShown';
+        if (!window.localStorage.getItem(storageKey)) {
+          window.dispatchEvent(new CustomEvent('app:show-feedback-prompt', { detail: { source: 'ICFES' } }));
+          window.localStorage.setItem(storageKey, '1');
+        }
+      } catch (e) {
+        // ignore
+      }
     } catch (uploadError) {
       setIcfesError(uploadError instanceof Error ? uploadError.message : "No pudimos analizar tu PDF de ICFES.");
     } finally {
@@ -171,10 +182,10 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       <AppShellHeader active="dashboard" />
 
-      <div className="max-w-7xl mx-auto px-6 py-12">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-12">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -290,7 +301,7 @@ export function Dashboard() {
             </div>
           </Card>
 
-          <Card className="bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 backdrop-blur-xl border-cyan-500/30 p-8 rounded-2xl hover:border-cyan-500/50 transition-all group md:col-span-2 xl:col-span-4">
+          <Card className="bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 backdrop-blur-xl border-cyan-500/30 p-6 sm:p-8 rounded-2xl hover:border-cyan-500/50 transition-all group md:col-span-2 xl:col-span-4 overflow-hidden">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
@@ -312,7 +323,7 @@ export function Dashboard() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-950/30 p-5 lg:min-w-[300px]">
+              <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-950/30 p-4 sm:p-5 lg:min-w-[300px]">
                 <label
                   htmlFor="icfes-upload"
                   className="cursor-pointer rounded-xl border border-dashed border-cyan-400/40 bg-cyan-500/10 px-4 py-5 text-center text-sm text-cyan-100 transition-colors hover:border-cyan-300 hover:bg-cyan-500/15"
@@ -418,7 +429,7 @@ export function Dashboard() {
           transition={{ delay: 0.6 }}
         >
           <Tabs defaultValue="history" className="w-full">
-            <TabsList className="bg-slate-900/50 border border-purple-500/20 p-1 rounded-2xl mb-8">
+            <TabsList className="bg-slate-900/50 border border-purple-500/20 p-1 rounded-2xl mb-8 w-full">
               <TabsTrigger
                 value="history"
                 className="rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-blue-500 data-[state=active]:text-white"
@@ -485,7 +496,7 @@ export function Dashboard() {
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
                           {typeof item.score === "number" && (
                             <div className="text-right">
                               <div className="text-2xl font-bold text-purple-400">{item.score}%</div>
@@ -529,7 +540,7 @@ export function Dashboard() {
                           <h3 className="text-xl font-semibold text-white mb-2">{result.name}</h3>
                           <p className="text-sm text-purple-300">{result.description}</p>
                         </div>
-                        <div className="flex items-center gap-6">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                           <div>
                             <div className="text-sm text-purple-300 mb-1">Compatibilidad</div>
                             <div className="w-32">
@@ -612,7 +623,7 @@ export function Dashboard() {
           transition={{ delay: 0.8 }}
           className="mt-12"
         >
-          <Card className="bg-gradient-to-br from-purple-500/20 to-blue-500/20 backdrop-blur-xl border-purple-500/20 p-10 rounded-3xl text-center">
+          <Card className="bg-gradient-to-br from-purple-500/20 to-blue-500/20 backdrop-blur-xl border-purple-500/20 p-6 sm:p-10 rounded-3xl text-center">
             <h2 className="text-3xl font-bold text-white mb-4">¿Quieres recalcular tus resultados?</h2>
             <p className="text-lg text-purple-200/70 mb-6">
               Cada nueva evaluación ajusta tu perfil con respuestas más recientes.

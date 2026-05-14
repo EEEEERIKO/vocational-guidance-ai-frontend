@@ -26,7 +26,7 @@ export default function PageRegister() {
   // Redirigir si ya está autenticado
   useEffect(() => {
     if (isAuthenticated()) {
-      router.replace("/platform");
+      router.replace("/platform/dashboard");
     }
   }, [router]);
 
@@ -80,7 +80,7 @@ export default function PageRegister() {
 
       // Redirigir después de 2 segundos
       setTimeout(() => {
-        router.replace("/platform");
+        router.replace("/platform/dashboard");
       }, 2000);
     } catch (error) {
       setGeneralError(

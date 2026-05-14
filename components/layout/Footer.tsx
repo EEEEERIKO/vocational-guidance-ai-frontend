@@ -1,3 +1,6 @@
+"use client";
+import FeedbackFooterButton from "@/components/Feedback/FeedbackFooterButton";
+
 const footerLinks = [
   "Privacy Policy",
   "Terms of Service",
@@ -17,6 +20,8 @@ export function Footer() {
               {link}
             </a>
           ))}
+
+          <FeedbackFooterButton />
         </div>
 
         <div className="text-xs text-slate-500">© 2026 OrientaAI. The Intelligent Nebula.</div>

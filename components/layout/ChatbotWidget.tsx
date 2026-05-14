@@ -4,13 +4,21 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link2, Loader2, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
 import { authService } from "@/lib/auth/authService";
-import { sendVocationalChatMessage } from "@/lib/chasideApi";
+import { getVocationalChatHistory, sendVocationalChatMessage } from "@/lib/chasideApi";
 import { usePathname } from "next/navigation";
 
 type ChatMessage = {
   id: string;
   role: "assistant" | "user";
   content: string;
+};
+
+type ChatConversation = {
+  id: string;
+  contextSignature: string;
+  summary?: string | null;
+  updatedAt?: string;
+  messages: ChatMessage[];
 };
 
 type ChatBubbleProps = {
@@ -77,9 +85,29 @@ export function ChatbotWidget() {
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [conversationHistory, setConversationHistory] = useState<ChatConversation[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [loadingHistory, setLoadingHistory] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const historyLoadAttemptedRef = useRef(false);
   const pathname = usePathname();
   const [canChat, setCanChat] = useState(false);
+  const authUser = authService.getUser();
+  const authKey = authUser?.id ? String(authUser.id) : authUser?.email || "anonymous";
+
+  const detectGender = (name?: string) => {
+    if (!name) return "neutral";
+    const lower = name.toLowerCase();
+    const femaleNames = ["maría", "carmen", "rosa", "teresa", "ana", "sandra", "mónica", "patricia", "valentina"];
+    const maleNames = ["juan", "josé", "carlos", "luis", "miguel", "francisco", "diego", "sergio", "alejandro"];
+    if (femaleNames.some(f => lower.includes(f))) return "F";
+    if (maleNames.some(m => lower.includes(m))) return "M";
+    if (lower.endsWith("a") && !lower.endsWith("ma")) return "F";
+    return lower.endsWith("o") ? "M" : "neutral";
+  };
+
+  const userGender = detectGender(authUser?.name);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -96,6 +124,26 @@ export function ChatbotWidget() {
   useEffect(() => {
     setCanChat(authService.isAuthenticated());
   }, [pathname, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !canChat || historyLoadAttemptedRef.current || loadingHistory) return;
+    historyLoadAttemptedRef.current = true;
+    let cancelled = false;
+    const loadHist = async () => {
+      try {
+        setLoadingHistory(true);
+        const history = await getVocationalChatHistory();
+        if (cancelled) return;
+        setConversationHistory(history.conversations);
+      } catch {
+        //
+      } finally {
+        if (!cancelled) setLoadingHistory(false);
+      }
+    };
+    void loadHist();
+    return () => { cancelled = true; };
+  }, [canChat, isOpen, loadingHistory]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -172,52 +220,93 @@ export function ChatbotWidget() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setTypingMessageId(null);
-                setIsOpen(false);
-              }}
-              className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-white"
-              aria-label="Cerrar chat"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              {canChat && conversationHistory.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowHistory(!showHistory)}
+                  className="rounded-full p-2 text-on-surface-variant transition-colors hover:text-tertiary text-lg"
+                  title="Ver historial"
+                >
+                  📚
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setTypingMessageId(null);
+                  setIsOpen(false);
+                  setShowHistory(false);
+                }}
+                className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-white"
+                aria-label="Cerrar chat"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <div className="flex max-h-[70vh] flex-col">
-            <div className="space-y-3 overflow-y-auto px-5 py-5 no-scrollbar">
-              {!canChat ? (
-                <div className="rounded-2xl border border-amber-400/20 bg-amber-500/10 p-4 text-sm text-amber-100">
-                  Necesitas iniciar sesión para que este chat use tu historial vocacional y tus resultados.
-                  <a href="/login" className="mt-2 flex items-center gap-2 font-semibold text-amber-200 underline underline-offset-4">
-                    <Link2 className="h-4 w-4" />
-                    Ir al login
-                  </a>
+            {showHistory ? (
+              <div className="overflow-y-auto px-5 py-4 no-scrollbar">
+                <h3 className="mb-3 text-sm font-semibold text-white">Tus conversaciones ({conversationHistory.length})</h3>
+                {loadingHistory ? (
+                  <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-tertiary" /></div>
+                ) : conversationHistory.length > 0 ? (
+                  <div className="space-y-1">
+                    {conversationHistory.map((conv) => (
+                      <button
+                        key={conv.id}
+                        onClick={() => {
+                          setConversationId(conv.id);
+                          setMessages(conv.messages.length > 0 ? conv.messages : []);
+                          setShowHistory(false);
+                        }}
+                        className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-high/30 px-3 py-2 text-left text-xs transition-colors hover:border-primary/20 hover:bg-surface-container-high/50"
+                      >
+                        <p className="line-clamp-1 font-semibold text-white">{(conv.summary || conv.messages[0]?.content || "Chat")?.substring(0, 40)}...</p>
+                        <p className="text-on-surface-variant">{new Date(conv.updatedAt || "").toLocaleDateString("es-ES", {month: "short", day: "numeric"})}</p>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-on-surface-variant">Sin conversaciones aún</p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3 overflow-y-auto px-5 py-5 no-scrollbar">
+                {!canChat ? (
+                  <div className="rounded-2xl border border-amber-400/20 bg-amber-500/10 p-4 text-sm text-amber-100">
+                    Necesitas iniciar sesión para que este chat use tu historial vocacional y tus resultados.
+                    <a href="/login" className="mt-2 flex items-center gap-2 font-semibold text-amber-200 underline underline-offset-4">
+                      <Link2 className="h-4 w-4" />
+                      Ir al login
+                    </a>
+                  </div>
+                ) : null}
+
+                <div className="rounded-2xl border border-primary/15 bg-surface-container-high/70 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">Enfoque</p>
+                  <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                    Solo respondo sobre orientación vocacional y uso el contexto de tus resultados para darte recomendaciones y comparaciones útiles.
+                  </p>
                 </div>
-              ) : null}
 
-              <div className="rounded-2xl border border-primary/15 bg-surface-container-high/70 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">Enfoque</p>
-                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
-                  Solo respondo sobre orientación vocacional y uso el contexto de tus resultados para darte recomendaciones y comparaciones útiles.
-                </p>
+                <div className="space-y-3">
+                  {messages.map((message) => (
+                    <ChatBubble
+                      key={message.id}
+                      message={message}
+                      shouldAnimate={message.role === "assistant" && typingMessageId === message.id}
+                      onAnimationEnd={() => {
+                        setTypingMessageId((current) => (current === message.id ? null : current));
+                      }}
+                    />
+                  ))}
+                  <div ref={messagesEndRef} />
+                </div>
               </div>
-
-              <div className="space-y-3">
-                {messages.map((message) => (
-                  <ChatBubble
-                    key={message.id}
-                    message={message}
-                    shouldAnimate={message.role === "assistant" && typingMessageId === message.id}
-                    onAnimationEnd={() => {
-                      setTypingMessageId((current) => (current === message.id ? null : current));
-                    }}
-                  />
-                ))}
-                <div ref={messagesEndRef} />
-              </div>
-            </div>
+            )}
 
             <div className="border-t border-outline-variant/50 px-4 py-4">
               {error ? (
@@ -245,17 +334,20 @@ export function ChatbotWidget() {
         </div>
       ) : null}
 
-      <Button
-        type="button"
-        onClick={() => {
-          setTypingMessageId(null);
-          setIsOpen((value) => !value);
-        }}
-        className="h-14 rounded-full border border-primary/25 bg-gradient-to-r from-primary to-tertiary px-5 text-sm font-semibold text-[#021026] shadow-xl shadow-primary/25 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-primary/30"
-      >
-        <MessageCircle className="h-5 w-5" />
-        Chat vocacional
-      </Button>
+      {!isOpen && (
+        <Button
+          type="button"
+          onClick={() => {
+            setTypingMessageId(null);
+            setShowHistory(false);
+            setIsOpen((value) => !value);
+          }}
+          className="h-14 rounded-full border border-primary/25 bg-gradient-to-r from-primary to-tertiary px-5 text-sm font-semibold text-[#021026] shadow-xl shadow-primary/25 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-primary/30"
+        >
+          <MessageCircle className="h-5 w-5" />
+          Chat vocacional
+        </Button>
+      )}
     </div>
   );
 }

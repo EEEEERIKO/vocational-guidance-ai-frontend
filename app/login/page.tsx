@@ -22,7 +22,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (authService.isAuthenticated()) {
-      router.replace("/platform");
+      router.replace("/platform/dashboard");
     }
   }, [router]);
 
@@ -42,11 +42,11 @@ export default function LoginPage() {
         "redirect"
       );
       if (redirect && redirect.startsWith("/platform")) {
-        router.push(redirect);
+        router.push(redirect === "/platform" || redirect === "/platform/" ? "/platform/dashboard" : redirect);
         return;
       }
 
-      router.push("/platform");
+      router.push("/platform/dashboard");
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Error desconocido";

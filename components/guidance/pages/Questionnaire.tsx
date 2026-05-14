@@ -570,10 +570,19 @@ export function Questionnaire() {
         return;
       }
 
-      try {
+        try {
         setIsFinalizing(true);
         const assessment = await createAssessment(updatedAnswers);
         storeLastAssessment(assessment);
+        try {
+          const storageKey = 'appFeedbackPromptShown';
+          if (!window.localStorage.getItem(storageKey)) {
+            window.dispatchEvent(new CustomEvent('app:show-feedback-prompt', { detail: { source: 'CHASIDE' } }));
+            window.localStorage.setItem(storageKey, '1');
+          }
+        } catch (e) {
+          // noop
+        }
         navigate("/results");
       } catch {
         setSubmissionError("No pudimos guardar tu evaluación. Intenta nuevamente.");

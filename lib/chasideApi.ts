@@ -45,14 +45,43 @@ export type ChasideSubmitResponse = {
   status: string;
 };
 
+export type VocationalChatMessageRecord = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  turnKey?: string;
+  cacheSourceTurnKey?: string | null;
+  createdAt?: string;
+};
+
+export type VocationalChatConversationRecord = {
+  id: string;
+  contextSignature: string;
+  topic: string;
+  summary?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  messages: VocationalChatMessageRecord[];
+};
+
+export type VocationalChatHistoryResponse = {
+  activeConversationId: string | null;
+  conversationCount: number;
+  conversations: VocationalChatConversationRecord[];
+};
+
 export type VocationalChatRequest = {
   message: string;
   assessmentId?: string;
+  conversationId?: string;
 };
 
 export type VocationalChatResponse = {
   answer: string;
   assessmentId: string | null;
+  conversationId: string | null;
+  messageId?: string | null;
+  reusedCachedAnswer?: boolean;
   status: string;
 };
 
@@ -74,4 +103,8 @@ export async function sendVocationalChatMessage(
   payload: VocationalChatRequest,
 ): Promise<VocationalChatResponse> {
   return api.post<VocationalChatResponse>("/chaside/chat", payload);
+}
+
+export async function getVocationalChatHistory(): Promise<VocationalChatHistoryResponse> {
+  return api.get<VocationalChatHistoryResponse>("/chaside/chat/history");
 }

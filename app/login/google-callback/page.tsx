@@ -38,7 +38,7 @@ export default function GoogleCallbackPage() {
         sessionStorage.setItem("google_auth_code", authCode);
 
         // Redirigir a la plataforma
-        router.push("/platform");
+        router.push("/platform/dashboard");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error al procesar la autenticación de Google");
         setIsProcessing(false);

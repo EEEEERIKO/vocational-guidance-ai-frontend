@@ -19,6 +19,11 @@ export default function PlatformPage() {
 
     if (!loggedIn) {
       router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+      return;
+    }
+
+    if (!params.slug || params.slug.length === 0) {
+      router.replace("/platform/dashboard");
     }
   }, [pathname, router]);
 
