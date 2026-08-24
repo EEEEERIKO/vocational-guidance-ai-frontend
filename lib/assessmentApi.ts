@@ -69,8 +69,12 @@ export function parseAssessmentAnalysis(
 
 export async function createAssessment(
   rawAnswers: Record<number, unknown>,
+  dimensionScores: Record<string, number>,
 ): Promise<AssessmentRecord> {
-  return api.post<AssessmentRecord>("/assessments", { rawAnswers });
+  return api.post<AssessmentRecord>("/assessments", {
+    rawAnswers,
+    dimensionScores,
+  });
 }
 
 export async function getMyAssessments(): Promise<AssessmentRecord[]> {

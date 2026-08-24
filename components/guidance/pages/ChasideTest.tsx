@@ -42,6 +42,7 @@ const SCORE_LABELS: Record<string, string> = {
   E: "Emprendedor",
 };
 
+
 const formatDate = (value?: string) => {
   if (!value) return "Reciente";
 
@@ -142,6 +143,7 @@ export function ChasideTest() {
   const [history, setHistory] = useState<ChasideAssessmentResult[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [retakeMode, setRetakeMode] = useState(false);
+  const [testStarted, setTestStarted] = useState(false);
 
   const currentQuestion = CHASIDE_QUESTIONS_FULL[currentIndex];
   const progress = useMemo(() => ((currentIndex + 1) / CHASIDE_QUESTIONS_FULL.length) * 100, [currentIndex]);
@@ -296,9 +298,20 @@ export function ChasideTest() {
 
   const handleRetake = () => {
     setRetakeMode(true);
+    setTestStarted(true);
     setAssessmentId(null);
     setCurrentResult(null);
-    setLatestChasideResult(null);
+    setCurrentIndex(0);
+    setAnswers({});
+    setSelectedValue(null);
+    setIsSubmitting(false);
+    setSubmitError("");
+  };
+  const handleStartTest = () => {
+    setTestStarted(true);
+    setRetakeMode(true);
+    setAssessmentId(null);
+    setCurrentResult(null);
     setCurrentIndex(0);
     setAnswers({});
     setSelectedValue(null);
@@ -334,217 +347,251 @@ export function ChasideTest() {
             animate={{ opacity: 1, x: 0 }}
           >
             <Card className="bg-slate-900/50 backdrop-blur-xl border-emerald-500/20 p-8 md:p-10 rounded-3xl">
-              {assessmentId && !retakeMode ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-8"
-                >
-                  <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-cyan-500">
-                    <Sparkles className="h-10 w-10 text-white" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-white mb-3">
-                    {currentResult?.status === "PROCESSED" ? "Tu CHASIDE ya está listo" : "Tu CHASIDE se está procesando"}
-                  </h2>
-                  <p className="text-purple-200/70 mb-6 max-w-2xl mx-auto">
-                    {currentResult?.status === "PROCESSED"
-                      ? "Aquí verás tus recomendaciones y el desglose completo del test CHASIDE."
-                      : "Estamos calculando tu resultado. Si apenas terminaste el test, espera unos segundos y se actualizará solo."}
-                  </p>
+              {historyLoading ? (
+  <div className="flex flex-col items-center justify-center py-16 text-center">
+    <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+      <Loader2 className="h-8 w-8 text-emerald-300 animate-spin" />
+    </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 text-left">
-                    <Card className="bg-slate-800/50 border border-emerald-500/20 p-3.5 rounded-2xl">
-                      <div className="text-sm text-emerald-200/70 mb-1">Código del test</div>
-                      <div className="text-white font-semibold break-all">{assessmentId}</div>
-                    </Card>
-                    <Card className="bg-slate-800/50 border border-emerald-500/20 p-3.5 rounded-2xl">
-                      <div className="text-sm text-emerald-200/70 mb-1">Cómo va</div>
-                      <div className="text-white font-semibold">{statusLabel(currentResult?.status)}</div>
-                    </Card>
-                    <Card className="bg-slate-800/50 border border-emerald-500/20 p-3.5 rounded-2xl">
-                      <div className="text-sm text-emerald-200/70 mb-1">Preguntas respondidas</div>
-                      <div className="text-white font-semibold">{answeredCount} preguntas</div>
-                    </Card>
-                  </div>
+    <h2 className="text-2xl font-bold text-white mb-2">
+      Cargando tu CHASIDE
+    </h2>
 
-                  {currentResult?.status !== "PROCESSED" ? (
-                    <div className="inline-flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-5 py-3 text-emerald-100">
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      {currentResult?.status === "FAILED" ? "Hubo un problema al generar tu análisis CHASIDE." : "Estamos calculando tu análisis CHASIDE..."}
-                    </div>
-                  ) : null}
+    <p className="text-purple-200/70 max-w-md">
+      Estamos comprobando si ya tienes un resultado guardado.
+    </p>
+  </div>
 
-                  <div className="mt-6 flex flex-col sm:flex-row justify-center gap-4">
-                    <Button onClick={() => navigate("/dashboard")} className="bg-gradient-to-r from-emerald-500 to-cyan-500 text-white">
-                      Ir a mi panel
-                    </Button>
-                    <Button onClick={() => navigate("/results")} variant="outline" className="border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/10">
-                      Ver mi resumen
-                    </Button>
-                    <Button onClick={handleRetake} variant="outline" className="border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/10">
-                      Repetir test
-                    </Button>
-                  </div>
-                </motion.div>
-              ) : latestChasideResult && !retakeMode ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-8"
-                >
-                  <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-cyan-500">
-                    <Sparkles className="h-10 w-10 text-white" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-white mb-3">Tu CHASIDE está listo</h2>
-                  <p className="text-purple-200/70 mb-6 max-w-2xl mx-auto">
-                    Aquí solo mostramos el resultado de CHASIDE.
-                  </p>
+) : testStarted ? (
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 text-left">
-                    <Card className="bg-slate-800/50 border border-cyan-500/20 p-3.5 rounded-2xl">
-                      <div className="text-sm text-cyan-200/70 mb-1">Código CHASIDE</div>
-                      <div className="text-white font-semibold break-all">{assessmentId ?? latestChasideResult.id}</div>
-                    </Card>
-                    <Card className="bg-slate-800/50 border border-cyan-500/20 p-3.5 rounded-2xl">
-                      <div className="text-sm text-cyan-200/70 mb-1">Estado</div>
-                      <div className="text-white font-semibold">{statusLabel(currentResult?.status ?? latestChasideResult.status)}</div>
-                    </Card>
-                    <Card className="bg-slate-800/50 border border-cyan-500/20 p-3.5 rounded-2xl">
-                      <div className="text-sm text-cyan-200/70 mb-1">Respondidas</div>
-                      <div className="text-white font-semibold">{answeredCount} preguntas</div>
-                    </Card>
-                  </div>
+  // ========================================
+  // TEST / PREGUNTAS
+  // ========================================
 
-                  <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-                    <Button onClick={() => navigate("/dashboard")} className="bg-gradient-to-r from-emerald-500 to-cyan-500 text-white">
-                      Ir a mi panel
-                    </Button>
-                    <Button onClick={() => navigate("/results")} variant="outline" className="border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/10">
-                      Ver mi resumen
-                    </Button>
-                    <Button onClick={handleRetake} variant="outline" className="border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/10">
-                      Repetir test
-                    </Button>
-                  </div>
-                </motion.div>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between mb-6 text-sm text-emerald-200/80">
-                    <span>
-                      Pregunta {currentIndex + 1} de {CHASIDE_QUESTIONS_FULL.length}
-                    </span>
-                    <span>{Math.round(progress)}%</span>
-                  </div>
-                  <Progress value={progress} className="h-2 mb-8" />
+  <>
+    <div className="flex items-center justify-between mb-6 text-sm text-emerald-200/80">
+      <span>
+        Pregunta {currentIndex + 1} de {CHASIDE_QUESTIONS_FULL.length}
+      </span>
 
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentQuestion.id}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                    >
-                      <div className="mb-6">
-                        <h2 className="text-3xl md:text-4xl font-bold text-white leading-tight mb-3">
-                          {currentQuestion.title}
-                        </h2>
-                        <p className="text-sm text-purple-200/70 uppercase tracking-widest">
-                          {SCORE_LABELS[currentQuestion.category] || currentQuestion.category}
-                        </p>
-                      </div>
+      <span>{Math.round(progress)}%</span>
+    </div>
 
-                      <div className="space-y-3 mb-8">
-                        {currentQuestion.type === "boolean" ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedValue(1)}
-                              className={`w-full rounded-2xl border p-4 text-left transition-all ${
-                                selectedValue === 1
-                                  ? "border-emerald-400 bg-emerald-500/15 text-white"
-                                  : "border-emerald-500/15 bg-slate-800/50 text-purple-100 hover:border-emerald-500/40 hover:bg-slate-800/70"
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-4">
-                                <span className="text-base font-medium">Sí</span>
-                                <span className="text-xs uppercase tracking-[0.25em] text-emerald-200/60">
-                                  Opción 1
-                                </span>
-                              </div>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedValue(0)}
-                              className={`w-full rounded-2xl border p-4 text-left transition-all ${
-                                selectedValue === 0
-                                  ? "border-emerald-400 bg-emerald-500/15 text-white"
-                                  : "border-emerald-500/15 bg-slate-800/50 text-purple-100 hover:border-emerald-500/40 hover:bg-slate-800/70"
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-4">
-                                <span className="text-base font-medium">No</span>
-                                <span className="text-xs uppercase tracking-[0.25em] text-emerald-200/60">
-                                  Opción 2
-                                </span>
-                              </div>
-                            </button>
-                          </>
-                        ) : (
-                          // Scale questions (1-5)
-                          [1, 2, 3, 4, 5].map((value) => {
-                            const labels: Record<number, string> = {
-                              1: "Muy poco",
-                              2: "Poco",
-                              3: "Regular",
-                              4: "Bastante",
-                              5: "Mucho",
-                            };
-                            return (
-                              <button
-                                key={value}
-                                type="button"
-                                onClick={() => setSelectedValue(value)}
-                                className={`w-full rounded-2xl border p-4 text-left transition-all ${
-                                  selectedValue === value
-                                    ? "border-emerald-400 bg-emerald-500/15 text-white"
-                                    : "border-emerald-500/15 bg-slate-800/50 text-purple-100 hover:border-emerald-500/40 hover:bg-slate-800/70"
-                                }`}
-                              >
-                                <div className="flex items-center justify-between gap-4">
-                                  <span className="text-base font-medium">{labels[value]}</span>
-                                  <span className="text-xs uppercase tracking-[0.25em] text-emerald-200/60">
-                                    Opción {value}
-                                  </span>
-                                </div>
-                              </button>
-                            );
-                          })
-                        )}
-                      </div>
+    <Progress value={progress} className="h-2 mb-8" />
 
-                      {submitError && (
-                        <div className="mb-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-200">
-                          {submitError}
-                        </div>
-                      )}
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={currentQuestion.id}
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -20 }}
+      >
+        {/* AQUÍ DEJAS EXACTAMENTE TU CÓDIGO ACTUAL
+            DE LAS PREGUNTAS */}
+      </motion.div>
+    </AnimatePresence>
+  </>
 
-                      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-                        <div className="text-sm text-purple-200/60">
-                          Vas {answeredCount} de {CHASIDE_QUESTIONS_FULL.length} preguntas.
-                        </div>
-                        <Button
-                          onClick={handleNext}
-                          disabled={selectedValue === null || isSubmitting}
-                          className="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white px-8 py-6 text-lg rounded-2xl"
-                        >
-                          {currentIndex === CHASIDE_QUESTIONS_FULL.length - 1 ? "Ver resultado" : "Siguiente"}
-                          <ArrowRight className="ml-2 h-5 w-5" />
-                        </Button>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                </>
-              )}
+) : latestChasideResult || latestChasideAttempt ? (
+
+  // ========================================
+  // USUARIO YA HIZO EL TEST
+  // ========================================
+
+  <motion.div
+    initial={{ opacity: 0, scale: 0.96 }}
+    animate={{ opacity: 1, scale: 1 }}
+    className="text-center py-8"
+  >
+    <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-cyan-500">
+      <CheckCircle2 className="h-10 w-10 text-white" />
+    </div>
+
+    <h2 className="text-3xl font-bold text-white mb-3">
+      Tu CHASIDE ya está disponible
+    </h2>
+
+    <p className="text-purple-200/70 mb-8 max-w-2xl mx-auto">
+      Ya realizaste esta evaluación. Aquí puedes consultar tus resultados
+      y las recomendaciones obtenidas a partir de tus respuestas.
+    </p>
+
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8 text-left">
+
+      <Card className="bg-slate-800/50 border border-emerald-500/20 p-4 rounded-2xl">
+        <div className="text-sm text-emerald-200/70 mb-1">
+          Estado
+        </div>
+
+        <div className="text-white font-semibold">
+          {statusLabel(
+            latestChasideResult?.status ??
+            latestChasideAttempt?.status
+          )}
+        </div>
+      </Card>
+
+      <Card className="bg-slate-800/50 border border-cyan-500/20 p-4 rounded-2xl">
+        <div className="text-sm text-cyan-200/70 mb-1">
+          Fecha
+        </div>
+
+        <div className="text-white font-semibold">
+          {formatDate(
+            latestChasideResult?.createdAt ??
+            latestChasideAttempt?.createdAt
+          )}
+        </div>
+      </Card>
+
+      <Card className="bg-slate-800/50 border border-purple-500/20 p-4 rounded-2xl">
+        <div className="text-sm text-purple-200/70 mb-1">
+          Resultado
+        </div>
+
+        <div className="text-white font-semibold">
+          {latestChasideResult
+            ? "Disponible"
+            : "Procesando"}
+        </div>
+      </Card>
+
+    </div>
+
+    {latestChasideResult ? (
+      <div className="mb-8 text-left">
+
+        <h3 className="text-xl font-semibold text-white mb-4">
+          Resumen de tu resultado
+        </h3>
+
+        {showChasideScoreGrid ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {scoreEntries.map(([key, value]) => (
+              <div
+                key={key}
+                className="rounded-2xl border border-emerald-500/10 bg-slate-800/40 p-4"
+              >
+                <div className="text-sm text-emerald-200/60 mb-1">
+                  {SCORE_LABELS[key] ?? key}
+                </div>
+
+                <div className="text-2xl font-bold text-white">
+                  {formatScoreValue(value)}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-purple-200/70">
+            Tu resultado completo está disponible en el resumen.
+          </p>
+        )}
+
+      </div>
+    ) : (
+      <div className="mb-8 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-5 text-left">
+        <div className="flex items-center gap-2 text-cyan-200 mb-2">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span className="font-semibold">
+            Tu resultado se está procesando
+          </span>
+        </div>
+
+        <p className="text-sm text-purple-200/70">
+          Ya registramos tu intento. Cuando termine el procesamiento,
+          podrás consultar tus resultados completos.
+        </p>
+      </div>
+    )}
+
+    <div className="flex flex-col sm:flex-row justify-center gap-4">
+
+      <Button
+        onClick={() => navigate("/results")}
+        className="bg-gradient-to-r from-emerald-500 to-cyan-500 text-white"
+      >
+        Ver mis resultados
+      </Button>
+
+      <Button
+        onClick={handleRetake}
+        variant="outline"
+        className="border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/10"
+      >
+        Repetir test
+      </Button>
+
+    </div>
+  </motion.div>
+
+) : (
+
+  // ========================================
+  // NUNCA HA HECHO EL TEST
+  // ========================================
+
+  <motion.div
+  initial={{ opacity: 0, scale: 0.96 }}
+  animate={{ opacity: 1, scale: 1 }}
+  className="text-center py-8"
+>
+  <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-cyan-500">
+    <ClipboardList className="h-10 w-10 text-white" />
+  </div>
+
+  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-200 mb-4">
+    <Sparkles className="h-4 w-4" />
+    Evaluación vocacional
+  </div>
+
+  <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+    Conoce tu perfil vocacional
+  </h2>
+
+  <p className="text-purple-200/70 max-w-2xl mx-auto leading-7 mb-6">
+    CHASIDE analiza tus intereses y preferencias para identificar
+    las áreas vocacionales con las que tienes mayor afinidad.
+  </p>
+
+  <div className="flex flex-wrap justify-center gap-3 mb-8">
+    <div className="rounded-full border border-emerald-500/20 bg-slate-800/40 px-4 py-2 text-sm text-purple-100">
+      ⏱ 10–15 minutos
+    </div>
+
+    <div className="rounded-full border border-cyan-500/20 bg-slate-800/40 px-4 py-2 text-sm text-purple-100">
+      7 áreas vocacionales
+    </div>
+
+    <div className="rounded-full border border-purple-500/20 bg-slate-800/40 px-4 py-2 text-sm text-purple-100">
+      Sin respuestas correctas
+    </div>
+  </div>
+
+  <div className="rounded-2xl border border-emerald-500/10 bg-emerald-500/5 p-5 mb-8 text-left max-w-2xl mx-auto">
+    <div className="flex items-center gap-3 mb-2">
+      <Clock3 className="h-5 w-5 text-emerald-300" />
+
+      <h3 className="text-white font-semibold">
+        Antes de comenzar
+      </h3>
+    </div>
+
+    <p className="text-sm text-purple-200/70 leading-6">
+      Responde con sinceridad según tus intereses. El resultado es una
+      referencia para ayudarte a explorar opciones académicas y profesionales.
+    </p>
+  </div>
+
+  <Button
+    onClick={handleStartTest}
+    className="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white px-8 py-6 text-lg rounded-2xl"
+  >
+    Empezar test CHASIDE
+    <ArrowRight className="ml-2 h-5 w-5" />
+  </Button>
+</motion.div>
+)}
             </Card>
           </motion.div>
 

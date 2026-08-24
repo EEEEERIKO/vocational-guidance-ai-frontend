@@ -27,34 +27,47 @@ export default function LoginPage() {
   }, [router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setLoading(true);
+  event.preventDefault();
+  setError(null);
+  setLoading(true);
 
-    try {
-      if (mode === "login") {
-        await authService.login({ email, password });
-      } else {
-        await authService.register({ name, email, password });
-      }
-
-      const redirect = new URLSearchParams(window.location.search).get(
-        "redirect"
-      );
-      if (redirect && redirect.startsWith("/platform")) {
-        router.push(redirect === "/platform" || redirect === "/platform/" ? "/platform/dashboard" : redirect);
-        return;
-      }
-
-      router.push("/platform/dashboard");
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Error desconocido";
-      setError(message);
-    } finally {
-      setLoading(false);
+  try {
+    if (mode === "login") {
+      await authService.login({ email, password });
+    } else {
+      await authService.register({ name, email, password });
     }
+
+    const redirect = new URLSearchParams(window.location.search).get(
+      "redirect"
+    );
+
+    // Si existe un redirect válido, respetarlo
+    if (redirect && redirect.startsWith("/platform")) {
+      router.push(
+        redirect === "/platform" || redirect === "/platform/"
+          ? "/platform/dashboard"
+          : redirect
+      );
+      return;
+    }
+
+    // Registro nuevo → onboarding del test principal
+    if (mode === "register") {
+      router.push("/platform/onboarding");
+      return;
+    }
+
+    // Usuario que inicia sesión → dashboard
+    router.push("/platform/dashboard");
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Error desconocido";
+    setError(message);
+  } finally {
+    setLoading(false);
   }
+}
 
   return (
     <main className="min-h-screen bg-background text-on-background flex items-center justify-center px-6 py-12">
