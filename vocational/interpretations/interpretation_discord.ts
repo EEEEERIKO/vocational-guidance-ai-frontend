@@ -76,7 +76,7 @@ export const DISCARD_INTERPRETATIONS:
 
     // 0 — Tecnología y computación
     0: {
-      signalIds: ["technical_curiosity"],
+      signalIds: ["technical_interest"],
       dimension: "Intereses",
       strength: 1.0,
 
@@ -88,7 +88,7 @@ export const DISCARD_INTERPRETATIONS:
 
     // 1 — Ciencia e investigación
     1: {
-      signalIds: ["scientific_curiosity"],
+      signalIds: ["interest"],
       dimension: "Intereses",
       strength: 1.0,
 

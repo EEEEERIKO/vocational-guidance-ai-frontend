@@ -1,5 +1,6 @@
 // src/vocational/engine/interpretations.ts
 
+import { Question } from "../types"
 import {
   SIGNALS,
   Signal,
@@ -85,295 +86,559 @@ export const ANSWER_INTERPRETATIONS: Record<
    */
 
   // ==========================================================
-  // INTERESES INICIALES
-  // ==========================================================
+// INTERESES INICIALES
+// ==========================================================
 
-  base_03: {
+base_03: {
 
-    // Tecnología y computación
-    0: {
-      signalIds: ["technical_curiosity"],
-      strength: 0.8,
-    },
-
-    // Ciencia e investigación
-    1: {
-      signalIds: ["scientific_curiosity"],
-      strength: 0.8,
-    },
-
-    // Salud y bienestar
-    2: {
-      signalIds: ["human_interest"],
-      strength: 0.8,
-    },
-
-    // Personas y comportamiento
-    3: {
-      signalIds: ["human_interest"],
-      strength: 0.8,
-    },
-
-    // Negocios y emprendimiento
-    4: {
-      signalIds: ["business_interest"],
-      strength: 0.8,
-    },
-
-    // Economía y finanzas
-    5: {
-      signalIds: ["financial_interest"],
-      strength: 0.8,
-    },
-
-    // Comunicación y medios
-    6: {
-      signalIds: ["communication_interest"],
-      strength: 0.8,
-    },
-
-    // Arte y diseño
-    7: {
-      signalIds: ["creative_interest"],
-      strength: 0.8,
-    },
-
-    // Educación y desarrollo humano
-    8: {
-      signalIds: ["human_interest"],
-      strength: 0.8,
-    },
-
-    // Derecho y sociedad
-    9: {
-      signalIds: ["social_interest"],
-      strength: 0.8,
-    },
-
-    // Ingeniería y construcción
-    10: {
-      signalIds: ["spatial_interest"],
-      strength: 0.8,
-    },
-
-    // Naturaleza y medio ambiente
-    11: {
-      signalIds: ["environmental_interest"],
-      strength: 0.8,
-    },
-
-    // No estoy seguro todavía
-    //
-    // No genera una señal vocacional positiva.
-    12: {
-      signalIds: [],
-      strength: 0,
-    },
+  // 1 — Tecnología, programación y sistemas
+  0: {
+    signalIds: ["technical_interest"],
+    strength: 1.0,
   },
 
-
-  // ==========================================================
-  // HABILIDADES INICIALES
-  // ==========================================================
-
-  base_04: {
-
-    // Resolver problemas
-    0: {
-      signalIds: ["logical_reasoning"],
-      strength: 0.8,
-    },
-
-    // Analizar información
-    1: {
-      signalIds: ["analytical_ability"],
-      strength: 0.8,
-    },
-
-    // Crear ideas nuevas
-    2: {
-      signalIds: ["creative_ability"],
-      strength: 0.8,
-    },
-
-    // Explicar o comunicar ideas
-    3: {
-      signalIds: ["communication_ability"],
-      strength: 0.8,
-    },
-
-    // Trabajar con otras personas
-    4: {
-      signalIds: ["interpersonal_ability"],
-      strength: 0.8,
-    },
-
-    // Organizar y planificar
-    5: {
-      signalIds: ["organizational_ability"],
-      strength: 0.8,
-    },
-
-    // Liderar
-    6: {
-      signalIds: ["leadership_ability"],
-      strength: 0.8,
-    },
-
-    // Trabajar con números
-    7: {
-      signalIds: ["analytical_ability"],
-      strength: 0.8,
-    },
-
-    // Aprender cosas nuevas
-    8: {
-      signalIds: ["analytical_ability"],
-      strength: 0.6,
-    },
-
-    // Investigar
-    9: {
-      signalIds: ["analytical_ability"],
-      strength: 0.8,
-    },
-
-    // Construir o hacer cosas
-    10: {
-      signalIds: ["technical_ability"],
-      strength: 0.8,
-    },
-
-    // No tengo claro todavía
-    11: {
-      signalIds: [],
-      strength: 0,
-    },
+  // 2 — Ciencia, investigación y descubrimientos
+  1: {
+    signalIds: ["scientific_interest"],
+    strength: 1.0,
   },
 
-
-  // ==========================================================
-  // PENSAMIENTO INICIAL
-  // ==========================================================
-
-  base_05: {
-
-    // Lo divido en partes y voy paso a paso.
-    0: {
-      signalIds: ["structured_thinking"],
-      strength: 0.8,
-    },
-
-    // Busco información para entenderlo.
-    1: {
-      signalIds: ["critical_thinking"],
-      strength: 0.8,
-    },
-
-    // Pruebo varias soluciones.
-    2: {
-      signalIds: ["practical_thinking"],
-      strength: 0.8,
-    },
-
-    // Busco una solución diferente o creativa.
-    3: {
-      signalIds: ["creative_thinking"],
-      strength: 0.8,
-    },
-
-    // Intento entender cómo afecta a las personas.
-    4: {
-      signalIds: ["people_oriented_thinking"],
-      strength: 0.8,
-    },
-
-    // Pregunto a alguien y comparo diferentes ideas.
-    5: {
-      signalIds: ["critical_thinking"],
-      strength: 0.7,
-    },
+  // 3 — Salud, cuerpo y bienestar
+  2: {
+    signalIds: ["health_interest"],
+    strength: 1.0,
   },
 
-
-  // ==========================================================
-  // ACTIVIDADES INICIALES
-  // ==========================================================
-
-  base_06: {
-
-    // Crear o programar algo
-    0: {
-      signalIds: ["creating", "problem_solving"],
-      strength: 0.7,
-    },
-
-    // Investigar y descubrir algo nuevo
-    1: {
-      signalIds: ["researching"],
-      strength: 0.8,
-    },
-
-    // Resolver problemas o acertijos
-    2: {
-      signalIds: ["problem_solving"],
-      strength: 0.8,
-    },
-
-    // Diseñar o crear algo visual
-    3: {
-      signalIds: ["creating"],
-      strength: 0.8,
-    },
-
-    // Ayudar o acompañar a alguien
-    4: {
-      signalIds: ["helping"],
-      strength: 0.8,
-    },
-
-    // Organizar un proyecto
-    5: {
-      signalIds: ["organizing"],
-      strength: 0.8,
-    },
-
-    // Crear una idea de negocio
-    6: {
-      signalIds: ["creating", "leading"],
-      strength: 0.7,
-    },
-
-    // Analizar números o información
-    7: {
-      signalIds: ["researching", "problem_solving"],
-      strength: 0.7,
-    },
-
-    // Escribir, hablar o crear contenido
-    8: {
-      signalIds: ["communicating", "creating"],
-      strength: 0.7,
-    },
-
-    // Construir o trabajar con objetos
-    9: {
-      signalIds: ["building"],
-      strength: 0.8,
-    },
-
-    // Estar en contacto con la naturaleza
-    10: {
-      signalIds: ["researching"],
-      strength: 0.6,
-    },
-
-    // Practicar una actividad física
-    11: {
-      signalIds: ["helping"],
-      strength: 0.4,
-    },
+  // 4 — Mente, emociones y comportamiento
+  3: {
+    signalIds: ["psychological_interest"],
+    strength: 1.0,
   },
+
+  // 5 — Empresas, negocios y emprendimiento
+  4: {
+    signalIds: ["business_interest"],
+    strength: 1.0,
+  },
+
+  // 6 — Dinero, economía y mercados
+  5: {
+    signalIds: ["financial_interest"],
+    strength: 0.8,
+  },
+
+  // 7 — Comunicación, medios y marketing
+  6: {
+    signalIds: ["communication_interest"],
+    strength: 1.0,
+  },
+
+  // 8 — Arte, diseño y creatividad
+  7: {
+    signalIds: ["creative_interest"],
+    strength: 1.0,
+  },
+
+  // 9 — Educación, aprendizaje y desarrollo personal
+  8: {
+    signalIds: ["educational_interest"],
+    strength: 1.0,
+  },
+
+  // 10 — Sociedad, leyes e instituciones
+  9: {
+    signalIds: ["social_interest"],
+    strength: 1.0,
+  },
+
+  // 11 — Ingeniería, construcción y espacios
+  10: {
+    signalIds: ["spatial_interest"],
+    strength: 1.0,
+  },
+
+  // 12 — Naturaleza, animales y medio ambiente
+  11: {
+    signalIds: ["environmental_interest"],
+    strength: 1.0,
+  },
+},
+
+
+  // ==========================================================
+// HABILIDADES INICIALES
+// ==========================================================
+
+base_04: {
+
+  // 1 — Entender cómo funcionan los sistemas
+  0: {
+    signalIds: ["technical_ability"],
+    strength: 1.0,
+  },
+
+  // 2 — Analizar información y encontrar patrones
+  1: {
+    signalIds: ["analytical_ability"],
+    strength: 1.0,
+  },
+
+  // 3 — Comprender necesidades relacionadas con la salud
+  2: {
+    signalIds: ["health_ability"],
+    strength: 1.0,
+  },
+
+  // 4 — Comprender a las personas y sus emociones
+  3: {
+    signalIds: ["interpersonal_ability"],
+    strength: 1.0,
+  },
+
+  // 5 — Organizar proyectos y tomar decisiones
+  4: {
+    signalIds: ["leadership_ability"],
+    strength: 1.0,
+  },
+
+  // 6 — Trabajar con números y datos
+  5: {
+    signalIds: ["numerical_ability"],
+    strength: 1.0,
+  },
+
+  // 7 — Explicar ideas y comunicarme
+  6: {
+    signalIds: ["communication_ability"],
+    strength: 1.0,
+  },
+
+  // 8 — Crear ideas, diseños o soluciones originales
+  7: {
+    signalIds: ["creative_ability"],
+    strength: 1.0,
+  },
+
+  // 9 — Explicar, enseñar o ayudar a otros a aprender
+  8: {
+    signalIds: ["pedagogical_ability"],
+    strength: 1.0,
+  },
+
+  // 10 — Argumentar y analizar situaciones sociales
+  9: {
+    signalIds: ["social_analysis_ability"],
+    strength: 1.0,
+  },
+
+  // 11 — Construir, manipular o resolver problemas técnicos
+  10: {
+    signalIds: ["technical_ability"],
+    strength: 1.0,
+  },
+
+  // 12 — Comprender fenómenos de la naturaleza
+  11: {
+    signalIds: ["natural_systems_ability"],
+    strength: 1.0,
+  },
+},
+
+
+  // ==========================================================
+// PENSAMIENTO INICIAL
+// ==========================================================
+
+base_05: {
+
+  // 1 — Ordenar el problema y encontrar una lógica
+  0: {
+    signalIds: ["structured_thinking"],
+    strength: 1.0,
+  },
+
+  // 2 — Investigar datos y buscar evidencias
+  1: {
+    signalIds: ["scientific_thinking"],
+    strength: 1.0,
+  },
+
+  // 3 — Analizar síntomas y encontrar posibles causas
+  2: {
+    signalIds: ["diagnostic_thinking"],
+    strength: 1.0,
+  },
+
+  // 4 — Comprender las causas y perspectivas de las personas
+  3: {
+    signalIds: ["psychological_thinking"],
+    strength: 1.0,
+  },
+
+  // 5 — Buscar estrategias y oportunidades
+  4: {
+    signalIds: ["strategic_thinking"],
+    strength: 1.0,
+  },
+
+  // 6 — Comparar números, costos y resultados
+  5: {
+    signalIds: ["quantitative_thinking"],
+    strength: 1.0,
+  },
+
+  // 7 — Buscar la mejor forma de comunicar o persuadir
+  6: {
+    signalIds: ["persuasive_thinking"],
+    strength: 1.0,
+  },
+
+  // 8 — Imaginar alternativas diferentes
+  7: {
+    signalIds: ["creative_thinking"],
+    strength: 1.0,
+  },
+
+  // 9 — Pensar cómo ayudar a alguien a desarrollarse
+  8: {
+    signalIds: ["developmental_thinking"],
+    strength: 1.0,
+  },
+
+  // 10 — Cuestionar argumentos y evaluar distintas posiciones
+  9: {
+    signalIds: ["critical_thinking"],
+    strength: 1.0,
+  },
+
+  // 11 — Pensar cómo convertir una idea en algo funcional
+  10: {
+    signalIds: ["practical_thinking"],
+    strength: 1.0,
+  },
+
+  // 12 — Comprender cómo interactúan los elementos de un sistema natural
+  11: {
+    signalIds: ["systems_thinking"],
+    strength: 1.0,
+  },
+},
+
+  // ==========================================================
+// ACTIVIDADES INICIALES
+// ==========================================================
+
+base_06: {
+
+  // 1 — Resolver problemas tecnológicos
+  0: {
+    signalIds: ["problem_solving"],
+    strength: 1.0,
+  },
+
+  // 2 — Investigar y descubrir información
+  1: {
+    signalIds: ["researching_solving"],
+    strength: 1.0,
+  },
+
+  // 3 — Cuidar y mejorar el bienestar
+  2: {
+    signalIds: ["helping"],
+    strength: 1.0,
+  },
+
+  // 4 — Comprender y acompañar personas
+  3: {
+    signalIds: ["supporting"],
+    strength: 1.0,
+  },
+
+  // 5 — Crear y gestionar proyectos
+  4: {
+    signalIds: ["project_management"],
+    strength: 1.0,
+  },
+
+  // 6 — Analizar recursos y tomar decisiones
+  5: {
+    signalIds: ["decision_making"],
+    strength: 1.0,
+  },
+
+  // 7 — Comunicar ideas e influir
+  6: {
+    signalIds: ["communicating"],
+    strength: 1.0,
+  },
+
+  // 8 — Diseñar y crear
+  7: {
+    signalIds: ["creating"],
+    strength: 1.0,
+  },
+
+  // 9 — Enseñar y desarrollar personas
+  8: {
+    signalIds: ["teaching"],
+    strength: 1.0,
+  },
+
+  // 10 — Argumentar y analizar problemas sociales
+  9: {
+    signalIds: ["social_analysis"],
+    strength: 1.0,
+  },
+
+  // 11 — Construir y transformar
+  10: {
+    signalIds: ["building"],
+    strength: 1.0,
+  },
+
+  // 12 — Explorar y trabajar con la naturaleza
+  11: {
+    signalIds: ["nature_exploration"],
+    strength: 1.0,
+  },
+},
+
+// ==========================================================
+// ENTORNO INICIAL
+// ==========================================================
+
+base_07: {
+
+  // 1 — Con tecnología, sistemas y herramientas digitales
+  0: {
+    signalIds: ["technical_environment"],
+    strength: 1.0,
+  },
+
+  // 2 — En investigación, análisis o experimentación
+  1: {
+    signalIds: ["research_environment"],
+    strength: 1.0,
+  },
+
+  // 3 — En un entorno orientado al bienestar
+  2: {
+    signalIds: ["wellbeing_environment"],
+    strength: 1.0,
+  },
+
+  // 4 — Con contacto cercano con personas
+  3: {
+    signalIds: ["people_environment"],
+    strength: 1.0,
+  },
+
+  // 5 — En empresas y proyectos de negocio
+  4: {
+    signalIds: ["business_environment"],
+    strength: 1.0,
+  },
+
+  // 6 — En entornos financieros y analíticos
+  5: {
+    signalIds: ["financial_environment"],
+    strength: 1.0,
+  },
+
+  // 7 — En comunicación, medios o marketing
+  6: {
+    signalIds: ["communication_environment"],
+    strength: 1.0,
+  },
+
+  // 8 — En espacios creativos y de diseño
+  7: {
+    signalIds: ["creative_environment"],
+    strength: 1.0,
+  },
+
+  // 9 — En educación y desarrollo de personas
+  8: {
+    signalIds: ["educational_environment"],
+    strength: 1.0,
+  },
+
+  // 10 — En instituciones, sociedad o ámbito jurídico
+  9: {
+    signalIds: ["social_environment"],
+    strength: 1.0,
+  },
+
+  // 11 — En entornos técnicos, constructivos o de ingeniería
+  10: {
+    signalIds: ["technical_construction_environment"],
+    strength: 1.0,
+  },
+
+  // 12 — En contacto con naturaleza y espacios al aire libre
+  11: {
+    signalIds: ["natural_environment"],
+    strength: 1.0,
+  },
+},
+
+// ==========================================================
+// MOTIVACIONES INICIALES
+// ==========================================================
+
+base_08: {
+
+  // 1 — Superar desafíos tecnológicos
+  0: {
+    signalIds: ["challenge"],
+    strength: 1.0,
+  },
+
+  // 2 — Descubrir y comprender cosas nuevas
+  1: {
+    signalIds: ["learning"],
+    strength: 1.0,
+  },
+
+  // 3 — Mejorar el bienestar de las personas
+  2: {
+    signalIds: ["impact"],
+    strength: 1.0,
+  },
+
+  // 4 — Comprender y transformar positivamente a las personas
+  3: {
+    signalIds: ["personal_impact"],
+    strength: 1.0,
+  },
+
+  // 5 — Crear oportunidades y hacer crecer proyectos
+  4: {
+    signalIds: ["achievement"],
+    strength: 1.0,
+  },
+
+  // 6 — Alcanzar seguridad y éxito económico
+  5: {
+    signalIds: ["financial_success"],
+    strength: 1.0,
+  },
+
+  // 7 — Influir y generar impacto
+  6: {
+    signalIds: ["influence"],
+    strength: 1.0,
+  },
+
+  // 8 — Expresar ideas y crear algo propio
+  7: {
+    signalIds: ["independence_motivation"],
+    strength: 1.0,
+  },
+
+  // 9 — Ayudar y desarrollar personas
+  8: {
+    signalIds: ["service_motivation"],
+    strength: 1.0,
+  },
+
+  // 10 — Generar cambios en la sociedad
+  9: {
+    signalIds: ["social_impact"],
+    strength: 1.0,
+  },
+
+  // 11 — Construir y dejar resultados concretos
+  10: {
+    signalIds: ["concrete_results"],
+    strength: 1.0,
+  },
+
+  // 12 — Proteger y preservar la naturaleza
+  11: {
+    signalIds: ["environmental_impact"],
+    strength: 1.0,
+  },
+},
+
+// ==========================================================
+// VALORES INICIALES
+// ==========================================================
+
+base_09: {
+
+  // 1 — Innovación y nuevas soluciones
+  0: {
+    signalIds: ["innovation"],
+    strength: 1.0,
+  },
+
+  // 2 — Rigor y conocimiento
+  1: {
+    signalIds: ["knowledge_rigor"],
+    strength: 1.0,
+  },
+
+  // 3 — Bienestar humano
+  2: {
+    signalIds: ["human_wellbeing"],
+    strength: 1.0,
+  },
+
+  // 4 — Comprensión de las personas
+  3: {
+    signalIds: ["human_understanding"],
+    strength: 1.0,
+  },
+
+  // 5 — Autonomía y emprendimiento
+  4: {
+    signalIds: ["autonomy"],
+    strength: 1.0,
+  },
+
+  // 6 — Seguridad y estabilidad
+  5: {
+    signalIds: ["stability"],
+    strength: 1.0,
+  },
+
+  // 7 — Expresión e influencia
+  6: {
+    signalIds: ["influence"],
+    strength: 1.0,
+  },
+
+  // 8 — Creatividad y expresión
+  7: {
+    signalIds: ["creative_expression"],
+    strength: 1.0,
+  },
+
+  // 9 — Desarrollo de las personas
+  8: {
+    signalIds: ["human_development"],
+    strength: 1.0,
+  },
+
+  // 10 — Justicia y responsabilidad social
+  9: {
+    signalIds: ["social_justice"],
+    strength: 1.0,
+  },
+
+  // 11 — Precisión y excelencia técnica
+  10: {
+    signalIds: ["technical_excellence"],
+    strength: 1.0,
+  },
+
+  // 12 — Sostenibilidad
+  11: {
+    signalIds: ["sustainability"],
+    strength: 1.0,
+  },
+},
 };
 
 
@@ -416,18 +681,40 @@ export function getSignalsFromAnswer(
     return [];
   }
 
-  return interpretation.signalIds
-    .map(signalId =>
-      SIGNALS.find(
-        signal => signal.id === signalId
-      )
+  console.log(
+    "🔍 Signal IDs solicitadas:",
+    interpretation.signalIds
+  );
+
+  console.log(
+    "📚 Signal IDs disponibles:",
+    SIGNALS.map(
+      signal => signal.id
     )
+  );
+
+  return interpretation.signalIds
+    .map(signalId => {
+
+      const signal =
+        SIGNALS.find(
+          signal =>
+            signal.id === signalId
+        );
+
+      if (!signal) {
+        console.error(
+          `❌ SIGNAL NO ENCONTRADA: ${signalId}`
+        );
+      }
+
+      return signal;
+    })
     .filter(
       (signal): signal is Signal =>
         Boolean(signal)
     );
 }
-
 
 // ============================================================
 // ACTUALIZAR ÁREAS
@@ -520,7 +807,7 @@ export function updateAreas(
 export function addEvidence(
   state: ProfileState,
   questionId: string,
-  answerValue: string | string[] | number,
+  answerValue: string | string[] | number | number[],
   signals: Signal[],
   strength = 1
 ): ProfileState {
@@ -530,9 +817,12 @@ export function addEvidence(
 
   for (const signal of signals) {
 
-    for (const [areaId, weight] of Object.entries(
-      signal.areaEffects ?? {}
-    )) {
+    for (
+      const [areaId, weight]
+      of Object.entries(
+        signal.areaEffects ?? {}
+      )
+    ) {
 
       if (weight === undefined) {
         continue;
@@ -540,6 +830,7 @@ export function addEvidence(
 
       const area =
         areaId as VocationalArea;
+
 
       const evidence: Evidence = {
 
@@ -562,18 +853,20 @@ export function addEvidence(
           weight * strength,
       };
 
+
       nextState.evidence.push(
         evidence
       );
 
-      // También guardar la evidencia
-      // dentro del estado específico del área.
 
-      if (nextState.areas[area]) {
+      if (
+        nextState.areas[area]
+      ) {
 
-        nextState.areas[area].evidence.push(
-          evidence
-        );
+        nextState
+          .areas[area]
+          .evidence
+          .push(evidence);
       }
     }
   }
@@ -608,26 +901,48 @@ export function updateDimensionConfidence(
     return nextState;
   }
 
+
+  // ==========================================================
+  // CONTAR PREGUNTAS INDEPENDIENTES
+  // ==========================================================
+
+  const questionIds =
+    new Set(
+      nextState.evidence
+        .filter(
+          evidence =>
+            evidence.dimension === dimension
+        )
+        .map(
+          evidence =>
+            evidence.questionId
+        )
+    );
+
+
   const evidenceCount =
-    nextState.evidence.filter(
-      evidence =>
-        evidence.dimension === dimension
-    ).length;
+    questionIds.size;
+
 
   dimensionState.evidenceCount =
     evidenceCount;
 
+
+  // ==========================================================
+  // CONFIANZA
+  // ==========================================================
+
   /**
-   * La confianza aumenta con la cantidad
-   * de evidencia, pero se limita a 1.
+   * Cada pregunta aporta una evidencia independiente.
    *
-   * 3 evidencias independientes ≈ confianza alta.
+   * 3 preguntas independientes ≈ confianza alta.
    */
   dimensionState.confidence =
     Math.min(
       evidenceCount / 3,
       1
     );
+
 
   return nextState;
 }
@@ -696,138 +1011,422 @@ export function processAnswer(
   state: ProfileState,
   questionId: string,
   answerIndex: number,
-  answerValue?: string | string[] | number
+  answerValue?: string | string[] | number,
+  question?: Question
 ): ProfileState {
 
-  const interpretation =
-    interpretAnswer(
-      questionId,
-      answerIndex
+  console.group(
+    `%c🧠 PROCESS ANSWER — ${questionId}`,
+    "color:#a855f7;font-weight:bold"
+  );
+
+  console.log("Pregunta:", questionId);
+  console.log("Índice UI:", answerIndex);
+  console.log("Valor:", answerValue);
+  console.log("Fase:", state.phase);
+   // ==========================================================
+  // 0. EVITAR PROCESAMIENTO DUPLICADO
+  // ==========================================================
+
+  if (
+    state.answeredQuestionIds.includes(questionId)
+  ) {
+
+    console.warn(
+      `⚠️ ${questionId} ya fue procesada. Se ignora.`
     );
 
-  /**
-   * Algunas preguntas, como edad o etapa educativa,
-   * no tienen interpretación vocacional.
-   */
-  if (!interpretation) {
+    console.groupEnd();
+
     return state;
   }
 
-  const signals =
-    getSignalsFromAnswer(
-      questionId,
-      answerIndex
-    );
 
-  if (signals.length === 0) {
-    return state;
-  }
+  // ==========================================================
+  // 0. DETERMINAR SI ES UNA RESPUESTA ORDENADA
+  // ==========================================================
 
-  const strength =
-    interpretation.strength ?? 1;
+  const isOrderedMultiSelect =
+    question?.type === "multi-select" &&
+    question?.ordered === true &&
+    Array.isArray(answerValue);
+
+  console.log(
+    "🔢 Selección ordenada:",
+    isOrderedMultiSelect
+  );
+
+
+  // ==========================================================
+  // 1. DETERMINAR LAS RESPUESTAS A PROCESAR
+  // ==========================================================
+
+  const selectedIndices: number[] =
+  isOrderedMultiSelect
+    ? (answerValue as string[])
+        .map(value => {
+
+          const index =
+            question?.options?.indexOf(value) ?? -1;
+
+          return index;
+        })
+        .filter(index => index >= 0)
+    : [answerIndex];
+
+
+  // ==========================================================
+  // 2. COPIA DEL ESTADO
+  // ==========================================================
 
   let nextState =
     structuredClone(state);
 
 
   // ==========================================================
-  // 1. ACTUALIZAR ÁREAS
+  // 3. PROCESAR CADA SELECCIÓN
   // ==========================================================
 
-  nextState =
-    updateAreas(
-      nextState,
-      signals,
-      strength
-    );
-
-
-  // ==========================================================
-  // 2. GUARDAR EVIDENCIA
-  // ==========================================================
-
-  nextState =
-    addEvidence(
-      nextState,
-      questionId,
-      answerValue ?? answerIndex,
-      signals,
-      strength
-    );
-
-
-  // ==========================================================
-  // 3. ACTUALIZAR CONFIANZA DE DIMENSIONES
-  // ==========================================================
-
-  const dimensions =
-    new Set<Dimension>(
-      signals.map(
-        signal => signal.dimension
-      )
-    );
-
-  for (const dimension of dimensions) {
-
-    nextState =
-      updateDimensionConfidence(
-        nextState,
-        dimension
-      );
-  }
-
-
-  // ==========================================================
-  // 4. ACTUALIZAR CONFIANZA DE ÁREAS
-  // ==========================================================
-
-  const affectedAreas =
-    new Set<VocationalArea>();
-
-  for (const signal of signals) {
-
-    for (const areaId of Object.keys(
-      signal.areaEffects ?? {}
-    )) {
-
-      affectedAreas.add(
-        areaId as VocationalArea
-      );
-    }
-  }
-
-  for (const area of affectedAreas) {
-
-    nextState =
-      updateAreaConfidence(
-        nextState,
-        area
-      );
-  }
-
-
-  // ==========================================================
-  // 5. REGISTRAR RESPUESTA
-  // ==========================================================
-
-  if (
-    !nextState.answeredQuestionIds.includes(
-      questionId
-    )
+  for (
+    let position = 0;
+    position < selectedIndices.length;
+    position++
   ) {
 
-    nextState.answeredQuestionIds.push(
-      questionId
+    const uiAnswerIndex =
+      selectedIndices[position];
+
+
+    // --------------------------------------------------------
+    // 3.1 RESOLVER ÍNDICE REAL
+    // --------------------------------------------------------
+
+    const originalAnswerIndex =
+      question?.optionSourceIndices?.[
+        uiAnswerIndex
+      ] ?? uiAnswerIndex;
+
+
+    console.log(
+      `🔄 Selección ${position + 1}:`,
+      {
+        uiIndex: uiAnswerIndex,
+        originalIndex: originalAnswerIndex,
+      }
     );
+
+
+    // --------------------------------------------------------
+    // 3.2 INTERPRETACIÓN
+    // --------------------------------------------------------
+    console.log(
+      "🧩 BUSCANDO INTERPRETACIÓN:",
+      {
+        questionId,
+        originalAnswerIndex,
+        available:
+          ANSWER_INTERPRETATIONS[questionId]
+            ? Object.keys(
+                ANSWER_INTERPRETATIONS[questionId]
+              )
+            : null,
+      }
+    );
+    const interpretation =
+      interpretAnswer(
+        questionId,
+        originalAnswerIndex
+      );
+
+
+    console.log(
+      "🔍 Interpretación:",
+      {
+        questionId,
+        originalAnswerIndex,
+        interpretation,
+      }
+    );
+
+
+    if (!interpretation) {
+
+      console.warn(
+        `⚠️ La selección ${position + 1} no tiene interpretación`
+      );
+
+      continue;
+    }
+
+
+    // --------------------------------------------------------
+    // 3.3 SEÑALES
+    // --------------------------------------------------------
+
+    const signals =
+      getSignalsFromAnswer(
+        questionId,
+        originalAnswerIndex
+      );
+
+
+    console.log(
+      "📡 Señales:",
+      signals
+    );
+
+
+    if (signals.length === 0) {
+
+      console.warn(
+        `⚠️ La selección ${position + 1} no produjo señales`
+      );
+
+      continue;
+    }
+
+
+    // --------------------------------------------------------
+    // 3.4 PESO SEGÚN POSICIÓN
+    // --------------------------------------------------------
+
+    const selectionWeight =
+      isOrderedMultiSelect
+        ? getSelectionWeight(position)
+        : 1.0;
+
+
+    // --------------------------------------------------------
+    // 3.5 STRENGTH BASE
+    // --------------------------------------------------------
+
+    const baseStrength =
+      interpretation.strength ?? 1;
+
+
+    // --------------------------------------------------------
+    // 3.6 STRENGTH EFECTIVO
+    // --------------------------------------------------------
+
+    const effectiveStrength =
+      baseStrength *
+      selectionWeight;
+
+
+    console.log(
+      "⚖️ Peso de selección:",
+      selectionWeight
+    );
+
+    console.log(
+      "💪 Strength base:",
+      baseStrength
+    );
+
+    console.log(
+      "🎯 Strength efectivo:",
+      effectiveStrength
+    );
+
+
+    // ========================================================
+    // 3.7 ACTUALIZAR DIMENSIONES
+    // ========================================================
+
+    for (const signal of signals) {
+
+      const dimension =
+        nextState.dimensions[
+          signal.dimension
+        ];
+
+      if (!dimension) {
+        continue;
+      }
+
+
+      dimension.score +=
+        effectiveStrength;
+
+
+      console.log(
+        `📊 DIMENSIÓN ${signal.dimension}: +${effectiveStrength}`
+      );
+    }
+
+
+    // ========================================================
+    // 3.8 ACTUALIZAR ÁREAS
+    // ========================================================
+
+    nextState =
+      updateAreas(
+        nextState,
+        signals,
+        effectiveStrength
+      );
+
+
+    // ========================================================
+    // 3.9 GUARDAR EVIDENCIA
+    // ========================================================
+
+    const selectedValue =
+      Array.isArray(answerValue)
+        ? answerValue[position]
+        : answerValue;
+
+
+    nextState =
+      addEvidence(
+        nextState,
+        questionId,
+
+        selectedValue ??
+          originalAnswerIndex,
+
+        signals,
+
+        effectiveStrength
+      );
+
+
+    // ========================================================
+    // 3.10 CONFIANZA DE DIMENSIONES
+    // ========================================================
+
+    const dimensions =
+      new Set<Dimension>(
+        signals.map(
+          signal =>
+            signal.dimension
+        )
+      );
+
+
+    for (
+      const dimension of dimensions
+    ) {
+
+      nextState =
+        updateDimensionConfidence(
+          nextState,
+          dimension
+        );
+    }
+
+
+    // ========================================================
+    // 3.11 CONFIANZA DE ÁREAS
+    // ========================================================
+
+    const affectedAreas =
+      new Set<VocationalArea>();
+
+
+    for (const signal of signals) {
+
+      for (
+        const areaId of Object.keys(
+          signal.areaEffects ?? {}
+        )
+      ) {
+
+        affectedAreas.add(
+          areaId as VocationalArea
+        );
+      }
+    }
+
+
+    for (
+      const area of affectedAreas
+    ) {
+
+      nextState =
+        updateAreaConfidence(
+          nextState,
+          area
+        );
+    }
+
   }
 
 
   // ==========================================================
-  // 6. CONTADOR
+  // 4. MATRIZ DE DIMENSIONES
   // ==========================================================
 
-  nextState.questionCount += 1;
+  console.log(
+    "📊 MATRIZ DE DIMENSIONES:"
+  );
+
+
+  console.table(
+    Object.entries(
+      nextState.dimensions
+    ).map(
+      ([dimension, data]) => ({
+        dimension,
+        score: data.score,
+        confidence: data.confidence,
+        evidence:
+          data.evidenceCount,
+      })
+    )
+  );
+
+
+  // ==========================================================
+  // 5. MATRIZ DE ÁREAS
+  // ==========================================================
+
+  console.log(
+    "🎯 MATRIZ DE ÁREAS:"
+  );
+
+
+  console.table(
+    Object.entries(
+      nextState.areas
+    ).map(
+      ([area, data]) => ({
+        area,
+
+        score:
+          Number(
+            data.score.toFixed(3)
+          ),
+
+        confidence:
+          Number(
+            data.confidence.toFixed(3)
+          ),
+
+        evidence:
+          data.evidence.length,
+      })
+    )
+  );
+
+
+  // ==========================================================
+  // 6. ESTADO FINAL
+  // ==========================================================
+
+  console.log(
+    "📈 ESTADO DESPUÉS:",
+    structuredClone(nextState)
+  );
+
+  console.groupEnd();
 
 
   return nextState;
+}
+
+function getSelectionWeight(position: number): number {
+  const weights = [1.0, 0.7, 0.4];
+
+  return weights[position] ?? 0;
 }

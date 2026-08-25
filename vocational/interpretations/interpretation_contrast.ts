@@ -84,7 +84,7 @@ export const CONTRAST_INTERPRETATIONS:
 
     // 0 — Desarrollar una solución tecnológica
     0: {
-      signalIds: ["technical_curiosity"],
+      signalIds: ["technical_interest"],
       dimension: "Intereses",
       strength: 1.0,
       areas: [
@@ -96,7 +96,7 @@ export const CONTRAST_INTERPRETATIONS:
 
     // 1 — Investigar y comprender cómo funciona algo
     1: {
-      signalIds: ["scientific_curiosity"],
+      signalIds: ["scientific_interest"],
       dimension: "Intereses",
       strength: 1.0,
       areas: [

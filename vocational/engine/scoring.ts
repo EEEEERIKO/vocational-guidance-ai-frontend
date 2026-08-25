@@ -1,3 +1,5 @@
+// src/vocational/engine/scoring.ts
+
 import {
   ProfileState,
   VocationalArea,
@@ -7,251 +9,278 @@ import {
 import { SIGNALS } from "../signals";
 
 
-import { interpretAnswer } from "../interpretations/interpretations";
-import { addSignalEvidence } from "./evidence";
+// ============================================================
+// RESULTADO VOCACIONAL
+// ============================================================
 
 export interface VocationalResult {
+
   area: VocationalArea;
+
   score: number;
+
   confidence: number;
-  dimensions: Partial<Record<Dimension, number>>;
+
+  dimensions: Partial<
+    Record<Dimension, number>
+  >;
 }
 
+
+// ============================================================
+// CALCULAR RESULTADOS FINALES
+// ============================================================
 
 export function calculateResults(
   state: ProfileState
 ): VocationalResult[] {
 
   return Object.values(state.areas)
-    .sort((a, b) => b.score - a.score)
+    .sort(
+      (a, b) =>
+        b.score - a.score
+    )
     .map((area) => ({
       area: area.area,
+
       score: area.score,
+
       confidence: area.confidence,
+
       dimensions: area.dimensions,
     }));
 }
 
 
-
 // ============================================================
-// PROCESAR RESPUESTA
-// ============================================================
-
-export function processAnswer(
-  state: ProfileState,
-  questionId: string,
-  answerIndex: number
-): ProfileState {
-
-  let nextState = structuredClone(state);
-
-  // ----------------------------------------------------------
-  // 1. INTERPRETAR RESPUESTA
-  // ----------------------------------------------------------
-
-  const interpretation = interpretAnswer(
-    questionId,
-    answerIndex
-  );
-
-  // ----------------------------------------------------------
-  // 2. SI NO EXISTE INTERPRETACIÓN
-  // ----------------------------------------------------------
-
-  if (!interpretation) {
-    return nextState;
-  }
-
-  // La fuerza por defecto es 1.
-  const strength =
-    interpretation.strength ?? 1;
-
-  // ----------------------------------------------------------
-  // 3. PROCESAR TODAS LAS SEÑALES
-  // ----------------------------------------------------------
-
-  for (const signalId of interpretation.signalIds) {
-
-    // --------------------------------------------------------
-    // SCORE
-    // --------------------------------------------------------
-
-    nextState = applySignalScore(
-      nextState,
-      signalId,
-      strength,
-      "positive"
-    );
-
-    // --------------------------------------------------------
-    // EVIDENCIA
-    // --------------------------------------------------------
-
-    nextState = addSignalEvidence(
-      nextState,
-      questionId,
-      answerIndex,
-      signalId,
-      "positive",
-      strength
-    );
-  }
-
-  // ----------------------------------------------------------
-  // 4. RECALCULAR CONFIDENCE
-  // ----------------------------------------------------------
-
-  nextState =
-    recalculateAllConfidence(nextState);
-
-  return nextState;
-}
-// ============================================================
-// RECALCULAR TODA LA CONFIANZA
-// ============================================================
-
-function recalculateAllConfidence(
-  state: ProfileState
-): ProfileState {
-
-  const nextState =
-    structuredClone(state);
-
-
-  // ----------------------------------------------------------
-  // DIMENSIONES
-  // ----------------------------------------------------------
-
-  for (const dimensionId of Object.keys(
-    nextState.dimensions
-  ) as Array<keyof ProfileState["dimensions"]>) {
-
-    nextState.dimensions[
-      dimensionId
-    ].confidence =
-      calculateConfidence(
-        nextState,
-        dimensionId
-      );
-  }
-
-
-  // ----------------------------------------------------------
-  // ÁREAS
-  // ----------------------------------------------------------
-
-  for (const areaId of Object.keys(
-    nextState.areas
-  ) as VocationalArea[]) {
-
-    nextState.areas[
-      areaId
-    ].confidence =
-      calculateAreaConfidence(
-        nextState,
-        areaId
-      );
-  }
-
-
-  return nextState;
-}
-
-
-
-// ============================================================
-// ACTUALIZAR SCORE
+// ACTUALIZAR SCORE A PARTIR DE UNA SEÑAL
 // ============================================================
 
 export function applySignalScore(
   state: ProfileState,
   signalId: string,
   strength: number,
-  direction: "positive" | "negative" | "neutral"
+  direction:
+    | "positive"
+    | "negative"
+    | "neutral"
 ): ProfileState {
 
-  const nextState = structuredClone(state);
+  const nextState =
+    structuredClone(state);
 
-  const signal = SIGNALS.find(
-    (item) => item.id === signalId
-  );
+
+  // ==========================================================
+  // BUSCAR SEÑAL
+  // ==========================================================
+
+  const signal =
+    SIGNALS.find(
+      (item) =>
+        item.id === signalId
+    );
 
   if (!signal) {
+
+    console.warn(
+      "⚠️ Señal no encontrada:",
+      signalId
+    );
+
     return nextState;
   }
 
-  // ----------------------------------------------------------
-  // DIRECCIÓN DE LA EVIDENCIA
-  // ----------------------------------------------------------
+
+  // ==========================================================
+  // DETERMINAR DIRECCIÓN
+  // ==========================================================
 
   let multiplier = 0;
 
-  if (direction === "positive") {
-    multiplier = 1;
+  switch (direction) {
+
+    case "positive":
+      multiplier = 1;
+      break;
+
+    case "negative":
+      multiplier = -1;
+      break;
+
+    case "neutral":
+      multiplier = 0;
+      break;
   }
 
-  if (direction === "negative") {
-    multiplier = -1;
-  }
 
-  if (direction === "neutral") {
-    multiplier = 0;
-  }
+  // ==========================================================
+  // SCORE REAL DE LA SEÑAL
+  // ==========================================================
 
   const signalScore =
     strength * multiplier;
 
 
-  // ----------------------------------------------------------
+  console.group(
+    `%c📡 SEÑAL — ${signal.id}`,
+    "color:#22c55e;font-weight:bold"
+  );
+
+  console.log(
+    "Dimensión:",
+    signal.dimension
+  );
+
+  console.log(
+    "Strength:",
+    strength
+  );
+
+  console.log(
+    "Dirección:",
+    direction
+  );
+
+  console.log(
+    "Signal score:",
+    signalScore
+  );
+
+
+  // ==========================================================
   // ACTUALIZAR DIMENSIÓN
-  // ----------------------------------------------------------
+  // ==========================================================
 
   const dimension =
-    nextState.dimensions[signal.dimension];
+    nextState.dimensions[
+      signal.dimension
+    ];
 
   if (dimension) {
 
-    dimension.score += signalScore;
+    const scoreBefore =
+      dimension.score;
 
-    dimension.confidence =
-      calculateConfidence(
-        nextState,
-        signal.dimension
-      );
+    dimension.score +=
+      signalScore;
+
+    console.log(
+      "📊 DIMENSIÓN",
+      {
+        dimension:
+          signal.dimension,
+
+        before:
+          scoreBefore,
+
+        contribution:
+          signalScore,
+
+        after:
+          dimension.score,
+      }
+    );
   }
 
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // ACTUALIZAR ÁREAS
-  // ----------------------------------------------------------
+  // ==========================================================
 
-  for (const [areaId, weight] of Object.entries(
-    signal.areaEffects ?? {}
-  )) {
+  console.log(
+    "🎯 EFECTOS SOBRE ÁREAS:"
+  );
 
-    if (weight === undefined) {
+
+  for (
+    const [
+      areaId,
+      weight
+    ] of Object.entries(
+      signal.areaEffects ?? {}
+    )
+  ) {
+
+    if (
+      weight === undefined
+    ) {
       continue;
     }
+
 
     const area =
       nextState.areas[
         areaId as VocationalArea
       ];
 
+
     if (!area) {
+
+      console.warn(
+        "⚠️ Área no encontrada:",
+        areaId
+      );
+
       continue;
     }
 
-    area.score +=
+
+    // --------------------------------------------------------
+    // CÁLCULO
+    // --------------------------------------------------------
+
+    const scoreBefore =
+      area.score;
+
+    const contribution =
       weight * signalScore;
 
-    area.confidence =
-      calculateAreaConfidence(
-        nextState,
-        areaId as VocationalArea
-      );
+
+    // --------------------------------------------------------
+    // ACTUALIZAR SCORE
+    // --------------------------------------------------------
+
+    area.score +=
+      contribution;
+
+
+    // --------------------------------------------------------
+    // REGISTRAR CONTRIBUCIÓN POR DIMENSIÓN
+    // --------------------------------------------------------
+
+    const dimensionId =
+      signal.dimension;
+
+    area.dimensions[
+      dimensionId
+    ] =
+      (
+        area.dimensions[
+          dimensionId
+        ] ?? 0
+      ) + contribution;
+
+
+    console.log(
+      `🎯 ${areaId}`,
+      {
+        weight,
+
+        signalScore,
+
+        contribution,
+
+        before:
+          scoreBefore,
+
+        after:
+          area.score,
+      }
+    );
   }
+
+
+  console.groupEnd();
 
 
   return nextState;
@@ -269,31 +298,27 @@ export function calculateConfidence(
 
   const evidence =
     state.evidence.filter(
-      (item) =>
+      item =>
         item.dimension === dimensionName
     );
 
-  if (evidence.length === 0) {
-    return 0;
-  }
-
-  // Cantidad de preguntas diferentes
   const uniqueQuestions =
     new Set(
       evidence.map(
-        (item) => item.questionId
+        item => item.questionId
       )
     ).size;
 
-  // Máximo de confianza alcanzable
-  // mediante preguntas diferentes.
+  if (uniqueQuestions === 0) {
+    return 0;
+  }
+
   const questionFactor =
     Math.min(
       uniqueQuestions / 4,
       1
     );
 
-  // Cantidad de evidencias
   const evidenceFactor =
     Math.min(
       evidence.length / 6,
@@ -323,16 +348,34 @@ export function calculateAreaConfidence(
         item.area === areaId
     );
 
-  if (evidence.length === 0) {
+
+  // ----------------------------------------------------------
+  // SIN EVIDENCIA
+  // ----------------------------------------------------------
+
+  if (
+    evidence.length === 0
+  ) {
     return 0;
   }
+
+
+  // ----------------------------------------------------------
+  // PREGUNTAS DIFERENTES
+  // ----------------------------------------------------------
 
   const uniqueQuestions =
     new Set(
       evidence.map(
-        (item) => item.questionId
+        (item) =>
+          item.questionId
       )
     ).size;
+
+
+  // ----------------------------------------------------------
+  // FACTOR POR PREGUNTAS
+  // ----------------------------------------------------------
 
   const questionFactor =
     Math.min(
@@ -340,11 +383,21 @@ export function calculateAreaConfidence(
       1
     );
 
+
+  // ----------------------------------------------------------
+  // FACTOR POR EVIDENCIA
+  // ----------------------------------------------------------
+
   const evidenceFactor =
     Math.min(
       evidence.length / 5,
       1
     );
+
+
+  // ----------------------------------------------------------
+  // CONFIANZA FINAL
+  // ----------------------------------------------------------
 
   return Math.min(
     questionFactor * 0.6 +

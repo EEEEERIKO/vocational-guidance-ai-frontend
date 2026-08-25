@@ -22,6 +22,14 @@ import { evaluateTermination } from "@/vocational/engine/termination";
 
 import { calculateResults } from "@/vocational/engine/scoring";
 
+import {
+  engineSection,
+  engineLog,
+  logCandidates,
+  logQuestion,
+  logFallback,
+} from "./debug";
+
 
 // ============================================================
 // BANCO COMPLETO
@@ -54,6 +62,47 @@ export function getNextQuestion(
   state: ProfileState
 ): Question | null {
 
+    engineSection("SELECCIÓN DE SIGUIENTE PREGUNTA");
+
+  engineLog("Estado de selección", {
+    phase: state.phase,
+    questionCount: state.questionCount,
+    answeredQuestionIds: state.answeredQuestionIds,
+    });
+
+    console.group("📊 ESTADO ACTUAL DEL PERFIL");
+
+const rankedAreas =
+  Object.values(state.areas)
+    .sort(
+      (a, b) =>
+        b.score - a.score
+    );
+
+console.table(
+  rankedAreas.map((area) => ({
+    area: area.area,
+    score: Number(area.score.toFixed(3)),
+    confidence:
+      Number(area.confidence.toFixed(3)),
+  }))
+);
+
+console.table(
+  Object.entries(state.dimensions)
+    .map(([dimension, data]) => ({
+      dimension,
+      score:
+        Number(data.score.toFixed(3)),
+      confidence:
+        Number(data.confidence.toFixed(3)),
+      evidence:
+        data.evidenceCount,
+    }))
+);
+
+console.groupEnd();
+
   // ==========================================================
   // 1. PERFIL INICIAL
   // ==========================================================
@@ -65,6 +114,25 @@ export function getNextQuestion(
     );
 
   if (unansweredBaseQuestion) {
+    engineLog(
+    "📋 BASE: todavía existen preguntas sin responder"
+  );
+
+  console.log(
+    "Preguntas base restantes:",
+    BASE_QUESTIONS.filter(
+      (question) =>
+        !state.answeredQuestionIds.includes(question.id)
+    ).map(
+      (question) => question.id
+    )
+  );
+
+  logQuestion(
+    "Pregunta base seleccionada",
+    unansweredBaseQuestion
+  );
+
     return unansweredBaseQuestion;
   }
 
@@ -73,24 +141,61 @@ export function getNextQuestion(
   // ==========================================================
 
   const unansweredExplorationQuestions =
-    EXPLORATION_QUESTIONS.filter(
-      (question) =>
-        !state.answeredQuestionIds.includes(question.id)
+  EXPLORATION_QUESTIONS.filter(
+    (question) =>
+      !state.answeredQuestionIds.includes(question.id)
+  );
+
+if (unansweredExplorationQuestions.length > 0) {
+
+  engineSection("EXPLORACIÓN");
+
+  engineLog(
+    "Preguntas de exploración disponibles",
+    {
+      total:
+        unansweredExplorationQuestions.length,
+    }
+  );
+
+  logCandidates(
+    unansweredExplorationQuestions
+  );
+
+
+  const adaptiveQuestion =
+    selectBestQuestion(
+      state,
+      unansweredExplorationQuestions
     );
 
-  if (unansweredExplorationQuestions.length > 0) {
 
-    const adaptiveQuestion =
-      selectBestQuestion(
-        state,
-        unansweredExplorationQuestions
-      );
+  logQuestion(
+    "Resultado de selección adaptativa",
+    adaptiveQuestion
+  );
 
-    return (
-      adaptiveQuestion ??
-      unansweredExplorationQuestions[0]
+
+  if (adaptiveQuestion) {
+
+    engineLog(
+      "✅ Exploración: pregunta seleccionada por motor adaptativo"
     );
+
+    return adaptiveQuestion;
   }
+
+
+  const fallback =
+    unansweredExplorationQuestions[0];
+
+  logFallback(
+    "Exploración: selectBestQuestion devolvió null",
+    fallback
+  );
+
+  return fallback;
+}
 
   // ==========================================================
   // 3. CONTRASTE
@@ -104,17 +209,54 @@ export function getNextQuestion(
 
   if (unansweredContrastQuestions.length > 0) {
 
-    const adaptiveQuestion =
-      selectBestQuestion(
-        state,
-        unansweredContrastQuestions
-      );
+  engineSection("CONTRASTE");
 
-    return (
-      adaptiveQuestion ??
-      unansweredContrastQuestions[0]
+  engineLog(
+    "Preguntas de contraste disponibles",
+    {
+      total:
+        unansweredContrastQuestions.length,
+    }
+  );
+
+  logCandidates(
+    unansweredContrastQuestions
+  );
+
+
+  const adaptiveQuestion =
+    selectBestQuestion(
+      state,
+      unansweredContrastQuestions
     );
+
+
+  logQuestion(
+    "Resultado de selección adaptativa",
+    adaptiveQuestion
+  );
+
+
+  if (adaptiveQuestion) {
+
+    engineLog(
+      "✅ Contraste: pregunta seleccionada por motor adaptativo"
+    );
+
+    return adaptiveQuestion;
   }
+
+
+  const fallback =
+    unansweredContrastQuestions[0];
+
+  logFallback(
+    "Contraste: selectBestQuestion devolvió null",
+    fallback
+  );
+
+  return fallback;
+}
 
   // ==========================================================
   // 4. CONFIRMACIÓN
@@ -128,17 +270,54 @@ export function getNextQuestion(
 
   if (unansweredConfirmationQuestions.length > 0) {
 
-    const adaptiveQuestion =
-      selectBestQuestion(
-        state,
-        unansweredConfirmationQuestions
-      );
+  engineSection("CONFIRMACIÓN");
 
-    return (
-      adaptiveQuestion ??
-      unansweredConfirmationQuestions[0]
+  engineLog(
+    "Preguntas de confirmación disponibles",
+    {
+      total:
+        unansweredConfirmationQuestions.length,
+    }
+  );
+
+  logCandidates(
+    unansweredConfirmationQuestions
+  );
+
+
+  const adaptiveQuestion =
+    selectBestQuestion(
+      state,
+      unansweredConfirmationQuestions
     );
+
+
+  logQuestion(
+    "Resultado de selección adaptativa",
+    adaptiveQuestion
+  );
+
+
+  if (adaptiveQuestion) {
+
+    engineLog(
+      "✅ Confirmación: pregunta seleccionada por motor adaptativo"
+    );
+
+    return adaptiveQuestion;
   }
+
+
+  const fallback =
+    unansweredConfirmationQuestions[0];
+
+  logFallback(
+    "Confirmación: selectBestQuestion devolvió null",
+    fallback
+  );
+
+  return fallback;
+}
 
   // ==========================================================
   // 5. DESCARTE
@@ -152,23 +331,64 @@ export function getNextQuestion(
 
   if (unansweredDiscardQuestions.length > 0) {
 
-    const adaptiveQuestion =
-      selectBestQuestion(
-        state,
-        unansweredDiscardQuestions
-      );
+  engineSection("DESCARTE");
 
-    return (
-      adaptiveQuestion ??
-      unansweredDiscardQuestions[0]
+  engineLog(
+    "Preguntas de descarte disponibles",
+    {
+      total:
+        unansweredDiscardQuestions.length,
+    }
+  );
+
+  logCandidates(
+    unansweredDiscardQuestions
+  );
+
+
+  const adaptiveQuestion =
+    selectBestQuestion(
+      state,
+      unansweredDiscardQuestions
     );
+
+
+  logQuestion(
+    "Resultado de selección adaptativa",
+    adaptiveQuestion
+  );
+
+
+  if (adaptiveQuestion) {
+
+    engineLog(
+      "✅ Descarte: pregunta seleccionada por motor adaptativo"
+    );
+
+    return adaptiveQuestion;
   }
+
+
+  const fallback =
+    unansweredDiscardQuestions[0];
+
+  logFallback(
+    "Descarte: selectBestQuestion devolvió null",
+    fallback
+  );
+
+  return fallback;
+}
 
   // ==========================================================
   // 6. FIN
   // ==========================================================
 
-  return null;
+  engineLog(
+  "🏁 No quedan preguntas disponibles. Motor finalizado."
+);
+
+return null;
 }
 
 // ============================================================
@@ -293,10 +513,12 @@ export function submitAnswer(
 
     nextProfile =
       processAnswer(
-        nextProfile,
+        state,
         question.id,
-        answerIndex
-      );
+        answerIndex,
+        value,
+        question
+        );
   }
 
 

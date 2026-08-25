@@ -387,38 +387,64 @@ export function Questionnaire() {
   // ==========================================================
 
   const toggleMultiSelect = (
-    option: string
-  ) => {
+  option: string
+) => {
 
-    if (
-      isAiThinking ||
-      isFinalizing
-    ) {
-      return;
-    }
+  if (
+    isAiThinking ||
+    isFinalizing
+  ) {
+    return;
+  }
 
+  setMultiSelectValue(
+    (current) => {
 
-    setMultiSelectValue(
-      (current) => {
+      // ========================================================
+      // 1. DESELECCIONAR
+      // ========================================================
 
-        if (
-          current.includes(option)
-        ) {
+      if (current.includes(option)) {
 
-          return current.filter(
-            (item) =>
-              item !== option
-          );
-        }
-
-
-        return [
-          ...current,
-          option,
-        ];
+        return current.filter(
+          (item) =>
+            item !== option
+        );
       }
-    );
-  };
+
+
+      // ========================================================
+      // 2. LÍMITE DE SELECCIONES
+      // ========================================================
+
+      const maxSelections =
+        currentQuestion?.maxSelections ?? 3;
+
+      if (
+        current.length >= maxSelections
+      ) {
+
+        return current;
+      }
+
+
+      // ========================================================
+      // 3. AGREGAR AL FINAL
+      //
+      // El orden del array representa:
+      //
+      // [0] = 1.º → 1.0
+      // [1] = 2.º → 0.7
+      // [2] = 3.º → 0.4
+      // ========================================================
+
+      return [
+        ...current,
+        option,
+      ];
+    }
+  );
+};
 
 
   // ==========================================================
@@ -1012,10 +1038,11 @@ export function Questionnaire() {
                               index
                             ) => {
 
+                              const selectionIndex =
+                                multiSelectValue.indexOf(option);
+
                               const isSelected =
-                                multiSelectValue.includes(
-                                  option
-                                );
+                                selectionIndex !== -1;
 
                               return (
 
@@ -1068,9 +1095,32 @@ export function Questionnaire() {
                                   `}
                                 >
 
-                                  <span className="text-base">
-                                    {option}
-                                  </span>
+                                  <div className="flex items-center gap-3">
+                                    {isSelected && (
+                                      <span
+                                        className="
+                                          flex
+                                          h-7
+                                          w-7
+                                          shrink-0
+                                          items-center
+                                          justify-center
+                                          rounded-full
+                                          bg-purple-400
+                                          text-sm
+                                          font-bold
+                                          text-slate-950
+                                        "
+                                      >
+                                        {selectionIndex + 1}
+                                      </span>
+                                    )}
+
+                                    <span className="text-base">
+                                      {option}
+                                    </span>
+
+                                  </div>
 
 
                                   <span className={`
@@ -1101,24 +1151,29 @@ export function Questionnaire() {
                         </div>
 
 
-                        <div className="
-                          flex
-                          items-center
-                          justify-between
-                          text-sm
-                          text-purple-300/70
-                        ">
-
+                        <div
+                          className="
+                            flex
+                            items-center
+                            justify-between
+                            text-sm
+                            text-purple-300/70
+                          "
+                        >
                           <span>
                             {multiSelectValue.length}
+                            {currentQuestion.maxSelections
+                              ? ` de ${currentQuestion.maxSelections}`
+                              : ""}
                             {" "}
                             seleccionadas
                           </span>
 
                           <span>
-                            Puedes elegir varias opciones
+                            {currentQuestion.ordered
+                              ? "Selecciona en orden de importancia"
+                              : "Puedes elegir varias opciones"}
                           </span>
-
                         </div>
 
 

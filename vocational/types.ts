@@ -142,6 +142,7 @@ export type QuestionPhase =
   | "Descarte";
 
 export interface Question {
+
   id: string;
 
   phase: QuestionPhase;
@@ -152,21 +153,26 @@ export interface Question {
 
   options?: string[];
 
-  // Dimensión principal que intenta explorar
   targetDimension?: Dimension;
 
-  // Señales que puede detectar
   signalIds?: SignalId[];
 
-  // Si la pregunta puede modificar sus respuestas
   adaptive?: boolean;
 
   dimension?: Dimension;
 
-  // Configuración para preguntas tipo slider
   sliderMin?: number;
+
   sliderMax?: number;
+
   sliderLabel?: string;
+
+  // Índices originales de las opciones adaptativas
+  optionSourceIndices?: number[];
+
+    maxSelections?: number;
+
+  ordered?: boolean;
 }
 
 
@@ -177,7 +183,7 @@ export interface Question {
 export interface Evidence {
   questionId: string;
  
-  answerValue: string | string[] | number;
+  answerValue: string | number | string[] | number[];
 
   signalId: SignalId;
 

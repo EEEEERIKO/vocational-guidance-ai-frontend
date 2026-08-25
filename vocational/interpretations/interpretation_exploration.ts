@@ -39,7 +39,7 @@ export const EXPLORATION_INTERPRETATIONS:
 
     // 0 — Tecnología y computación
     {
-      signalIds: ["technical_curiosity"],
+      signalIds: ["technical_interest"],
       dimension: "Intereses",
       strength: 0.8,
       areas: [
