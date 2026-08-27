@@ -50,10 +50,14 @@ const VOCATIONAL_AREAS: VocationalArea[] = [
 
 function createInitialDimensionState(): DimensionState {
   return {
-    score: 0,
-    confidence: 0,
-    evidenceCount: 0,
-  };
+  score: 0,
+  confidence: 0,
+  coherence: 0,
+  discrimination: 0,
+  concentration: 0,
+  coverage: 0,
+  evidenceCount: 0,
+}
 }
 
 
@@ -65,12 +69,16 @@ function createInitialAreaState(
   area: VocationalArea
 ): AreaState {
   return {
-    area,
-    score: 0,
-    confidence: 0,
-    evidence: [],
-    dimensions: {},
-  };
+  area,
+  score: 0,
+  confidence: 0,
+  coherence: 0,
+  discrimination: 0,
+  concentration: 0,
+  coverage: 0,
+  evidence: [],
+  dimensions: {},
+}
 }
 
 

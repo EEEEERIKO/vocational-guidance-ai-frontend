@@ -54,7 +54,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "psychology_interest",
+  id: "psychological_interest",
   name: "Interés por la mente y el comportamiento",
   description:
     "Interés por comprender la mente, las emociones, el comportamiento y las relaciones humanas.",
@@ -201,7 +201,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "health_care_ability",
+  id: "health_ability",
   name: "Capacidad para comprender y atender personas",
   description:
     "Facilidad percibida para comprender necesidades y contribuir al bienestar y atención de otras personas.",
@@ -305,7 +305,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "technical_ability",
+  id: "solving_ability",
   name: "Capacidad técnica y constructiva",
   description:
     "Facilidad percibida para construir, manipular, comprender o resolver problemas relacionados con sistemas, estructuras y espacios físicos.",
@@ -478,7 +478,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "systemic_thinking",
+  id: "systems_thinking",
   name: "Pensamiento ecológico y sistémico",
   description:
     "Tendencia a comprender relaciones entre sistemas naturales, sus componentes y los efectos de las acciones sobre el entorno.",
@@ -816,7 +816,7 @@ export const SIGNALS: Signal[] = [
 // ============================================================
 
 {
-  id: "challenge",
+  id: "challenge_motivation",
   name: "Superar desafíos",
   description:
     "Motivación por enfrentarse a problemas difíciles, superar obstáculos y demostrar capacidad para resolver situaciones complejas.",
@@ -829,7 +829,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "learning",
+  id: "learning_motivation",
   name: "Descubrir y comprender",
   description:
     "Motivación por descubrir cómo funcionan las cosas, comprender fenómenos y ampliar el conocimiento.",
@@ -842,7 +842,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "impact",
+  id: "impact_motivation",
   name: "Mejorar el bienestar",
   description:
     "Motivación por contribuir al cuidado, la salud y el bienestar de las personas.",
@@ -894,7 +894,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "influence",
+  id: "influence_motivation",
   name: "Influir y generar impacto",
   description:
     "Motivación por comunicar ideas, influir en otras personas y generar resultados visibles mediante la comunicación.",
@@ -1080,7 +1080,7 @@ export const SIGNALS: Signal[] = [
 },
 
 {
-  id: "people_development",
+  id: "human_development",
   name: "Desarrollo de las personas",
   description:
     "Valoración del aprendizaje, crecimiento y desarrollo integral de otras personas.",

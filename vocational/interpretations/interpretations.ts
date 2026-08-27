@@ -14,6 +14,53 @@ import {
   Dimension,
 } from "../types";
 
+import {
+  getSelectionWeight
+} from "../scoring/selectionStrength";
+
+
+import {
+  calculateConfidence,
+} from "../scoring/confidence";
+
+import {
+  calculateConcentration,
+  getPrimaryAreaFromSignals,
+  SelectionForConcentration,
+} from "../scoring/concentration";
+
+import {
+  SelectionForCoherence,
+  calculateCoherence,
+} from "../scoring/coherence";
+
+import {
+  calculateDiscrimination,
+  SelectionForDiscrimination,
+} from "../scoring/discrimination";
+
+import {
+  calculateCoverage,
+} from "../scoring/coverage";
+
+import {
+  ResponseMetrics,
+} from "../scoring/responseMetrics";
+
+
+
+interface ProfileMetrics {
+  coverage: number;
+}
+
+interface DimensionState {
+  score: number;
+  confidence: number;
+  coherence: number;
+  discrimination: number;
+  concentration: number;
+  evidenceCount: number;
+}
 
 // ============================================================
 // TIPOS
@@ -141,19 +188,19 @@ base_03: {
 
   // 9 — Educación, aprendizaje y desarrollo personal
   8: {
-    signalIds: ["educational_interest"],
+    signalIds: ["human_development_interest"],
     strength: 1.0,
   },
 
   // 10 — Sociedad, leyes e instituciones
   9: {
-    signalIds: ["social_interest"],
+    signalIds: ["social_humanistic_interest"],
     strength: 1.0,
   },
 
   // 11 — Ingeniería, construcción y espacios
   10: {
-    signalIds: ["spatial_interest"],
+    signalIds: ["constructive_spatial_interest"],
     strength: 1.0,
   },
 
@@ -233,7 +280,7 @@ base_04: {
 
   // 11 — Construir, manipular o resolver problemas técnicos
   10: {
-    signalIds: ["technical_ability"],
+    signalIds: ["solving_ability"],
     strength: 1.0,
   },
 
@@ -490,19 +537,19 @@ base_08: {
 
   // 1 — Superar desafíos tecnológicos
   0: {
-    signalIds: ["challenge"],
+    signalIds: ["challenge_motivation"],
     strength: 1.0,
   },
 
   // 2 — Descubrir y comprender cosas nuevas
   1: {
-    signalIds: ["learning"],
+    signalIds: ["learning_motivation"],
     strength: 1.0,
   },
 
   // 3 — Mejorar el bienestar de las personas
   2: {
-    signalIds: ["impact"],
+    signalIds: ["impact_motivation"],
     strength: 1.0,
   },
 
@@ -526,7 +573,7 @@ base_08: {
 
   // 7 — Influir y generar impacto
   6: {
-    signalIds: ["influence"],
+    signalIds: ["influence_motivation"],
     strength: 1.0,
   },
 
@@ -886,16 +933,27 @@ export function addEvidence(
  * Representa cuánto conocimiento tenemos
  * sobre esa dimensión.
  */
+
 export function updateDimensionConfidence(
   state: ProfileState,
-  dimension: Dimension
+  dimension: Dimension,
+  metrics?: {
+    selectionStrength: number;
+    coherence: number;
+    discrimination: number;
+    concentration: number;
+  }
 ): ProfileState {
 
   const nextState =
     structuredClone(state);
 
+
   const dimensionState =
-    nextState.dimensions[dimension];
+    nextState.dimensions[
+      dimension
+    ];
+
 
   if (!dimensionState) {
     return nextState;
@@ -929,19 +987,17 @@ export function updateDimensionConfidence(
 
 
   // ==========================================================
-  // CONFIANZA
+  // CALCULAR CONFIANZA
   // ==========================================================
 
-  /**
-   * Cada pregunta aporta una evidencia independiente.
-   *
-   * 3 preguntas independientes ≈ confianza alta.
-   */
+  if (metrics) {
+
   dimensionState.confidence =
-    Math.min(
-      evidenceCount / 3,
-      1
+    calculateConfidence(
+      metrics
     );
+
+}
 
 
   return nextState;
@@ -954,33 +1010,50 @@ export function updateDimensionConfidence(
 
 export function updateAreaConfidence(
   state: ProfileState,
-  area: VocationalArea
+  area: VocationalArea,
+
+  metrics?: {
+
+    selectionStrength: number;
+
+    coherence: number;
+
+    discrimination: number;
+
+    concentration: number;
+
+  }
+
 ): ProfileState {
 
   const nextState =
     structuredClone(state);
 
+
   const areaState =
     nextState.areas[area];
 
+
   if (!areaState) {
+
     return nextState;
+
   }
 
-  const evidenceCount =
-    areaState.evidence.length;
 
-  /**
-   * La confianza indica cuánto respaldo
-   * existe para el área.
-   *
-   * No es lo mismo que score.
-   */
-  areaState.confidence =
-    Math.min(
-      evidenceCount / 5,
-      1
-    );
+  // ==========================================================
+  // CALCULAR CONFIANZA
+  // ==========================================================
+
+  if (metrics) {
+
+    areaState.confidence =
+      calculateConfidence(
+        metrics
+      );
+
+  }
+
 
   return nextState;
 }
@@ -1041,6 +1114,21 @@ export function processAnswer(
     return state;
   }
 
+  // ==========================================================
+  // MÉTRICAS DE LA RESPUESTA COMPLETA
+  // ==========================================================
+
+  const allSignals: Signal[] = [];
+
+  const concentrationSelections:
+    SelectionForConcentration[] = [];
+
+  const coherenceSelections:
+  SelectionForCoherence[] = [];
+
+  const discriminationSelections:
+  SelectionForDiscrimination[] = [];
+
 
   // ==========================================================
   // 0. DETERMINAR SI ES UNA RESPUESTA ORDENADA
@@ -1081,6 +1169,8 @@ export function processAnswer(
 
   let nextState =
     structuredClone(state);
+
+ 
 
 
   // ==========================================================
@@ -1169,11 +1259,46 @@ export function processAnswer(
         originalAnswerIndex
       );
 
+    allSignals.push(
+      ...signals
+    );
+
+    if (signals.length > 0) {
+
+      coherenceSelections.push({
+        signal: signals[0],
+        position,
+      });
+
+    }
+
+    if (signals.length > 0) {
+
+      discriminationSelections.push({
+        signal: signals[0],
+        position,
+      });
+
+    }
 
     console.log(
       "📡 Señales:",
       signals
     );
+
+    const primaryArea =
+      getPrimaryAreaFromSignals(
+        signals
+      );
+
+    if (primaryArea) {
+
+      concentrationSelections.push({
+        area: primaryArea,
+        position,
+      });
+
+    }
 
 
     if (signals.length === 0) {
@@ -1289,72 +1414,291 @@ export function processAnswer(
 
         effectiveStrength
       );
-
-
-    // ========================================================
-    // 3.10 CONFIANZA DE DIMENSIONES
-    // ========================================================
-
-    const dimensions =
-      new Set<Dimension>(
-        signals.map(
-          signal =>
-            signal.dimension
-        )
-      );
-
-
-    for (
-      const dimension of dimensions
-    ) {
-
-      nextState =
-        updateDimensionConfidence(
-          nextState,
-          dimension
-        );
-    }
-
-
-    // ========================================================
-    // 3.11 CONFIANZA DE ÁREAS
-    // ========================================================
-
-    const affectedAreas =
-      new Set<VocationalArea>();
-
-
-    for (const signal of signals) {
-
-      for (
-        const areaId of Object.keys(
-          signal.areaEffects ?? {}
-        )
-      ) {
-
-        affectedAreas.add(
-          areaId as VocationalArea
-        );
-      }
-    }
-
-
-    for (
-      const area of affectedAreas
-    ) {
-
-      nextState =
-        updateAreaConfidence(
-          nextState,
-          area
-        );
-    }
-
   }
+
+    // ==========================================================
+// 4. MÉTRICAS DE LA RESPUESTA
+// ==========================================================
+
+  const selectionWeights =
+    selectedIndices.map(
+      (_, position) =>
+        isOrderedMultiSelect
+          ? getSelectionWeight(position)
+          : 1.0
+    );
+
+
+  const selectionStrength =
+    selectionWeights.length > 0
+      ? selectionWeights.reduce(
+          (sum, weight) =>
+            sum + weight,
+          0
+        ) / selectionWeights.length
+      : 0;
+
+
+  const concentration =
+    calculateConcentration(
+      concentrationSelections
+    );
+
+
+  const coherence =
+    calculateCoherence(
+      coherenceSelections
+    );
+
+
+  const discrimination =
+    calculateDiscrimination(
+      discriminationSelections
+    );
+
+
+  const metrics: ResponseMetrics = {
+
+    selectionStrength,
+
+    concentration,
+
+    coherence,
+
+    discrimination,
+
+  };
+
+
+  console.log(
+    "📊 MÉTRICAS DE RESPUESTA:",
+    metrics
+  );
 
 
   // ==========================================================
-  // 4. MATRIZ DE DIMENSIONES
+// 5. COBERTURA
+// ==========================================================
+
+const dimensionsWithEvidence =
+  nextState.evidence.map(
+    evidence =>
+      evidence.dimension
+  );
+
+
+const coverage =
+  calculateCoverage(
+    dimensionsWithEvidence
+  );
+
+
+console.log(
+  "📚 COVERAGE:",
+  coverage
+);
+
+
+// ==========================================================
+// 6. CONFIDENCE
+// ==========================================================
+
+const confidence =
+  calculateConfidence(
+    metrics
+  );
+
+
+console.log(
+  "🔐 CONFIDENCE:",
+  confidence
+);
+
+// ==========================================================
+// 7. ACTUALIZAR MÉTRICAS DE LAS DIMENSIONES AFECTADAS
+// ==========================================================
+
+const affectedDimensions =
+  new Set<Dimension>(
+    allSignals.map(
+      signal =>
+        signal.dimension
+    )
+  );
+
+  for (
+    const dimension of affectedDimensions
+  ) {
+
+    nextState =
+      updateDimensionConfidence(
+        nextState,
+        dimension,
+        metrics
+      );
+
+    const dimensionState =
+      nextState.dimensions[
+        dimension
+      ];
+
+    if (!dimensionState) {
+      continue;
+    }
+
+    dimensionState.coherence =
+      metrics.coherence;
+
+    dimensionState.discrimination =
+      metrics.discrimination;
+
+    dimensionState.concentration =
+      metrics.concentration;
+
+    dimensionState.coverage =
+      coverage;
+  }
+
+  // ==========================================================
+  // AUDITORÍA MATEMÁTICA DE LA RESPUESTA
+  // ==========================================================
+
+console.log(
+  "🧮 AUDITORÍA MATEMÁTICA:"
+);
+
+console.table(
+  [...affectedDimensions].map(
+    dimension => ({
+      questionId,
+
+      dimension,
+
+      selectionWeight:
+        Number(
+          metrics.selectionStrength.toFixed(3)
+        ),
+
+      concentration:
+        Number(
+          metrics.concentration.toFixed(3)
+        ),
+
+      coherence:
+        Number(
+          metrics.coherence.toFixed(3)
+        ),
+
+      discrimination:
+        Number(
+          metrics.discrimination.toFixed(3)
+        ),
+
+      coverage:
+        Number(
+          coverage.toFixed(3)
+        ),
+
+      confidence:
+        Number(
+          (
+            nextState.dimensions[
+              dimension
+            ]?.confidence ?? 0
+          ).toFixed(3)
+        ),
+
+      score:
+        Number(
+          (
+            nextState.dimensions[
+              dimension
+            ]?.score ?? 0
+          ).toFixed(3)
+        ),
+    })
+  )
+);
+
+  // ==========================================================
+  // 8. ACTUALIZAR CONFIANZA DE ÁREAS
+  // ==========================================================
+
+  const affectedAreas =
+    new Set<VocationalArea>();
+
+
+  for (const signal of allSignals) {
+
+    for (
+      const areaId of Object.keys(
+        signal.areaEffects ?? {}
+      )
+    ) {
+
+      affectedAreas.add(
+        areaId as VocationalArea
+      );
+    }
+  }
+
+
+  for (
+    const area of affectedAreas
+  ) {
+
+    nextState =
+      updateAreaConfidence(
+        nextState,
+        area,
+        metrics
+      );
+  }
+
+  // ==========================================================
+// AUDITORÍA DE ÁREAS DESPUÉS DE ACTUALIZAR
+// ==========================================================
+
+console.log(
+  "🎯 ÁREAS DESPUÉS DE ACTUALIZAR:"
+);
+
+console.table(
+  [...affectedAreas].map(
+    area => {
+
+      const areaState =
+        nextState.areas[area];
+
+      return {
+        area,
+
+        score:
+          Number(
+            (areaState?.score ?? 0)
+              .toFixed(3)
+          ),
+
+        confidence:
+          Number(
+            (areaState?.confidence ?? 0)
+              .toFixed(3)
+          ),
+
+        evidence:
+          areaState?.evidence.length ?? 0,
+
+        dimensions:
+          areaState?.dimensions ?? {},
+      };
+    }
+  )
+);
+
+
+
+  // ==========================================================
+  // 8. MATRIZ DE DIMENSIONES
   // ==========================================================
 
   console.log(
@@ -1378,7 +1722,7 @@ export function processAnswer(
 
 
   // ==========================================================
-  // 5. MATRIZ DE ÁREAS
+  // 8. MATRIZ DE ÁREAS
   // ==========================================================
 
   console.log(
@@ -1409,9 +1753,58 @@ export function processAnswer(
     )
   );
 
+  console.log(
+  "📊 MATRIZ DE DIMENSIONES — DATOS:",
+  Object.entries(nextState.dimensions)
+);
+
+console.table(
+  Object.entries(nextState.dimensions).map(
+    ([dimension, data]) => ({
+      dimension,
+      score: Number(data.score.toFixed(3)),
+      confidence: Number(data.confidence.toFixed(3)),
+      evidence: data.evidenceCount,
+      coherence: Number(
+        data.coherence.toFixed(3)
+      ),
+      discrimination: Number(
+        data.discrimination.toFixed(3)
+      ),
+      concentration: Number(
+        data.concentration.toFixed(3)
+      ),
+      coverage: Number(
+        data.coverage.toFixed(3)
+      ),
+    })
+  )
+);
+
+console.log(
+  "🎯 MATRIZ DE ÁREAS — DATOS:",
+  Object.entries(nextState.areas)
+);
+
+console.table(
+  Object.entries(nextState.areas).map(
+    ([area, data]) => ({
+      area,
+      score: Number(
+        data.score.toFixed(3)
+      ),
+      confidence: Number(
+        data.confidence.toFixed(3)
+      ),
+      evidence:
+        data.evidence.length,
+    })
+  )
+);
+
 
   // ==========================================================
-  // 6. ESTADO FINAL
+  // 9. ESTADO FINAL
   // ==========================================================
 
   console.log(
@@ -1425,8 +1818,3 @@ export function processAnswer(
   return nextState;
 }
 
-function getSelectionWeight(position: number): number {
-  const weights = [1.0, 0.7, 0.4];
-
-  return weights[position] ?? 0;
-}

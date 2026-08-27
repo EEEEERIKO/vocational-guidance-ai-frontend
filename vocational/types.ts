@@ -96,13 +96,19 @@ export type SignalId = string;
 
 export interface Signal {
   id: SignalId;
+
   name: string;
 
-  // Dimensiones sobre las que aporta evidencia
-  dimensions: Dimension[];
+  description?: string;
 
-  // Áreas que puede afectar
-  areas: VocationalArea[];
+  dimension: Dimension;
+
+  areaEffects: Partial<
+    Record<
+      VocationalArea,
+      number
+    >
+  >;
 }
 
 
@@ -204,10 +210,41 @@ export interface Evidence {
 // ============================================================
 
 export interface DimensionState {
+
+  // ----------------------------------------------------------
+  // Afinidad acumulada de la dimensión
+  // ----------------------------------------------------------
   score: number;
 
+  // ----------------------------------------------------------
+  // Confianza global en la dimensión
+  // ----------------------------------------------------------
   confidence: number;
 
+  // ----------------------------------------------------------
+  // Coherencia de las respuestas dentro de la dimensión
+  // ----------------------------------------------------------
+  coherence: number;
+
+  // ----------------------------------------------------------
+  // Capacidad de diferenciar entre áreas
+  // ----------------------------------------------------------
+  discrimination: number;
+
+  // ----------------------------------------------------------
+  // Qué tan concentrada está la evidencia
+  // ----------------------------------------------------------
+  concentration: number;
+
+  // ----------------------------------------------------------
+  // Qué tan amplia es la cobertura de la evidencia
+  // ----------------------------------------------------------
+  coverage: number;
+
+  // ----------------------------------------------------------
+  // Cantidad de preguntas independientes que aportaron
+  // evidencia a esta dimensión
+  // ----------------------------------------------------------
   evidenceCount: number;
 }
 
@@ -217,15 +254,51 @@ export interface DimensionState {
 // ============================================================
 
 export interface AreaState {
+
+  // ----------------------------------------------------------
+  // Identificador del área
+  // ----------------------------------------------------------
   area: VocationalArea;
 
+  // ----------------------------------------------------------
+  // Afinidad acumulada hacia el área
+  // ----------------------------------------------------------
   score: number;
 
+  // ----------------------------------------------------------
+  // Confianza global en la afinidad del área
+  // ----------------------------------------------------------
   confidence: number;
 
+  // ----------------------------------------------------------
+  // Coherencia de la evidencia que respalda el área
+  // ----------------------------------------------------------
+  coherence: number;
+
+  // ----------------------------------------------------------
+  // Capacidad del área para diferenciarse de las demás
+  // ----------------------------------------------------------
+  discrimination: number;
+
+  // ----------------------------------------------------------
+  // Qué tan concentrada está la evidencia en esta área
+  // ----------------------------------------------------------
+  concentration: number;
+
+  // ----------------------------------------------------------
+  // Qué tan amplia es la cobertura de dimensiones
+  // que respaldan esta área
+  // ----------------------------------------------------------
+  coverage: number;
+
+  // ----------------------------------------------------------
+  // Evidencias individuales
+  // ----------------------------------------------------------
   evidence: Evidence[];
 
-  // Qué dimensiones están respaldando esta área
+  // ----------------------------------------------------------
+  // Cuánto aporta cada dimensión al área
+  // ----------------------------------------------------------
   dimensions: Partial<Record<Dimension, number>>;
 }
 
@@ -235,30 +308,53 @@ export interface AreaState {
 // ============================================================
 
 export interface ProfileState {
+
+  // ----------------------------------------------------------
   // Información contextual del usuario
+  // ----------------------------------------------------------
   context: {
     age?: number;
     educationLevel?: string;
   };
 
+  // ----------------------------------------------------------
   // Estado de las 7 dimensiones
-  dimensions: Record<Dimension, DimensionState>;
+  // ----------------------------------------------------------
+  dimensions: Record<
+    Dimension,
+    DimensionState
+  >;
 
+  // ----------------------------------------------------------
   // Estado de las 12 áreas
-  areas: Record<VocationalArea, AreaState>;
+  // ----------------------------------------------------------
+  areas: Record<
+    VocationalArea,
+    AreaState
+  >;
 
+  // ----------------------------------------------------------
   // Todas las evidencias obtenidas
+  // ----------------------------------------------------------
   evidence: Evidence[];
 
+  // ----------------------------------------------------------
   // Respuestas realizadas
+  // ----------------------------------------------------------
   answers: Answer[];
 
+  // ----------------------------------------------------------
   // Preguntas que ya fueron utilizadas
+  // ----------------------------------------------------------
   answeredQuestionIds: string[];
 
+  // ----------------------------------------------------------
   // Fase actual del cuestionario
+  // ----------------------------------------------------------
   phase: QuestionPhase;
 
+  // ----------------------------------------------------------
   // Número total de preguntas respondidas
+  // ----------------------------------------------------------
   questionCount: number;
 }
