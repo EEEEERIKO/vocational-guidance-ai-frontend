@@ -1559,7 +1559,7 @@ export function shouldEndExploration(
   const bestImpactResult = information.bestQuestion
     ? questionExpectedImpact(state, information.bestQuestion)
     : undefined;
-  const shouldFinish = maxReached || !information.hasInformativeQuestion;
+  const shouldFinish = maxReached || !information.hasMeaningfulQuestion;
   console.log("EXPLORATION TERMINATION ANALYSIS", {
     answeredCount: explorationAnsweredCount,
     remainingQuestions: remainingQuestions.length,

@@ -118,13 +118,40 @@ export function evaluateConfirmation(state: ProfileState): ConfirmationAnalysis 
   const strongConfirmation = support >= 0.55 && consistency >= CONSISTENCY_THRESHOLD && independence >= 0.75;
   const strongConsistentEvidence = support >= 0.7 && consistency >= 0.8;
   const strongConflict = conflict >= 0.35 || (conflict > support && consistency < 0.5);
-  const confirmed = canEvaluate && confidence >= CONFIDENCE_THRESHOLD && (strongConfirmation || strongConsistentEvidence) && !strongConflict;
+  const baseRanking = Object.values(state.areas).sort((left, right) => right.score - left.score);
+  const winnerStable = baseRanking[0]?.area === winner;
+  // confidence es una señal de calidad, no un veto aislado. Los soportes
+  // observados son deliberadamente pequeños porque cada pregunta confirma
+  // una dimensión; exigir confidence >= .65 además de strongConfirmation
+  // hacía imposible terminar antes del máximo en perfiles consistentes.
+  const consistentEvidence =
+    support >= 0.25 &&
+    conflict <= 0.15 &&
+    consistency >= CONSISTENCY_THRESHOLD &&
+    discrimination >= 0.25 &&
+    independence >= 0.5 &&
+    winnerStable;
+  const confidenceEvidence = confidence >= CONFIDENCE_THRESHOLD && winnerStable;
+  const confirmed = canEvaluate && !strongConflict &&
+    ((confidenceEvidence && (strongConfirmation || strongConsistentEvidence)) || consistentEvidence);
   const conflicting = canEvaluate && strongConflict;
   const reopenCount = state.confirmationReopenCount ?? 0;
   const shouldReopenContrast = conflicting && reopenCount < REOPEN_LIMIT && questionsAnswered < MAX_CONFIRMATION_QUESTIONS;
-  const shouldTerminate = confirmed || questionsAnswered >= MAX_CONFIRMATION_QUESTIONS || shouldReopenContrast;
+  const usedSignals = new Set(
+    state.evidence
+      .filter(evidence => evidence.questionId.startsWith("confirmation_"))
+      .map(evidence => evidence.signalId)
+  );
+  const remainingQuestionHasNewInformation = CONFIRMATION_QUESTIONS
+    .filter(question => !ids.includes(question.id))
+    .some(question => (question.options ?? []).some((_, index) =>
+      (getConfirmationInterpretation(question.id, index)?.signalIds ?? [])
+        .some(signalId => !usedSignals.has(signalId))
+    ));
+  const shouldTerminate = confirmed || !remainingQuestionHasNewInformation ||
+    questionsAnswered >= MAX_CONFIRMATION_QUESTIONS || shouldReopenContrast;
   const status: ConfirmationStatus = confirmed ? "confirmed" : conflicting ? (conflict > support * 1.25 ? "rejected" : "conflicting") : questionsAnswered ? "confirming" : "pending";
-  return { winner, runnerUp, questionsAnswered, confirmationSupport: support, confirmationConflict: conflict, confirmationDiscrimination: discrimination, confirmationConfidence: confidence, confirmationConsistency: consistency, confirmationIndependence: independence, responseSurprise: surprise, status, shouldTerminate, shouldReopenContrast, reason: confirmed ? "confirmation_evidence_sufficient" : shouldReopenContrast ? "contradictory_confirmation_evidence" : questionsAnswered >= MAX_CONFIRMATION_QUESTIONS ? "maximum_confirmation_questions" : "insufficient_confirmation_evidence" };
+  return { winner, runnerUp, questionsAnswered, confirmationSupport: support, confirmationConflict: conflict, confirmationDiscrimination: discrimination, confirmationConfidence: confidence, confirmationConsistency: consistency, confirmationIndependence: independence, responseSurprise: surprise, status, shouldTerminate, shouldReopenContrast, reason: confirmed ? "confirmation_evidence_sufficient" : shouldReopenContrast ? "contradictory_confirmation_evidence" : questionsAnswered >= MAX_CONFIRMATION_QUESTIONS ? "maximum_confirmation_questions" : !remainingQuestionHasNewInformation ? "no_new_confirmation_information" : "insufficient_confirmation_evidence" };
 }
 
 export function selectBestConfirmationQuestion(state: ProfileState): Question | null {

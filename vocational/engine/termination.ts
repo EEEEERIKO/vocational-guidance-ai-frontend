@@ -1116,7 +1116,7 @@ if (explorationValue.answeredCount < 2) {
 // ==========================================================
 
 if (
-  explorationValue.hasInformativeQuestion
+  explorationValue.hasMeaningfulQuestion
 ) {
 
   return {
@@ -1151,7 +1151,7 @@ if (
 
 // La ambigüedad describe el perfil, pero no puede invalidar la
 // conclusión de que ninguna pregunta restante aporta valor.
-if (!explorationValue.hasInformativeQuestion) {
+if (!explorationValue.hasMeaningfulQuestion) {
   return {
     shouldTerminate: true,
     level: analysis.level,

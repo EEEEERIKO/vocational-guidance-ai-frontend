@@ -14,7 +14,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "¿Cuál de estas áreas te generaría menos curiosidad por conocer?",
+      "Si tuvieras que pasar varios meses profundizando en un tema que no elegiste tú, ¿cuál tipo de tema te costaría más mantener tu curiosidad?",
 
     targetDimension: "Intereses",
 
@@ -23,18 +23,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Tecnología y computación.",
-      "Ciencia e investigación.",
-      "Salud y bienestar.",
-      "Personas y comportamiento.",
-      "Negocios y emprendimiento.",
-      "Economía y finanzas.",
-      "Comunicación y medios.",
-      "Arte y diseño.",
-      "Educación y desarrollo humano.",
-      "Derecho y sociedad.",
-      "Ingeniería y construcción.",
-      "Naturaleza y medio ambiente.",
+      "Pasar meses intentando entender cómo funciona algo digital hasta conocerlo realmente bien.", // A1
+      "Seguir una pregunta durante mucho tiempo para descubrir qué hay detrás de ella.", // A2
+      "Profundizar en temas relacionados con el cuerpo, la salud y el bienestar.", // A3
+      "Intentar comprender por qué las personas piensan, sienten o actúan como lo hacen.", // A4
+      "Explorar cómo una idea podría convertirse en algo que otras personas quieran utilizar.", // A5
+      "Intentar descubrir qué cuentan los números sobre una situación.", // A6
+      "Entender qué hace que una idea consiga llamar la atención de otras personas.", // A7
+      "Explorar diferentes formas de expresar una idea y crear algo con personalidad propia.", // A8
+      "Descubrir nuevas formas de ayudar a alguien a aprender o mejorar.", // A9
+      "Intentar comprender por qué ocurren determinados problemas dentro de la sociedad.", // A10
+      "Entender cómo funcionan y se pueden mejorar objetos, estructuras o máquinas.", // A11
+      "Observar animales, plantas y lugares naturales para entender qué ocurre en ellos.", // A12
     ],
   },
 
@@ -49,7 +49,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "¿En cuál de estas tareas sentirías que tienes menos confianza para desempeñarte?",
+      " En un proyecto donde todas las tareas son importantes, ¿qué tipo de tarea preferirías que otra persona se encargara de hacer?",
 
     targetDimension: "Habilidades",
 
@@ -58,14 +58,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Resolver problemas complejos.",
-      "Analizar información y encontrar patrones.",
-      "Crear ideas y soluciones originales.",
-      "Explicar y comunicar ideas.",
-      "Comprender e interactuar con otras personas.",
-      "Organizar tareas y recursos.",
-      "Coordinar o dirigir personas.",
-      "Construir o trabajar con sistemas técnicos.",
+      "Ser la persona que tiene que encontrar qué está fallando y conseguir que vuelva a funcionar.", // A1
+      "Ser quien busca información, compara lo encontrado y decide qué explicación tiene más sentido.", // A2
+      "Ser quien tiene que actuar correctamente cuando está en juego el bienestar de otra persona.", // A3
+      "Ser quien tiene que comprender a las personas y saber cómo responder cuando están pasando por algo difícil.", // A4
+      "Ser quien toma la iniciativa cuando nadie sabe todavía si una idea va a funcionar.", // A5
+      "Ser quien revisa la información disponible y la utiliza para decidir qué conviene hacer.", // A6
+      "Ser quien tiene que conseguir que otras personas entiendan, recuerden o se interesen por una idea.", // A7
+      "Ser quien transforma una idea en algo original y consigue que tenga una forma propia.", // A8
+      "Ser quien consigue explicar algo de manera que otra persona realmente pueda aprenderlo.", // A9
+      "Ser quien analiza diferentes posiciones y construye una explicación para defender una decisión.", // A10
+      "Ser quien se encarga de que algo quede bien hecho y funcione correctamente en la práctica.", // A11
+      "Ser quien observa lo que ocurre en un lugar y encuentra una manera de actuar sin dañarlo.", // A12
     ],
   },
 
@@ -80,7 +84,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "¿Cuál de estas situaciones te resultaría menos natural resolver?",
+      "Si tuvieras que resolver un problema utilizando solo una forma de abordarlo durante todo el proyecto, ¿cuál te resultaría menos natural?",
 
     targetDimension: "Pensamiento",
 
@@ -89,13 +93,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Resolver un problema siguiendo reglas y relaciones claras.",
-      "Analizar información para descubrir qué está ocurriendo.",
-      "Cuestionar explicaciones y comprobar cuál tiene más fundamento.",
-      "Imaginar posibilidades que otras personas no han considerado.",
-      "Encontrar una solución práctica y comprobar si funciona.",
-      "Comprender cómo se relacionan diferentes elementos de un sistema.",
-      "Resolver una situación teniendo en cuenta las necesidades de las personas.",
+      "Tener que dividir un problema en partes pequeñas y seguir un orden hasta encontrar una solución.", // A1
+      "Tener que suspender una conclusión hasta reunir suficiente información para estar seguro.", // A2
+      "Tener que pensar primero en las consecuencias que una decisión puede tener sobre el bienestar de alguien.", // A3
+      "Tener que interpretar constantemente lo que otras personas piensan, sienten o necesitan.", // A4
+      "Tener que pensar en posibilidades futuras y decidir cuál merece la pena intentar.", // A5
+      "Tener que comparar diferentes opciones utilizando números, probabilidades y resultados.", // A6
+      "Tener que pensar primero en cómo conseguir que otras personas entiendan o apoyen una idea.", // A7
+      "Tener que abandonar una solución conocida y buscar una posibilidad completamente diferente.", // A8
+      "Tener que convertir ideas complicadas en explicaciones sencillas para otras personas.", // A9
+      "Tener que considerar argumentos enfrentados y decidir qué posición tiene más sentido.", // A10
+      "Tener que imaginar cómo funcionaría una solución en la realidad antes de llevarla a cabo.", // A11
+      "Tener que pensar en cómo una decisión puede cambiar las relaciones entre diferentes elementos de un entorno.", // A12
     ],
   },
 
@@ -110,7 +119,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que dedicar varias semanas a una de estas actividades, ¿cuál preferirías evitar?",
+      "Te asignan una parte del proyecto y puedes cambiarla por otra. ¿Qué tipo de actividad intentarías evitar?",
 
     targetDimension: "Actividades",
 
@@ -119,14 +128,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Resolver problemas y encontrar soluciones.",
-      "Investigar y descubrir información.",
-      "Ayudar o acompañar directamente a otras personas.",
-      "Comunicar ideas, explicar o transmitir información.",
-      "Organizar y coordinar actividades.",
-      "Construir o modificar objetos, sistemas o soluciones.",
-      "Coordinar personas y dirigir actividades.",
-      "Crear algo nuevo a partir de una idea.",
+      "Pasar buena parte del tiempo creando, probando y mejorando algo digital.", // A1
+      "Pasar buena parte del tiempo buscando información, haciendo pruebas y sacando conclusiones.", // A2
+      "Pasar buena parte del tiempo realizando actividades destinadas a mejorar el bienestar de otras personas.", // A3
+      "Pasar buena parte del tiempo hablando con personas y tratando de comprender sus situaciones.", // A4
+      "Pasar buena parte del tiempo organizando recursos, tomando decisiones y haciendo avanzar una idea.", // A5
+      "Pasar buena parte del tiempo revisando información numérica para decidir qué hacer.", // A6
+      "Pasar buena parte del tiempo creando formas de comunicar una idea y conseguir que llegue a otras personas.", // A7
+      "Pasar buena parte del tiempo creando, diseñando y probando diferentes posibilidades.", // A8
+      "Pasar buena parte del tiempo explicando cosas y acompañando a otras personas mientras aprenden.", // A9
+      "Pasar buena parte del tiempo analizando problemas de la sociedad y diferentes maneras de afrontarlos.", // A10
+      "Pasar buena parte del tiempo construyendo, arreglando o mejorando cosas que puedas ver y utilizar.", // A11
+      "Pasar buena parte del tiempo fuera de espacios cerrados, observando o trabajando con la naturaleza.", // A12
     ],
   },
 
@@ -141,7 +154,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "¿En cuál de estos entornos te sentirías menos cómodo trabajando?",
+      "Tienes que trabajar durante varias semanas en uno de tres entornos diferentes. ¿En cuál crees que te costaría más sentirte cómodo?",
 
     targetDimension: "Entorno",
 
@@ -150,12 +163,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Un entorno donde tengas mucha autonomía para decidir cómo trabajar.",
-      "Un entorno donde tengas que colaborar constantemente con otras personas.",
-      "Un entorno con procedimientos, reglas y objetivos claramente definidos.",
-      "Un entorno con cambios frecuentes y situaciones diferentes.",
-      "Un entorno donde utilices principalmente herramientas y sistemas tecnológicos.",
-      "Un entorno con contacto directo y frecuente con personas.",
+      "Un entorno donde pasarías gran parte del día frente a una pantalla y concentrado en resolver problemas.", // A1
+      "Un entorno tranquilo donde necesitarías mucha concentración y paciencia para investigar.", // A2
+      "Un entorno donde tus decisiones pueden afectar directamente al bienestar de otras personas.", // A3
+      "Un entorno donde tendrías contacto constante con personas y sus situaciones personales.", // A4
+      "Un entorno cambiante donde tendrías que asumir riesgos y adaptarte a resultados inciertos.", // A5
+      "Un entorno donde se espera que las decisiones estén respaldadas por información y resultados concretos.", // A6
+      "Un entorno muy social donde tendrías que hablar, presentar ideas y conseguir la atención de otras personas.", // A7
+      "Un entorno donde recibirías opiniones y críticas frecuentes sobre lo que creas.", // A8
+      "Un entorno donde trabajarías constantemente con personas que necesitan orientación o acompañamiento.", // A9
+      "Un entorno donde serían frecuentes los debates, desacuerdos y situaciones sociales complejas.", // A10
+      "Un entorno práctico donde tendrías que trabajar directamente con objetos, herramientas o espacios físicos.", // A11
+      "Un entorno donde gran parte de tu trabajo dependería de lugares abiertos y condiciones naturales cambiantes.", // A12
     ],
   },
 
@@ -170,7 +189,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si una actividad fuera importante para tu futuro profesional, ¿cuál de estos resultados te motivaría menos a continuar?",
+      "Terminas un proyecto con buenos resultados, pero solo uno de estos logros puede ser tu recompensa principal. ¿Cuál te dejaría más indiferente?",
 
     targetDimension: "Motivaciones",
 
@@ -179,14 +198,20 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Alcanzar objetivos exigentes y conseguir resultados.",
-      "Aprender y desarrollar nuevas capacidades.",
-      "Generar un impacto positivo en otras personas.",
-      "Alcanzar estabilidad y crecimiento económico.",
-      "Obtener reconocimiento por la calidad de mi trabajo.",
-      "Superar problemas y situaciones difíciles.",
-      "Tener libertad para decidir mi propio camino.",
+      "Sentir que conseguí hacer funcionar algo que al principio parecía difícil.", // A1
+      "Saber que descubrí algo que antes no entendía.", // A2
+      "Saber que mi trabajo hizo que alguien estuviera mejor.", // A3
+      "Sentir que llegué a comprender realmente a una persona o situación.", // A4
+      "Ver que una idea mía consiguió convertirse en algo con posibilidades de crecer.", // A5
+      "Tener resultados claros que demuestren que tomé buenas decisiones.", // A6
+      "Ver que mi trabajo consiguió llamar la atención y generar interés en otras personas.", // A7
+      "Sentir orgullo por haber creado algo original que refleja mi propia visión.", // A8
+      "Ver que alguien aprendió o mejoró gracias a lo que hice.", // A9
+      "Saber que mi trabajo ayudó a solucionar un problema que afecta a otras personas.", // A10
+      "Poder mostrar algo terminado y decir que funciona realmente bien.", // A11
+      "Saber que mi trabajo ayudó a cuidar o mejorar un espacio natural.", // A12
     ],
+
   },
 
 
@@ -200,7 +225,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que renunciar parcialmente a uno de estos aspectos en tu trabajo, ¿cuál te resultaría más fácil sacrificar?",
+      "Varias formas de hacer un proyecto consiguen resultados similares, pero una exige priorizar algo que para ti no es especialmente importante. ¿Qué principio te costaría más defender?",
 
     targetDimension: "Valores",
 
@@ -209,14 +234,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Tener estabilidad y seguridad profesional.",
-      "Tener libertad para tomar decisiones.",
-      "Tener oportunidades de aprendizaje y crecimiento.",
-      "Mantener un buen equilibrio entre trabajo y vida personal.",
-      "Contribuir al bienestar de otras personas.",
-      "Poder innovar y proponer nuevas soluciones.",
-      "Alcanzar un alto nivel de calidad y desempeño.",
-      "Trabajar de acuerdo con mis principios.",
+      "Que el proyecto permita buscar nuevas formas de hacer las cosas.", // A1
+      "Que las decisiones se tomen con honestidad y con suficiente información para estar seguros.", // A2
+      "Que el bienestar de las personas tenga prioridad cuando haya que elegir.", // A3
+      "Que se respeten las necesidades y perspectivas de las personas involucradas.", // A4
+      "Que exista libertad para tomar decisiones propias y asumir sus consecuencias.", // A5
+      "Que las decisiones se basen en hechos y resultados, no solo en opiniones.", // A6
+      "Que las ideas puedan llegar a otras personas y generar influencia.", // A7
+      "Que cada persona pueda expresar su propia forma de pensar y crear.", // A8
+      "Que el proyecto contribuya al crecimiento y aprendizaje de otras personas.", // A9
+      "Que las decisiones tengan en cuenta lo que es justo para las personas afectadas.", // A10
+      "Que el resultado final cumpla un nivel alto de calidad, aunque requiera más esfuerzo.", // A11
+      "Que las decisiones tengan en cuenta el impacto que tendrán en el entorno a largo plazo.", // A12
     ],
   },
 

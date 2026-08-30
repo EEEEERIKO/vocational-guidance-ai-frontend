@@ -380,4 +380,8 @@ export interface ProfileState {
 
   /** Protección persistente contra ciclos Contraste → Confirmación. */
   confirmationReopenCount?: number;
+
+  /** Diagnóstico de la fase opcional de descarte. */
+  discardStatus?: "not_started" | "active" | "resolved" | "inconclusive" | "conflicted";
+  eliminatedCandidates?: VocationalArea[];
 }

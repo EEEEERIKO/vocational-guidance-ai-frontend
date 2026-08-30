@@ -14,6 +14,7 @@ export interface ExplorationInformation {
   bestImpact: number;
   threshold: number;
   hasInformativeQuestion: boolean;
+  hasMeaningfulQuestion: boolean;
 }
 
 export const SIGNIFICANT_EXPLORATION_IMPACT = 0.30;
@@ -34,7 +35,7 @@ function relativeGap(ranking: RankedArea[]): number {
 export function questionExpectedImpact(
   state: ProfileState,
   questionId: string
-): { value: number; simulatedWinner?: VocationalArea; maxSimulatedGap: number; uncertaintyReduction: number; discriminationGain: number; anomalyResolutionValue: number } {
+): { value: number; simulatedWinner?: VocationalArea; simulatedRunnerUp?: VocationalArea; maxSimulatedGap: number; gapChange: number; uncertaintyReduction: number; discriminationGain: number; anomalyResolutionValue: number } {
   const current = rank(state);
   const currentWinner = current[0]?.area;
   const currentRunner = current[1]?.area;
@@ -43,6 +44,7 @@ export function questionExpectedImpact(
   const interpretations = EXPLORATION_INTERPRETATIONS[questionId] ?? [];
   let best = 0;
   let bestWinner = currentWinner;
+  let bestRunner = currentRunner;
   let maxSimulatedGap = currentGap;
   let bestUncertaintyReduction = 0;
   let bestDiscriminationGain = 0;
@@ -88,6 +90,7 @@ export function questionExpectedImpact(
     if (impact > best) {
       best = impact;
       bestWinner = afterWinner;
+      bestRunner = after[1]?.area;
       maxSimulatedGap = afterGap;
       bestUncertaintyReduction = uncertaintyReduction;
       bestDiscriminationGain = discriminationGain;
@@ -98,7 +101,9 @@ export function questionExpectedImpact(
   return {
     value: Math.min(best + anomalyResolutionValue, 1),
     simulatedWinner: bestWinner,
+    simulatedRunnerUp: bestRunner,
     maxSimulatedGap,
+    gapChange: Math.abs(maxSimulatedGap - currentGap) / Math.max(Math.abs(current[0]?.score ?? 0), 1),
     uncertaintyReduction: bestUncertaintyReduction,
     discriminationGain: bestDiscriminationGain,
     anomalyResolutionValue,
@@ -112,6 +117,8 @@ export function getExplorationInformation(state: ProfileState): ExplorationInfor
   const currentGap = (ranking[0]?.score ?? 0) - (ranking[1]?.score ?? 0);
   let bestImpact = 0;
   let bestQuestion: string | undefined;
+  let hasMeaningfulQuestion = false;
+  const threshold = SIGNIFICANT_EXPLORATION_IMPACT;
 
   for (const question of remaining) {
     const result = questionExpectedImpact(state, question.id);
@@ -160,8 +167,18 @@ export function getExplorationInformation(state: ProfileState): ExplorationInfor
       bestImpact = result.value;
       bestQuestion = question.id;
     }
+    const changesWinner = result.simulatedWinner !== ranking[0]?.area;
+    const changesRunnerUp = result.simulatedRunnerUp !== ranking[1]?.area;
+    const meaningfullyReducesUncertainty = result.uncertaintyReduction >= threshold / 2;
+    const meaningfullyChangesGap = result.gapChange >= threshold;
+    const resolvesAnomaly = result.anomalyResolutionValue > 0;
+    if (
+      result.value >= threshold &&
+      (changesWinner || changesRunnerUp || meaningfullyReducesUncertainty || meaningfullyChangesGap || resolvesAnomaly)
+    ) {
+      hasMeaningfulQuestion = true;
+    }
   }
-  const threshold = SIGNIFICANT_EXPLORATION_IMPACT;
   console.log("EXPLORATION PRIORITY");
   console.table((Object.keys(state.areas) as VocationalArea[])
     .map(area => {
@@ -187,7 +204,11 @@ export function getExplorationInformation(state: ProfileState): ExplorationInfor
     bestQuestion,
     bestImpact,
     threshold,
+    // El umbral existente sigue siendo el filtro principal. La segunda
+    // condición evita que un impacto compuesto por cambios marginales de
+    // separación mantenga viva la exploración sin una consecuencia real.
     hasInformativeQuestion: bestImpact >= threshold,
+    hasMeaningfulQuestion,
   };
   console.log("EXPLORATION INFORMATION VALUE", result);
   return result;

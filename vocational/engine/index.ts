@@ -36,6 +36,7 @@ import {
 } from "@/vocational/engine/adaptative";
 import { selectBestContrastDuel } from "@/vocational/engine/contrastValue";
 import { evaluateConfirmation, selectBestConfirmationQuestion, MIN_CONFIRMATION_QUESTIONS, MAX_CONFIRMATION_QUESTIONS } from "@/vocational/engine/confirmationValue";
+import { evaluateDiscard, selectBestDiscardQuestion, shouldEnterDiscard } from "@/vocational/engine/discardValue";
 
 
 // ============================================================
@@ -610,6 +611,11 @@ if (
 
   console.log("➡️ FASE DESCARTE");
 
+  if (state.phase !== "Descarte" && !shouldEnterDiscard(state)) {
+    console.log("🛑 Descarte omitido: no existe ambigüedad relevante.");
+    return null;
+  }
+
   const unansweredDiscardQuestions =
     DISCARD_QUESTIONS.filter(
       (question) =>
@@ -642,11 +648,7 @@ if (
 });
 
 
-  const adaptiveQuestion =
-    selectBestQuestion(
-      state,
-      unansweredDiscardQuestions
-    );
+  const adaptiveQuestion = selectBestDiscardQuestion(state);
 
 
   logQuestion(
@@ -665,15 +667,8 @@ if (
   }
 
 
-  const fallback =
-    unansweredDiscardQuestions[0];
-
-  logFallback(
-    "Descarte: selectBestQuestion devolvió null",
-    fallback
-  );
-
-  return ensureUnansweredQuestion(state, fallback);
+  console.log("🛑 Descarte terminado: no queda pregunta informativa.");
+  return null;
 }
 
   // ==========================================================
@@ -1000,9 +995,40 @@ if (question.phase === "Confirmación") {
   }
 
   if (confirmation.shouldTerminate) {
+    if (!confirmation.status || confirmation.status === "confirmed" || !shouldEnterDiscard(nextProfile)) {
+      const results = calculateResults(nextProfile);
+      return { profile: nextProfile, nextQuestion: null, finished: true, results };
+    }
+    nextProfile.phase = "Descarte";
+    nextProfile.discardStatus = "active";
+    const nextQuestion = getNextQuestion(nextProfile);
+    if (nextQuestion) return { profile: nextProfile, nextQuestion, finished: false };
     const results = calculateResults(nextProfile);
     return { profile: nextProfile, nextQuestion: null, finished: true, results };
   }
+}
+
+if (question.phase === "Descarte") {
+  const discard = evaluateDiscard(nextProfile);
+  nextProfile.discardStatus = discard.status;
+  nextProfile.eliminatedCandidates = discard.candidates
+    .filter(candidate => !candidate.competitive)
+    .map(candidate => candidate.area);
+  console.log("🗑️ DISCARD RESPONSE", {
+    questionId: question.id,
+    selectedOption: value,
+    rankingAfter: discard.candidates.map(candidate => ({ area: candidate.area, score: candidate.score })),
+    eliminatedCandidates: discard.candidates.filter(candidate => !candidate.competitive).map(candidate => candidate.area),
+    remainingAmbiguity: discard.ambiguity,
+  });
+  if (discard.shouldTerminate) {
+    const results = calculateResults(nextProfile);
+    return { profile: nextProfile, nextQuestion: null, finished: true, results };
+  }
+  const nextQuestion = getNextQuestion(nextProfile);
+  if (nextQuestion) return { profile: nextProfile, nextQuestion, finished: false };
+  const results = calculateResults(nextProfile);
+  return { profile: nextProfile, nextQuestion: null, finished: true, results };
 }
 
 

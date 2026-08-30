@@ -12,7 +12,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Te asignan una tarea nueva y nadie te dice exactamente cómo hacerlo. ¿Qué harías primero?",
+      "Tu profesor te propone convertir una idea que te llamó la atención en un proyecto personal. No hay una respuesta correcta y puedes llevarlo en la dirección que quieras. ¿Qué te gustaría conseguir al terminarlo?",
 
     targetDimension: "Pensamiento",
 
@@ -47,7 +47,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Después de intentarlo varias veces, descubres que lo que haces no está funcionando. ¿Qué harías?",
+      "Tu equipo recibe un reto difícil y te da libertad para encargarte de la parte que prefieras. Al terminar, ¿qué te gustaría poder decir que fuiste capaz de hacer?",
 
     targetDimension: "Habilidades",
 
@@ -82,7 +82,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Cuando realizas una actividad con otras personas, ¿qué parte preferirías asumir?",
+      "Aparece un problema que nadie de tu equipo sabe resolver todavía. Tienes libertad para decidir cómo enfrentarlo. ¿Qué te gustaría haber descubierto al final del proceso?",
 
     targetDimension: "Actividades",
 
@@ -117,7 +117,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Después de realizar una tarea, ¿qué resultado te haría sentir que realmente valió la pena?",
+      "Tienes varias semanas para convertir una idea en algo real y puedes encargarte de la parte que más te interese. ¿Qué te gustaría estar haciendo la mayor parte del tiempo?",
 
     targetDimension: "Motivaciones",
 
@@ -152,7 +152,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Tienes dos formas de resolver una situación. ¿Cuál elegirías?",
+      "Te dan libertad para elegir cómo será la experiencia de trabajar durante varios meses en un proyecto importante. ¿Qué tendría que estar presente para que realmente disfrutaras el proceso?",
 
     targetDimension: "Pensamiento",
 
@@ -187,7 +187,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "En tu trabajo puedes asumir una nueva responsabilidad. ¿Cuál preferirías?",
+      "Después de dedicar mucho tiempo y esfuerzo a un proyecto, llega el momento de evaluar el resultado. ¿Qué tendría que haber ocurrido para que sintieras que todo ese esfuerzo valió la pena?",
 
     targetDimension: "Entorno",
 
@@ -222,7 +222,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Una tarea se vuelve más difícil de lo esperado. ¿Qué te impulsaría principalmente a continuar?",
+      "Tu proyecto tiene éxito, pero para conseguirlo tienes que decidir qué principio no estás dispuesto a sacrificar. ¿Qué te gustaría haber mantenido intacto al terminar?",
 
     targetDimension: "Motivaciones",
 

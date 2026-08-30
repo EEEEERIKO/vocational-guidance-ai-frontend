@@ -24,6 +24,10 @@ export interface VocationalResult {
   dimensions: Partial<
     Record<Dimension, number>
   >;
+
+  positiveSupport?: number;
+  negativeSupport?: number;
+  eliminated?: boolean;
 }
 
 
@@ -48,7 +52,18 @@ export function calculateResults(
       confidence: area.confidence,
 
       dimensions: area.dimensions,
+      positiveSupport: area.evidence
+        .filter(evidence => evidence.direction === "positive")
+        .reduce((sum, evidence) => sum + Math.abs(evidence.strength), 0),
+      negativeSupport: area.evidence
+        .filter(evidence => evidence.direction === "negative")
+        .reduce((sum, evidence) => sum + Math.abs(evidence.strength), 0),
+      eliminated: nextStateEliminated(state, area.area),
     }));
+}
+
+function nextStateEliminated(state: ProfileState, area: VocationalArea): boolean {
+  return state.eliminatedCandidates?.includes(area) ?? false;
 }
 
 

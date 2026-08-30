@@ -25,6 +25,7 @@ import {
 } from "./interpretation_exploration";
 import { getContrastInterpretation } from "./interpretation_contrast";
 import { getConfirmationInterpretation } from "./interpretation_confrimation";
+import { getDiscardInterpretation } from "./interpretation_discord";
 
 
 import {
@@ -727,6 +728,11 @@ export function interpretAnswer(
     return interpretation ? { signalIds: interpretation.signalIds } : null;
   }
 
+  if (questionId.startsWith("discard_")) {
+    const interpretation = getDiscardInterpretation(questionId, answerIndex);
+    return interpretation ? { signalIds: interpretation.signalIds } : null;
+  }
+
   const questionInterpretations =
     ANSWER_INTERPRETATIONS[questionId];
 
@@ -1009,6 +1015,46 @@ export function addEvidence(
     }
   }
 
+  return nextState;
+}
+
+function addDiscardEvidence(
+  state: ProfileState,
+  questionId: string,
+  answerValue: string | string[] | number | number[],
+  signals: Signal[],
+  strength: number,
+  position: number
+): ProfileState {
+  const nextState = structuredClone(state);
+  const ranking = Object.values(state.areas).sort((left, right) => right.score - left.score);
+  const winner = ranking[0];
+  const runnerUp = ranking[1];
+  const winnerRelativeLead = winner && runnerUp
+    ? Math.max((winner.score - runnerUp.score) / Math.max(Math.abs(winner.score), 1), 0)
+    : 0;
+  for (const signal of signals) {
+    for (const [areaId, weight] of Object.entries(signal.areaEffects ?? {})) {
+      const area = areaId as VocationalArea;
+      const contribution = -Math.abs(weight ?? 0) * strength;
+      const evidence: Evidence = {
+        questionId, answerValue, signalId: signal.id as SignalId,
+        dimension: signal.dimension, area, direction: "negative",
+        strength: contribution, position,
+        surprise: area === winner?.area ? winnerRelativeLead : 0,
+        unexpectedEvidence: area === winner?.area ? Math.abs(contribution) * winnerRelativeLead : 0,
+      };
+      nextState.evidence.push(evidence);
+      nextState.areas[area]?.evidence.push(evidence);
+      if (nextState.areas[area]) {
+        nextState.areas[area].score += contribution;
+        nextState.areas[area].dimensions[signal.dimension] =
+          (nextState.areas[area].dimensions[signal.dimension] ?? 0) + contribution;
+      }
+    }
+    const dimension = nextState.dimensions[signal.dimension];
+    if (dimension) dimension.score -= strength;
+  }
   return nextState;
 }
 
@@ -1703,8 +1749,9 @@ export function processAnswer(
       }
 
 
-      dimension.score +=
-        effectiveStrength;
+      if (question?.phase !== "Descarte") {
+        dimension.score += effectiveStrength;
+      }
 
 
       console.log(
@@ -1717,12 +1764,9 @@ export function processAnswer(
     // 3.8 ACTUALIZAR ÁREAS
     // ========================================================
 
-    nextState =
-      updateAreas(
-        nextState,
-        signals,
-        effectiveStrength
-      );
+    nextState = question?.phase === "Descarte"
+      ? addDiscardEvidence(nextState, questionId, answerValue ?? originalAnswerIndex, signals, effectiveStrength, position)
+      : updateAreas(nextState, signals, effectiveStrength);
 
 
     // ========================================================
@@ -1735,21 +1779,17 @@ export function processAnswer(
         : answerValue;
 
 
-    nextState =
-      addEvidence(
+    if (question?.phase !== "Descarte") {
+      nextState = addEvidence(
         nextState,
         questionId,
-
-        selectedValue ??
-          originalAnswerIndex,
-
+        selectedValue ?? originalAnswerIndex,
         signals,
-
         effectiveStrength,
-
         position,
         unexpectedByArea
       );
+    }
 
     if (unexpectedAnalysis.length > 0) {
       console.group("🧠 EXPLORATION RESPONSE ANALYSIS");
