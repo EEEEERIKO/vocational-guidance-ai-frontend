@@ -19,15 +19,19 @@ export interface ExplorationAnswerInterpretation {
   signalIds: SignalId[];
 
   dimension: Dimension;
+}
 
-  areas: ExplorationAreaWeight[];
-
-  /**
-   * Fuerza global de la evidencia.
-   *
-   * Exploración → normalmente 0.8
-   */
-  strength: number;
+export function getExplorationInterpretation(
+  questionId: string,
+  answerIndex: number
+): ExplorationAnswerInterpretation | null {
+  const interpretation = EXPLORATION_INTERPRETATIONS[questionId]?.[answerIndex] ?? null;
+  console.log("🔬 EXPLORATION INTERPRETATION", {
+    questionId,
+    found: Boolean(interpretation),
+    signalIds: interpretation?.signalIds ?? [],
+  });
+  return interpretation;
 }
 export const EXPLORATION_INTERPRETATIONS:
   Record<string, ExplorationAnswerInterpretation[]> = {
@@ -41,152 +45,97 @@ export const EXPLORATION_INTERPRETATIONS:
     {
       signalIds: ["technical_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 1.0 },
-        { area: "A11", weight: 0.7 },
-        { area: "A2", weight: 0.4 },
-      ],
+      
+      
     },
 
     // 1 — Ciencia e investigación
     {
-      signalIds: ["scientific_curiosity"],
+      signalIds: ["scientific_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A2", weight: 1.0 },
-        { area: "A1", weight: 0.4 },
-        { area: "A12", weight: 0.7 },
-      ],
+      
     },
 
     // 2 — Salud y bienestar
     {
-      signalIds: ["human_interest"],
+      signalIds: ["health_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A3", weight: 1.0 },
-        { area: "A9", weight: 0.7 },
-        { area: "A4", weight: 0.6 },
-      ],
+      
+      
     },
 
     // 3 — Personas y comportamiento
     {
-      signalIds: ["human_interest"],
+      signalIds: ["psychological_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A4", weight: 1.0 },
-        { area: "A9", weight: 0.8 },
-        { area: "A10", weight: 0.7 },
-        { area: "A3", weight: 0.6 },
-      ],
+      
+      
     },
 
     // 4 — Negocios y emprendimiento
     {
       signalIds: ["business_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 1.0 },
-        { area: "A7", weight: 0.6 },
-        { area: "A6", weight: 0.5 },
-      ],
+      
+      
     },
 
     // 5 — Economía y finanzas
     {
       signalIds: ["financial_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A6", weight: 1.0 },
-        { area: "A5", weight: 0.7 },
-        { area: "A2", weight: 0.4 },
-      ],
+      
+      
     },
 
     // 6 — Comunicación y medios
     {
       signalIds: ["communication_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A7", weight: 1.0 },
-        { area: "A10", weight: 0.7 },
-        { area: "A9", weight: 0.6 },
-      ],
+      
+      
     },
 
     // 7 — Arte y diseño
     {
       signalIds: ["creative_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A8", weight: 1.0 },
-        { area: "A7", weight: 0.7 },
-        { area: "A1", weight: 0.4 },
-      ],
+      
+      
     },
 
     // 8 — Educación y desarrollo humano
     {
-      signalIds: [
-        "human_interest",
-        "communication_interest",
-      ],
+      signalIds: ["human_development_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A9", weight: 1.0 },
-        { area: "A4", weight: 0.8 },
-        { area: "A3", weight: 0.6 },
-        { area: "A7", weight: 0.5 },
-      ],
+      
+      
     },
 
     // 9 — Derecho y sociedad
     {
-      signalIds: ["social_interest"],
+      signalIds: ["social_humanistic_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A10", weight: 1.0 },
-        { area: "A4", weight: 0.7 },
-        { area: "A9", weight: 0.6 },
-      ],
+      
+     
     },
 
     // 10 — Ingeniería y construcción
     {
-      signalIds: ["spatial_interest"],
+      signalIds: ["constructive_spatial_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A11", weight: 1.0 },
-        { area: "A1", weight: 0.7 },
-        { area: "A8", weight: 0.5 },
-      ],
+      
+      
     },
 
     // 11 — Naturaleza y medio ambiente
     {
       signalIds: ["environmental_interest"],
       dimension: "Intereses",
-      strength: 0.8,
-      areas: [
-        { area: "A12", weight: 1.0 },
-        { area: "A2", weight: 0.7 },
-        { area: "A11", weight: 0.5 },
-      ],
+      
+     
     },
   ],
-
 
   // ============================================================
   // HABILIDADES
@@ -194,209 +143,155 @@ export const EXPLORATION_INTERPRETATIONS:
 
   exploration_skills_01: [
 
-    // 0 — Encontrar la causa y plantear una solución
-    {
-      signalIds: [
-        "logical_reasoning",
-        "analytical_ability",
-      ],
-      dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 1.0 },
-        { area: "A2", weight: 0.8 },
-        { area: "A6", weight: 0.7 },
-        { area: "A11", weight: 0.7 },
-      ],
-    },
-
-    // 1 — Revisar información y descubrir patrones
-    {
-      signalIds: ["analytical_ability"],
-      dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A2", weight: 1.0 },
-        { area: "A6", weight: 0.8 },
-        { area: "A1", weight: 0.7 },
-        { area: "A10", weight: 0.6 },
-      ],
-    },
-
-    // 2 — Proponer diferentes formas de abordar la tarea
-    {
-      signalIds: ["creative_ability"],
-      dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A8", weight: 1.0 },
-        { area: "A7", weight: 0.7 },
-        { area: "A5", weight: 0.6 },
-        { area: "A1", weight: 0.5 },
-      ],
-    },
-
-    // 3 — Explicar qué hacer y por qué
-    {
-      signalIds: ["communication_ability"],
-      dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A7", weight: 1.0 },
-        { area: "A9", weight: 0.8 },
-        { area: "A10", weight: 0.7 },
-        { area: "A4", weight: 0.6 },
-      ],
-    },
-
-    // 4 — Entender las necesidades de las personas
-    {
-      signalIds: ["interpersonal_ability"],
-      dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A3", weight: 1.0 },
-        { area: "A4", weight: 0.9 },
-        { area: "A9", weight: 0.9 },
-        { area: "A10", weight: 0.7 },
-      ],
-    },
-
-    // 5 — Organizar el trabajo
-    {
-      signalIds: ["organizational_ability"],
-      dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 1.0 },
-        { area: "A6", weight: 0.7 },
-        { area: "A9", weight: 0.6 },
-        { area: "A7", weight: 0.6 },
-      ],
-    },
-
-    // 6 — Coordinar personas
-    {
-      signalIds: ["leadership_ability"],
-      dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 1.0 },
-        { area: "A7", weight: 0.7 },
-        { area: "A9", weight: 0.7 },
-        { area: "A10", weight: 0.6 },
-      ],
-    },
-
-    // 7 — Construir o configurar la parte técnica
+    // 0 — Resolver problemas técnicos
     {
       signalIds: ["technical_ability"],
       dimension: "Habilidades",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 1.0 },
-        { area: "A11", weight: 0.9 },
-        { area: "A2", weight: 0.5 },
-      ],
+    },
+
+    // 1 — Analizar información y encontrar patrones
+    {
+      signalIds: ["analytical_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 2 — Comprender y atender las necesidades de las personas
+    {
+      signalIds: ["health_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 3 — Comprender a las personas y relacionarse con ellas
+    {
+      signalIds: ["interpersonal_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 4 — Coordinar personas y dirigir actividades
+    {
+      signalIds: ["leadership_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 5 — Trabajar con números y recursos
+    {
+      signalIds: ["numerical_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 6 — Explicar ideas y comunicar información
+    {
+      signalIds: ["communication_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 7 — Generar ideas y soluciones creativas
+    {
+      signalIds: ["creative_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 8 — Enseñar y acompañar procesos de aprendizaje
+    {
+      signalIds: ["pedagogical_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 9 — Argumentar y analizar problemas sociales
+    {
+      signalIds: ["social_analysis_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 10 — Construir y resolver problemas concretos
+    {
+      signalIds: ["solving_ability"],
+      dimension: "Habilidades",
+    },
+
+    // 11 — Comprender sistemas naturales y ambientales
+    {
+      signalIds: ["natural_systems_ability"],
+      dimension: "Habilidades",
     },
   ],
 
-
-  // ============================================================
+    // ============================================================
   // PENSAMIENTO
   // ============================================================
 
   exploration_thinking_01: [
 
-    // 0 — Ordenar el problema y encontrar una secuencia
+    // 0 — Ordenar información y encontrar relaciones lógicas
     {
       signalIds: ["structured_thinking"],
       dimension: "Pensamiento",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 1.0 },
-        { area: "A6", weight: 0.8 },
-        { area: "A11", weight: 0.8 },
-        { area: "A2", weight: 0.7 },
-      ],
     },
 
-    // 1 — Buscar datos y relaciones
+    // 1 — Analizar evidencia y comprender fenómenos
     {
-      signalIds: ["analytical_ability"],
+      signalIds: ["scientific_thinking"],
       dimension: "Pensamiento",
-      strength: 0.8,
-      areas: [
-        { area: "A2", weight: 1.0 },
-        { area: "A6", weight: 0.9 },
-        { area: "A1", weight: 0.7 },
-        { area: "A10", weight: 0.6 },
-      ],
     },
 
-    // 2 — Cuestionar explicaciones
+    // 2 — Identificar problemas y formular explicaciones
     {
-      signalIds: ["critical_thinking"],
+      signalIds: ["diagnostic_thinking"],
       dimension: "Pensamiento",
-      strength: 0.8,
-      areas: [
-        { area: "A10", weight: 1.0 },
-        { area: "A2", weight: 0.9 },
-        { area: "A6", weight: 0.7 },
-        { area: "A1", weight: 0.6 },
-      ],
     },
 
-    // 3 — Imaginar posibilidades nuevas
+    // 3 — Comprender comportamientos y contextos humanos
+    {
+      signalIds: ["psychological_thinking"],
+      dimension: "Pensamiento",
+    },
+
+    // 4 — Identificar oportunidades y planificar acciones
+    {
+      signalIds: ["strategic_thinking"],
+      dimension: "Pensamiento",
+    },
+
+    // 5 — Analizar información numérica y cuantitativa
+    {
+      signalIds: ["quantitative_thinking"],
+      dimension: "Pensamiento",
+    },
+
+    // 6 — Estructurar ideas y construir mensajes persuasivos
+    {
+      signalIds: ["persuasive_thinking"],
+      dimension: "Pensamiento",
+    },
+
+    // 7 — Generar posibilidades y soluciones originales
     {
       signalIds: ["creative_thinking"],
       dimension: "Pensamiento",
-      strength: 0.8,
-      areas: [
-        { area: "A8", weight: 1.0 },
-        { area: "A7", weight: 0.7 },
-        { area: "A5", weight: 0.6 },
-        { area: "A1", weight: 0.5 },
-      ],
     },
 
-    // 4 — Probar una alternativa hasta encontrar una solución
+    // 8 — Comprender procesos de aprendizaje y desarrollo
+    {
+      signalIds: ["developmental_thinking"],
+      dimension: "Pensamiento",
+    },
+
+    // 9 — Cuestionar, evaluar evidencias y argumentar
+    {
+      signalIds: ["critical_thinking"],
+      dimension: "Pensamiento",
+    },
+
+    // 10 — Comprender problemas concretos y desarrollar soluciones
     {
       signalIds: ["practical_thinking"],
       dimension: "Pensamiento",
-      strength: 0.8,
-      areas: [
-        { area: "A11", weight: 1.0 },
-        { area: "A1", weight: 0.9 },
-        { area: "A5", weight: 0.7 },
-        { area: "A6", weight: 0.6 },
-      ],
     },
 
-    // 5 — Construir un modelo de relaciones
+    // 11 — Comprender relaciones entre sistemas naturales
     {
-      signalIds: ["abstract_thinking"],
+      signalIds: ["systems_thinking"],
       dimension: "Pensamiento",
-      strength: 0.8,
-      areas: [
-        { area: "A2", weight: 1.0 },
-        { area: "A1", weight: 0.9 },
-        { area: "A6", weight: 0.8 },
-        { area: "A11", weight: 0.7 },
-      ],
-    },
-
-    // 6 — Comprender necesidades y perspectivas
-    {
-      signalIds: ["people_oriented_thinking"],
-      dimension: "Pensamiento",
-      strength: 0.8,
-      areas: [
-        { area: "A4", weight: 1.0 },
-        { area: "A3", weight: 0.9 },
-        { area: "A9", weight: 0.9 },
-        { area: "A10", weight: 0.7 },
-      ],
     },
   ],
 
@@ -409,237 +304,165 @@ export const EXPLORATION_INTERPRETATIONS:
 
     // 0 — Crear una aplicación
     {
-      signalIds: ["creating"],
+      signalIds: ["problem_solving"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 1.0 },
-        { area: "A8", weight: 0.6 },
-        { area: "A11", weight: 0.5 },
-      ],
+      
     },
 
     // 1 — Investigar
     {
-      signalIds: ["researching"],
+      signalIds: ["researching_solving"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A2", weight: 1.0 },
-        { area: "A6", weight: 0.8 },
-        { area: "A12", weight: 0.7 },
-        { area: "A10", weight: 0.5 },
-      ],
     },
 
     // 2 — Ayudar a mejorar la salud
     {
       signalIds: ["helping"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A3", weight: 1.0 },
-        { area: "A9", weight: 0.8 },
-        { area: "A4", weight: 0.7 },
-      ],
+      
     },
 
     // 3 — Comprender comportamiento
     {
-      signalIds: ["researching"],
+      signalIds: ["supporting"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A4", weight: 1.0 },
-        { area: "A10", weight: 0.8 },
-        { area: "A9", weight: 0.7 },
-      ],
+      
     },
 
     // 4 — Crear un negocio
     {
-      signalIds: ["leading"],
+      signalIds: ["project_management"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 1.0 },
-        { area: "A7", weight: 0.6 },
-        { area: "A6", weight: 0.5 },
-      ],
+      
     },
 
     // 5 — Analizar datos
     {
-      signalIds: ["problem_solving"],
+      signalIds: ["decision_making"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A6", weight: 1.0 },
-        { area: "A2", weight: 0.8 },
-        { area: "A1", weight: 0.7 },
-      ],
+      
     },
 
     // 6 — Crear una campaña
     {
       signalIds: ["communicating"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A7", weight: 1.0 },
-        { area: "A5", weight: 0.6 },
-        { area: "A10", weight: 0.6 },
-      ],
     },
 
     // 7 — Diseñar algo visual
     {
       signalIds: ["creating"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A8", weight: 1.0 },
-        { area: "A7", weight: 0.7 },
-        { area: "A1", weight: 0.4 },
-      ],
     },
 
     // 8 — Enseñar
     {
-      signalIds: ["helping"],
+      signalIds: ["teaching"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A9", weight: 1.0 },
-        { area: "A4", weight: 0.8 },
-        { area: "A3", weight: 0.7 },
-        { area: "A7", weight: 0.5 },
-      ],
+      
     },
 
     // 9 — Analizar un problema social
     {
-      signalIds: ["communicating"],
+      signalIds: ["social_analysis"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A10", weight: 1.0 },
-        { area: "A4", weight: 0.7 },
-        { area: "A9", weight: 0.6 },
-      ],
+      
     },
 
     // 10 — Diseñar o construir una solución física
     {
       signalIds: ["building"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A11", weight: 1.0 },
-        { area: "A1", weight: 0.7 },
-        { area: "A8", weight: 0.5 },
-      ],
+      
     },
 
     // 11 — Naturaleza y medio ambiente
     {
-      signalIds: ["researching"],
+      signalIds: ["nature_exploration"],
       dimension: "Actividades",
-      strength: 0.8,
-      areas: [
-        { area: "A12", weight: 1.0 },
-        { area: "A2", weight: 0.7 },
-        { area: "A11", weight: 0.5 },
-      ],
+      
     },
   ],
 
 
-  // ============================================================
+    // ============================================================
   // ENTORNO
   // ============================================================
 
   exploration_environment_01: [
 
-    // 0 — Autonomía
-    {
-      signalIds: ["independence"],
-      dimension: "Entorno",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 1.0 },
-        { area: "A8", weight: 0.8 },
-        { area: "A7", weight: 0.7 },
-        { area: "A1", weight: 0.6 },
-      ],
-    },
-
-    // 1 — Trabajo colaborativo
-    {
-      signalIds: ["teamwork"],
-      dimension: "Entorno",
-      strength: 0.8,
-      areas: [
-        { area: "A9", weight: 1.0 },
-        { area: "A4", weight: 0.9 },
-        { area: "A3", weight: 0.8 },
-        { area: "A7", weight: 0.7 },
-      ],
-    },
-
-    // 2 — Procedimientos claros
-    {
-      signalIds: ["structured_environment"],
-      dimension: "Entorno",
-      strength: 0.8,
-      areas: [
-        { area: "A6", weight: 0.8 },
-        { area: "A10", weight: 0.8 },
-        { area: "A11", weight: 0.7 },
-        { area: "A2", weight: 0.7 },
-      ],
-    },
-
-    // 3 — Entorno dinámico
-    {
-      signalIds: ["dynamic_environment"],
-      dimension: "Entorno",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 1.0 },
-        { area: "A7", weight: 0.9 },
-        { area: "A8", weight: 0.8 },
-        { area: "A1", weight: 0.7 },
-      ],
-    },
-
-    // 4 — Tecnología
+    // 0 — Trabajar con tecnología y sistemas
     {
       signalIds: ["technical_environment"],
       dimension: "Entorno",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 1.0 },
-        { area: "A11", weight: 0.8 },
-        { area: "A2", weight: 0.6 },
-        { area: "A6", weight: 0.5 },
-      ],
     },
 
-    // 5 — Contacto con personas
+    // 1 — Investigar y generar conocimiento
+    {
+      signalIds: ["research_environment"],
+      dimension: "Entorno",
+    },
+
+    // 2 — Cuidar y promover el bienestar de las personas
+    {
+      signalIds: ["wellbeing_environment"],
+      dimension: "Entorno",
+    },
+
+    // 3 — Interactuar directamente con personas
     {
       signalIds: ["people_environment"],
       dimension: "Entorno",
-      strength: 0.8,
-      areas: [
-        { area: "A3", weight: 1.0 },
-        { area: "A4", weight: 1.0 },
-        { area: "A9", weight: 0.9 },
-        { area: "A10", weight: 0.8 },
-      ],
+    },
+
+    // 4 — Trabajar en organizaciones y negocios
+    {
+      signalIds: ["business_environment"],
+      dimension: "Entorno",
+    },
+
+    // 5 — Analizar recursos, datos y decisiones financieras
+    {
+      signalIds: ["financial_environment"],
+      dimension: "Entorno",
+    },
+
+    // 6 — Comunicar ideas e interactuar con audiencias
+    {
+      signalIds: ["communication_environment"],
+      dimension: "Entorno",
+    },
+
+    // 7 — Crear, diseñar y experimentar
+    {
+      signalIds: ["creative_environment"],
+      dimension: "Entorno",
+    },
+
+    // 8 — Enseñar y desarrollar personas
+    {
+      signalIds: ["educational_environment"],
+      dimension: "Entorno",
+    },
+
+    // 9 — Trabajar con sociedad, instituciones y normas
+    {
+      signalIds: ["social_environment"],
+      dimension: "Entorno",
+    },
+
+    // 10 — Trabajar con estructuras, infraestructura y soluciones técnicas
+    {
+      signalIds: ["technical_construction_environment"],
+      dimension: "Entorno",
+    },
+
+    // 11 — Trabajar con naturaleza y medio ambiente
+    {
+      signalIds: ["natural_environment"],
+      dimension: "Entorno",
     },
   ],
-
 
   // ============================================================
   // MOTIVACIONES
@@ -647,99 +470,78 @@ export const EXPLORATION_INTERPRETATIONS:
 
   exploration_motivation_01: [
 
-    // 0 — Resultado difícil
+    // 0 — Superar desafíos
+    {
+      signalIds: ["challenge_motivation"],
+      dimension: "Motivaciones",
+    },
+
+    // 1 — Descubrir y comprender
+    {
+      signalIds: ["learning_motivation"],
+      dimension: "Motivaciones",
+    },
+
+    // 2 — Mejorar el bienestar
+    {
+      signalIds: ["impact_motivation"],
+      dimension: "Motivaciones",
+    },
+
+    // 3 — Comprender y transformar a las personas
+    {
+      signalIds: ["personal_impact"],
+      dimension: "Motivaciones",
+    },
+
+    // 4 — Crear oportunidades y crecer
     {
       signalIds: ["achievement"],
       dimension: "Motivaciones",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 0.8 },
-        { area: "A1", weight: 0.7 },
-        { area: "A6", weight: 0.7 },
-        { area: "A11", weight: 0.6 },
-      ],
     },
 
-    // 1 — Aprender
-    {
-      signalIds: ["learning"],
-      dimension: "Motivaciones",
-      strength: 0.8,
-      areas: [
-        { area: "A2", weight: 1.0 },
-        { area: "A1", weight: 0.8 },
-        { area: "A3", weight: 0.7 },
-        { area: "A4", weight: 0.7 },
-        { area: "A8", weight: 0.7 },
-      ],
-    },
-
-    // 2 — Impacto
-    {
-      signalIds: ["impact"],
-      dimension: "Motivaciones",
-      strength: 0.8,
-      areas: [
-        { area: "A3", weight: 1.0 },
-        { area: "A4", weight: 1.0 },
-        { area: "A9", weight: 0.9 },
-        { area: "A10", weight: 0.8 },
-        { area: "A12", weight: 0.6 },
-      ],
-    },
-
-    // 3 — Estabilidad económica
+    // 5 — Alcanzar seguridad y éxito económico
     {
       signalIds: ["financial_success"],
       dimension: "Motivaciones",
-      strength: 0.8,
-      areas: [
-        { area: "A6", weight: 1.0 },
-        { area: "A5", weight: 0.8 },
-        { area: "A7", weight: 0.5 },
-      ],
     },
 
-    // 4 — Reconocimiento
+    // 6 — Influir y generar impacto
     {
-      signalIds: ["recognition"],
+      signalIds: ["influence_motivation"],
       dimension: "Motivaciones",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 0.8 },
-        { area: "A7", weight: 0.7 },
-        { area: "A8", weight: 0.7 },
-        { area: "A1", weight: 0.5 },
-      ],
     },
 
-    // 5 — Desafío
-    {
-      signalIds: ["challenge"],
-      dimension: "Motivaciones",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 0.9 },
-        { area: "A2", weight: 0.8 },
-        { area: "A6", weight: 0.7 },
-        { area: "A11", weight: 0.8 },
-      ],
-    },
-
-    // 6 — Independencia
+    // 7 — Expresar ideas y crear algo propio
     {
       signalIds: ["independence_motivation"],
       dimension: "Motivaciones",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 0.8 },
-        { area: "A8", weight: 0.8 },
-        { area: "A7", weight: 0.6 },
-        { area: "A1", weight: 0.5 },
-      ],
+    },
+
+    // 8 — Ayudar y desarrollar personas
+    {
+      signalIds: ["service_motivation"],
+      dimension: "Motivaciones",
+    },
+
+    // 9 — Generar cambios en la sociedad
+    {
+      signalIds: ["social_impact"],
+      dimension: "Motivaciones",
+    },
+
+    // 10 — Construir y dejar resultados concretos
+    {
+      signalIds: ["concrete_results"],
+      dimension: "Motivaciones",
+    },
+
+    // 11 — Proteger y preservar la naturaleza
+    {
+      signalIds: ["environmental_impact"],
+      dimension: "Motivaciones",
     },
   ],
-
 
   // ============================================================
   // VALORES
@@ -747,113 +549,76 @@ export const EXPLORATION_INTERPRETATIONS:
 
   exploration_values_01: [
 
-    // 0 — Estabilidad
-    {
-      signalIds: ["stability"],
-      dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A6", weight: 0.8 },
-        { area: "A3", weight: 0.7 },
-        { area: "A9", weight: 0.7 },
-        { area: "A10", weight: 0.7 },
-        { area: "A11", weight: 0.6 },
-      ],
-    },
-
-    // 1 — Libertad
-    {
-      signalIds: ["freedom"],
-      dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A5", weight: 0.8 },
-        { area: "A8", weight: 0.8 },
-        { area: "A7", weight: 0.7 },
-        { area: "A1", weight: 0.6 },
-      ],
-    },
-
-    // 2 — Crecimiento
-    {
-      signalIds: ["growth"],
-      dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A2", weight: 0.9 },
-        { area: "A1", weight: 0.8 },
-        { area: "A8", weight: 0.7 },
-        { area: "A5", weight: 0.7 },
-      ],
-    },
-
-    // 3 — Equilibrio
-    {
-      signalIds: ["work_life_balance"],
-      dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A9", weight: 0.9 },
-        { area: "A3", weight: 0.8 },
-        { area: "A4", weight: 0.8 },
-        { area: "A10", weight: 0.7 },
-      ],
-    },
-
-    // 4 — Servicio
-    {
-      signalIds: ["service"],
-      dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A3", weight: 1.0 },
-        { area: "A4", weight: 1.0 },
-        { area: "A9", weight: 0.9 },
-        { area: "A10", weight: 0.8 },
-        { area: "A12", weight: 0.5 },
-      ],
-    },
-
-    // 5 — Innovación
+    // 0 — Innovación
     {
       signalIds: ["innovation"],
       dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A8", weight: 0.9 },
-        { area: "A1", weight: 0.8 },
-        { area: "A7", weight: 0.8 },
-        { area: "A5", weight: 0.7 },
-        { area: "A11", weight: 0.6 },
-      ],
     },
 
-    // 6 — Excelencia
+    // 1 — Rigor y conocimiento
     {
-      signalIds: ["excellence"],
+      signalIds: ["knowledge_rigor"],
       dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A1", weight: 0.8 },
-        { area: "A2", weight: 0.8 },
-        { area: "A6", weight: 0.7 },
-        { area: "A11", weight: 0.7 },
-        { area: "A5", weight: 0.6 },
-      ],
     },
 
-    // 7 — Integridad
+    // 2 — Bienestar humano
     {
-      signalIds: ["integrity"],
+      signalIds: ["human_wellbeing"],
       dimension: "Valores",
-      strength: 0.8,
-      areas: [
-        { area: "A10", weight: 0.9 },
-        { area: "A3", weight: 0.7 },
-        { area: "A4", weight: 0.7 },
-        { area: "A9", weight: 0.7 },
-        { area: "A5", weight: 0.5 },
-      ],
+    },
+
+    // 3 — Comprensión humana
+    {
+      signalIds: ["human_understanding"],
+      dimension: "Valores",
+    },
+
+    // 4 — Autonomía y emprendimiento
+    {
+      signalIds: ["autonomy"],
+      dimension: "Valores",
+    },
+
+    // 5 — Seguridad y estabilidad
+    {
+      signalIds: ["stability"],
+      dimension: "Valores",
+    },
+
+    // 6 — Expresión e influencia
+    {
+      signalIds: ["influence"],
+      dimension: "Valores",
+    },
+
+    // 7 — Creatividad y expresión
+    {
+      signalIds: ["creative_expression"],
+      dimension: "Valores",
+    },
+
+    // 8 — Desarrollo de las personas
+    {
+      signalIds: ["human_development"],
+      dimension: "Valores",
+    },
+
+    // 9 — Justicia y responsabilidad social
+    {
+      signalIds: ["social_justice"],
+      dimension: "Valores",
+    },
+
+    // 10 — Precisión y excelencia técnica
+    {
+      signalIds: ["technical_excellence"],
+      dimension: "Valores",
+    },
+
+    // 11 — Sostenibilidad
+    {
+      signalIds: ["sustainability"],
+      dimension: "Valores",
     },
   ],
 };

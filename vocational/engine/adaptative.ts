@@ -2,8 +2,12 @@ import {
   Dimension,
   ProfileState,
   Question,
-  
+  DimensionState,
 } from "../types";
+
+import {
+  EXPLORATION_QUESTIONS
+} from "../questions/exploration";
 
 import {
   SIGNALS,
@@ -17,6 +21,13 @@ import {
   EXPLORATION_INTERPRETATIONS,
   ExplorationAnswerInterpretation,
 } from "../interpretations/interpretation_exploration";
+
+import { BASE_QUESTIONS } from "@/vocational/questions/base";
+import {
+  getExplorationInformation,
+  questionExpectedImpact,
+} from "./explorationValue";
+
 
 
 type VocationalArea = keyof ProfileState["areas"];
@@ -44,7 +55,7 @@ function adaptExplorationQuestion(
     return question;
   }
 
-  const options =
+  const selectedOptions =
     selectExplorationOptions(
       question,
       state,
@@ -56,7 +67,7 @@ function adaptExplorationQuestion(
   );
 
   console.table(
-    options.map(
+    selectedOptions.options.map(
       (option, index) => ({
         position: index + 1,
         option
@@ -66,7 +77,8 @@ function adaptExplorationQuestion(
 
   return {
     ...question,
-    options
+    options: selectedOptions.options,
+    optionSourceIndices: selectedOptions.indices,
   };
 }
 
@@ -359,7 +371,7 @@ function calculateProfileRelevance(
   );
 }
 
-function getExplorationInterpretations(
+export function getExplorationInterpretations(
   question: Question
 ): ExplorationAnswerInterpretation[] {
 
@@ -369,7 +381,6 @@ function getExplorationInterpretations(
     ] ?? []
   );
 }
-
 function calculateRelevance(
   interpretations: ExplorationAnswerInterpretation[],
   competitiveAreas: VocationalArea[]
@@ -377,30 +388,31 @@ function calculateRelevance(
 
   let bestRelevance = 0;
 
-  for (
-    const interpretation of interpretations
-  ) {
+  for (const interpretation of interpretations) {
 
     let relevance = 0;
 
-    for (
-      const { area, weight }
-      of interpretation.areas
-    ) {
+    for (const signalId of interpretation.signalIds) {
 
-      if (
-        competitiveAreas.includes(area)
-      ) {
+      const signal = SIGNALS.find(
+        item => item.id === signalId
+      );
 
-        relevance += weight;
+      if (!signal) {
+        continue;
+      }
+
+      for (const area of competitiveAreas) {
+
+        relevance +=
+          signal.areaEffects[area] ?? 0;
       }
     }
 
-    bestRelevance =
-      Math.max(
-        bestRelevance,
-        relevance
-      );
+    bestRelevance = Math.max(
+      bestRelevance,
+      relevance
+    );
   }
 
   return bestRelevance;
@@ -542,36 +554,50 @@ function calculateDiscrimination(
 
   for (const interpretation of interpretations) {
 
-    const relevantWeights =
-      competitiveAreas
-        .map((area) => {
-          const areaWeight =
-            interpretation.areas.find(
-              (item) => item.area === area
-            )?.weight ?? 0;
+    const relevantWeights: number[] = [];
 
-          return areaWeight;
-        })
-        .sort((a, b) => b - a);
+    for (const area of competitiveAreas) {
+
+      let areaWeight = 0;
+
+      for (const signalId of interpretation.signalIds) {
+
+        const signal = SIGNALS.find(
+          item => item.id === signalId
+        );
+
+        if (!signal) {
+          continue;
+        }
+
+        areaWeight +=
+          signal.areaEffects[area] ?? 0;
+      }
+
+      relevantWeights.push(areaWeight);
+    }
 
     if (relevantWeights.length < 2) {
       continue;
     }
 
+    relevantWeights.sort(
+      (a, b) => b - a
+    );
+
     const strongest =
-      relevantWeights[0];
+      relevantWeights[0] ?? 0;
 
     const secondStrongest =
-      relevantWeights[1];
+      relevantWeights[1] ?? 0;
 
     const discrimination =
       strongest - secondStrongest;
 
-    bestDiscrimination =
-      Math.max(
-        bestDiscrimination,
-        discrimination
-      );
+    bestDiscrimination = Math.max(
+      bestDiscrimination,
+      discrimination
+    );
   }
 
   return bestDiscrimination;
@@ -692,7 +718,6 @@ function calculateDiscriminationPower(
     2
   );
 }
-
 function scoreExplorationOption(
   question: Question,
   optionIndex: number,
@@ -732,45 +757,54 @@ function scoreExplorationOption(
   // 1. RELEVANCIA
   // ==========================================================
 
-  for (
-    const areaWeight
-    of interpretation.areas
-  ) {
+  for (const signalId of interpretation.signalIds) {
 
-    const areaState =
-      state.areas[
-        areaWeight.area
-      ];
+    const signal =
+      SIGNALS.find(
+        item => item.id === signalId
+      );
 
-    if (!areaState) {
+    if (!signal) {
       continue;
     }
 
-    relevance +=
-      areaState.score *
-      areaWeight.weight;
+    for (const area of competitiveAreas) {
+
+      const areaState =
+        state.areas[area];
+
+      if (!areaState) {
+        continue;
+      }
+
+      const areaWeight =
+        signal.areaEffects[area] ?? 0;
+
+      relevance +=
+        areaState.score *
+        areaWeight;
 
 
-    // ========================================================
-    // 2. INCERTIDUMBRE
-    // ========================================================
+      // ========================================================
+      // 2. INCERTIDUMBRE
+      // ========================================================
 
-    uncertainty +=
-      (1 - areaState.confidence) *
-      areaWeight.weight;
+      uncertainty +=
+        (1 - areaState.confidence) *
+        areaWeight;
 
 
-    // ========================================================
-    // 3. DISCRIMINACIÓN
-    // ========================================================
+      // ========================================================
+      // 3. DISCRIMINACIÓN
+      // ========================================================
 
-    if (
-      competitiveAreas.includes(
-        areaWeight.area
-      )
-    ) {
-      discrimination +=
-        areaWeight.weight;
+      if (
+        competitiveAreas.includes(area)
+      ) {
+
+        discrimination +=
+          areaWeight;
+      }
     }
   }
 
@@ -779,15 +813,10 @@ function scoreExplorationOption(
   // 4. REDUNDANCIA
   // ==========================================================
 
-  for (
-    const selectedIndex
-    of selectedOptions
-  ) {
+  for (const selectedIndex of selectedOptions) {
 
     const selected =
-      interpretations[
-        selectedIndex
-      ];
+      interpretations[selectedIndex];
 
     if (!selected) {
       continue;
@@ -847,12 +876,10 @@ export function selectBestQuestion(
   const rankedQuestions =
     availableQuestions
       .map(question => ({
-        question,
-        value:
-          calculateQuestionValue(
-            question,
-            state
-          ),
+          question,
+          value: question.phase === "Exploración"
+            ? questionExpectedImpact(state, question.id).value
+            : calculateQuestionValue(question, state),
       }))
       .sort(
         (a, b) =>
@@ -902,30 +929,86 @@ export function selectBestQuestion(
 
   return selectedQuestion;
 }
-
 function calculateOptionOverlap(
   a: ExplorationAnswerInterpretation,
   b: ExplorationAnswerInterpretation
 ): number {
 
-  const weightsA = new Map(
-    a.areas.map(item => [
-      item.area,
-      item.weight,
-    ])
-  );
+  const weightsA =
+    new Map<VocationalArea, number>();
 
-  const weightsB = new Map(
-    b.areas.map(item => [
-      item.area,
-      item.weight,
-    ])
-  );
+  const weightsB =
+    new Map<VocationalArea, number>();
 
-  const allAreas = new Set([
-    ...weightsA.keys(),
-    ...weightsB.keys(),
-  ]);
+
+  // ==========================================================
+  // EFECTOS DE LA OPCIÓN A
+  // ==========================================================
+
+  for (const signalId of a.signalIds) {
+
+    const signal =
+      SIGNALS.find(
+        item => item.id === signalId
+      );
+
+    if (!signal) {
+      continue;
+    }
+
+    for (const [area, weight] of Object.entries(
+      signal.areaEffects
+    ) as [VocationalArea, number][]) {
+
+      weightsA.set(
+        area,
+        (weightsA.get(area) ?? 0) + weight
+      );
+    }
+  }
+
+
+  // ==========================================================
+  // EFECTOS DE LA OPCIÓN B
+  // ==========================================================
+
+  for (const signalId of b.signalIds) {
+
+    const signal =
+      SIGNALS.find(
+        item => item.id === signalId
+      );
+
+    if (!signal) {
+      continue;
+    }
+
+    for (const [area, weight] of Object.entries(
+      signal.areaEffects
+    ) as [VocationalArea, number][]) {
+
+      weightsB.set(
+        area,
+        (weightsB.get(area) ?? 0) + weight
+      );
+    }
+  }
+
+
+  // ==========================================================
+  // ÁREAS PRESENTES EN CUALQUIERA DE LAS DOS
+  // ==========================================================
+
+  const allAreas =
+    new Set<VocationalArea>([
+      ...weightsA.keys(),
+      ...weightsB.keys(),
+    ]);
+
+
+  // ==========================================================
+  // CALCULAR SOLAPAMIENTO
+  // ==========================================================
 
   let overlap = 0;
 
@@ -938,8 +1021,12 @@ function calculateOptionOverlap(
       weightsB.get(area) ?? 0;
 
     overlap +=
-      Math.min(weightA, weightB);
+      Math.min(
+        weightA,
+        weightB
+      );
   }
+
 
   return overlap;
 }
@@ -949,13 +1036,16 @@ function selectExplorationOptions(
   question: Question,
   state: ProfileState,
   count = 4
-): string[] {
+): { options: string[]; indices: number[] } {
 
   const allOptions =
     question.options ?? [];
 
   if (allOptions.length <= count) {
-    return [...allOptions];
+    return {
+      options: [...allOptions],
+      indices: allOptions.map((_, index) => index),
+    };
   }
 
   const scoredOptions =
@@ -1028,9 +1118,10 @@ function selectExplorationOptions(
     )
   );
 
-  return selected.map(
-    item => item.option
-  );
+  return {
+    options: selected.map(item => item.option),
+    indices: selected.map(item => item.index),
+  };
 }
 
 
@@ -1135,4 +1226,512 @@ function selectDiverseOptions(
 
 
   return selected;
+}
+// ============================================================
+// CONFIGURACIÓN DE EXPLORACIÓN ADAPTATIVA
+// ============================================================
+
+// Mínimo de preguntas antes de poder terminar Exploración.
+// Evita que el motor termine después de 1 o 2 preguntas.
+const MIN_EXPLORATION_QUESTIONS = 1;
+
+// Máximo de seguridad.
+// Si después de este número todavía existe incertidumbre,
+// terminamos Exploración para evitar un ciclo infinito.
+const MAX_EXPLORATION_QUESTIONS = 7;
+
+const MIN_BASE_QUESTIONS = 3;
+
+const BASE_CONFIDENCE_THRESHOLD = 0.65;
+const BASE_COVERAGE_THRESHOLD = 0.40;
+const BASE_DISCRIMINATION_THRESHOLD = 0.50;
+const BASE_RELATIVE_GAP_THRESHOLD = 0.20;
+
+
+export function shouldEndBase(
+  state: ProfileState
+): boolean {
+
+  // ==========================================================
+  // 1. CANTIDAD DE PREGUNTAS BASE RESPONDIDAS
+  // ==========================================================
+
+  const baseAnsweredCount =
+    BASE_QUESTIONS.filter(question =>
+      state.answeredQuestionIds.includes(
+        question.id
+      )
+    ).length;
+
+
+  // ==========================================================
+  // 2. MÍNIMO DE SEGURIDAD
+  // ==========================================================
+
+  if (
+    baseAnsweredCount <
+    MIN_BASE_QUESTIONS
+  ) {
+
+    return false;
+  }
+
+
+  // ==========================================================
+  // 3. RANKING DE ÁREAS
+  // ==========================================================
+
+  const rankedAreas =
+    Object.values(state.areas)
+      .sort(
+        (a, b) =>
+          b.score - a.score
+      );
+
+
+  if (
+    rankedAreas.length < 2
+  ) {
+
+    return false;
+  }
+
+
+  const winner =
+    rankedAreas[0];
+
+  const runnerUp =
+    rankedAreas[1];
+
+
+  // ==========================================================
+  // 4. GAP RELATIVO
+  // ==========================================================
+
+  const denominator =
+    Math.max(
+      Math.abs(winner.score),
+      0.0001
+    );
+
+  const relativeGap =
+    (
+      winner.score -
+      runnerUp.score
+    ) /
+    denominator;
+
+
+  // ==========================================================
+  // 5. CONFIANZA
+  // ==========================================================
+
+  const confidenceEnough =
+    winner.confidence >=
+    BASE_CONFIDENCE_THRESHOLD;
+
+
+  // ==========================================================
+  // 6. COBERTURA
+  // ==========================================================
+
+  const dimensions =
+    Object.values(
+      state.dimensions
+    );
+
+  const dimensionsWithEvidence =
+    dimensions.filter(
+      dimension =>
+        dimension.evidenceCount > 0
+    ).length;
+
+  const coverage =
+    dimensions.length > 0
+      ? dimensionsWithEvidence /
+        dimensions.length
+      : 0;
+
+  const coverageEnough =
+    coverage >=
+    BASE_COVERAGE_THRESHOLD;
+
+
+  // ==========================================================
+  // 7. DISCRIMINACIÓN
+  // ==========================================================
+
+  const discriminationEnough =
+    winner.discrimination >=
+    BASE_DISCRIMINATION_THRESHOLD;
+
+
+  // ==========================================================
+  // 8. SEPARACIÓN DEL GANADOR
+  // ==========================================================
+
+  const winnerSeparated =
+    relativeGap >=
+    BASE_RELATIVE_GAP_THRESHOLD;
+
+
+    // ============================================================
+  // 9. DECISIÓN
+  // ============================================================
+
+  const shouldFinish =
+    confidenceEnough &&
+    coverageEnough &&
+    discriminationEnough &&
+    winnerSeparated;
+
+  console.log(
+    "🎯 DECISIÓN ADAPTATIVA BASE",
+    {
+      baseAnsweredCount,
+
+      winner:
+        winner.area,
+
+      winnerScore:
+        Number(
+          winner.score.toFixed(3)
+        ),
+
+      runnerUp:
+        runnerUp.area,
+
+      runnerUpScore:
+        Number(
+          runnerUp.score.toFixed(3)
+        ),
+
+      winnerConfidence:
+        Number(
+          winner.confidence.toFixed(3)
+        ),
+
+      coverage:
+        Number(
+          coverage.toFixed(3)
+        ),
+
+      discrimination:
+        Number(
+          winner.discrimination.toFixed(3)
+        ),
+
+      relativeGap:
+        Number(
+          relativeGap.toFixed(3)
+        ),
+
+      confidenceEnough,
+      coverageEnough,
+      discriminationEnough,
+      winnerSeparated,
+
+      shouldFinish,
+    }
+  );
+
+  return shouldFinish;
+}
+// ============================================================
+// DECISIÓN DE FINALIZACIÓN DE EXPLORACIÓN
+// ============================================================
+
+export function shouldEndExploration(
+  state: ProfileState
+): boolean {
+
+  // ============================================================
+  // 1. PREGUNTAS DE EXPLORACIÓN RESPONDIDAS
+  // ============================================================
+
+  const explorationAnsweredCount =
+    state.answers.filter(answer =>
+      EXPLORATION_QUESTIONS.some(
+        question =>
+          question.id === answer.questionId
+      )
+    ).length;
+
+
+  // ============================================================
+  // 2. MÍNIMO
+  // ============================================================
+
+  if (
+    explorationAnsweredCount <
+    MIN_EXPLORATION_QUESTIONS
+  ) {
+
+    console.log(
+      "🟡 EXPLORACIÓN CONTINÚA — MÍNIMO NO ALCANZADO",
+      {
+        explorationAnsweredCount,
+        minimum:
+          MIN_EXPLORATION_QUESTIONS
+      }
+    );
+
+    return false;
+  }
+
+  return !getExplorationInformation(state).hasInformativeQuestion;
+
+
+
+  // ============================================================
+  // 3. MÁXIMO DE SEGURIDAD
+  // ============================================================
+
+  if (
+    explorationAnsweredCount >=
+    MAX_EXPLORATION_QUESTIONS
+  ) {
+
+    console.log(
+      "🛑 EXPLORACIÓN TERMINADA — MÁXIMO ALCANZADO"
+    );
+
+    return true;
+  }
+
+
+  // ============================================================
+  // 4. RANKING ACTUAL
+  // ============================================================
+
+  const rankedAreas =
+    Object.entries(state.areas)
+      .map(
+        ([area, data]) => ({
+          area:
+            area as VocationalArea,
+
+          score:
+            data.score ?? 0,
+
+          confidence:
+            data.confidence ?? 0,
+        })
+      )
+      .sort(
+        (a, b) =>
+          b.score - a.score
+      );
+
+
+  if (
+    rankedAreas.length < 2
+  ) {
+    return false;
+  }
+
+
+  // ============================================================
+  // 5. GANADOR / RUNNER-UP
+  // ============================================================
+
+  const winner =
+    rankedAreas[0];
+
+  const runnerUp =
+    rankedAreas[1];
+
+
+  // ============================================================
+  // 6. GAP RELATIVO
+  // ============================================================
+
+  const denominator =
+    Math.max(
+      Math.abs(winner.score),
+      0.0001
+    );
+
+  const relativeGap =
+    (
+      winner.score -
+      runnerUp.score
+    ) /
+    denominator;
+
+
+  // ============================================================
+  // 7. CONFIANZA
+  // ============================================================
+
+  const winnerIsConfident =
+    winner.confidence >= 0.65;
+
+
+  // ============================================================
+  // 8. SEPARACIÓN
+  // ============================================================
+
+  const winnerIsSeparated =
+    relativeGap >= 0.15;
+
+
+  // ============================================================
+  // 9. PREGUNTAS RESTANTES
+  // ============================================================
+
+  const answeredIds =
+    new Set(
+      state.answeredQuestionIds
+    );
+
+  const remainingQuestions =
+    EXPLORATION_QUESTIONS.filter(
+      question =>
+        !answeredIds.has(
+          question.id
+        )
+    );
+
+
+  // ============================================================
+  // 10. SI NO QUEDAN PREGUNTAS
+  // ============================================================
+
+  if (
+    remainingQuestions.length === 0
+  ) {
+
+    console.log(
+      "🛑 EXPLORACIÓN TERMINADA — NO HAY PREGUNTAS RESTANTES"
+    );
+
+    return true;
+  }
+
+
+  // ============================================================
+  // 11. VALOR DE LAS PREGUNTAS RESTANTES
+  // ============================================================
+
+  const questionValues =
+    remainingQuestions.map(
+      (question: Question) => ({
+        question,
+
+        value:
+          calculateQuestionValue(
+            question,
+            state
+          ),
+      })
+    );
+
+
+  const bestNextQuestion =
+    questionValues.reduce(
+      (best, current) =>
+        current.value > best.value
+          ? current
+          : best
+    );
+
+
+  const bestNextValue =
+    bestNextQuestion.value;
+
+
+  // ============================================================
+  // 12. UTILIDAD MARGINAL
+  // ============================================================
+
+  /*
+   * calculateQuestionValue() mide la utilidad general
+   * de una pregunta.
+   *
+   * No debemos usar un umbral absoluto como ">= 6"
+   * porque sus valores pueden superar fácilmente ese número.
+   *
+   * En cambio, primero preguntamos:
+   *
+   * ¿el perfil actual ya está suficientemente estabilizado?
+   *
+   * Si lo está, terminamos.
+   *
+   * Si todavía existe incertidumbre o poca separación,
+   * seguimos explorando.
+   */
+
+  const decisionStillUncertain =
+    !winnerIsConfident ||
+    !winnerIsSeparated;
+
+
+  // ============================================================
+  // 13. DECISIÓN FINAL
+  // ============================================================
+
+  const shouldFinish =
+    !decisionStillUncertain;
+
+
+  // ============================================================
+  // 14. DEBUG
+  // ============================================================
+
+  console.log(
+    "🎯 DECISIÓN INTELIGENTE DE EXPLORACIÓN",
+    {
+
+      explorationAnsweredCount,
+
+      remainingQuestions:
+        remainingQuestions.length,
+
+      winner:
+        winner.area,
+
+      winnerScore:
+        Number(
+          winner.score.toFixed(3)
+        ),
+
+      runnerUp:
+        runnerUp.area,
+
+      runnerUpScore:
+        Number(
+          runnerUp.score.toFixed(3)
+        ),
+
+      relativeGap:
+        Number(
+          relativeGap.toFixed(3)
+        ),
+
+      winnerConfidence:
+        Number(
+          winner.confidence.toFixed(3)
+        ),
+
+      winnerIsConfident,
+
+      winnerIsSeparated,
+
+      bestNextQuestion:
+        bestNextQuestion.question.id,
+
+      bestNextValue:
+        Number(
+          bestNextValue.toFixed(3)
+        ),
+
+      decisionStillUncertain,
+
+      shouldFinish,
+    }
+  );
+
+
+  return shouldFinish;
 }

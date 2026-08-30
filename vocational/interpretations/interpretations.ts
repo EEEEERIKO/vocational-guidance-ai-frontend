@@ -18,6 +18,11 @@ import {
   getSelectionWeight
 } from "../scoring/selectionStrength";
 
+import {
+  EXPLORATION_INTERPRETATIONS,
+  getExplorationInterpretation,
+} from "./interpretation_exploration";
+
 
 import {
   calculateConfidence,
@@ -698,6 +703,11 @@ export function interpretAnswer(
   answerIndex: number
 ): AnswerInterpretation | null {
 
+  if (questionId.startsWith("exploration_")) {
+    const interpretation = getExplorationInterpretation(questionId, answerIndex);
+    return interpretation ? { signalIds: interpretation.signalIds } : null;
+  }
+
   const questionInterpretations =
     ANSWER_INTERPRETATIONS[questionId];
 
@@ -856,7 +866,8 @@ export function addEvidence(
   questionId: string,
   answerValue: string | string[] | number | number[],
   signals: Signal[],
-  strength = 1
+  strength = 1,
+  position = 0
 ): ProfileState {
 
   const nextState =
@@ -898,6 +909,8 @@ export function addEvidence(
 
         strength:
           weight * strength,
+
+        position,
       };
 
 
@@ -1007,57 +1020,185 @@ export function updateDimensionConfidence(
 // ============================================================
 // ACTUALIZAR CONFIANZA DEL ÁREA
 // ============================================================
-
 export function updateAreaConfidence(
   state: ProfileState,
-  area: VocationalArea,
-
-  metrics?: {
-
-    selectionStrength: number;
-
-    coherence: number;
-
-    discrimination: number;
-
-    concentration: number;
-
-  }
-
+  area: VocationalArea
 ): ProfileState {
 
   const nextState =
     structuredClone(state);
 
-
   const areaState =
     nextState.areas[area];
 
-
   if (!areaState) {
-
     return nextState;
-
   }
 
 
   // ==========================================================
-  // CALCULAR CONFIANZA
+  // 1. EVIDENCIA ACUMULADA DEL ÁREA
   // ==========================================================
 
-  if (metrics) {
+  const evidence =
+    areaState.evidence;
 
-    areaState.confidence =
-      calculateConfidence(
-        metrics
-      );
-
+  if (evidence.length === 0) {
+    areaState.confidence = 0;
+    return nextState;
   }
+
+
+  // ==========================================================
+  // 2. CANTIDAD DE PREGUNTAS INDEPENDIENTES
+  // ==========================================================
+
+  const questionIds =
+    new Set(
+      evidence.map(
+        item =>
+          item.questionId
+      )
+    );
+
+  const questionCount =
+    questionIds.size;
+
+
+  // ==========================================================
+  // 3. FUERZA MEDIA DE LA EVIDENCIA
+  // ==========================================================
+
+  const totalStrength =
+    evidence.reduce(
+      (sum, item) =>
+        sum + Math.max(
+          item.strength,
+          0
+        ),
+      0
+    );
+
+  const averageStrength =
+    totalStrength /
+    evidence.length;
+
+
+  // ==========================================================
+  // 4. DIVERSIDAD DE DIMENSIONES
+  // ==========================================================
+
+  const dimensions =
+    new Set(
+      evidence.map(
+        item =>
+          item.dimension
+      )
+    );
+
+  const dimensionCoverage =
+    dimensions.size / 7;
+
+
+  // ==========================================================
+  // 5. CONSISTENCIA ENTRE PREGUNTAS
+  // ==========================================================
+
+  const questionStrengths =
+    new Map<string, number>();
+
+  for (const item of evidence) {
+
+    questionStrengths.set(
+      item.questionId,
+
+      (
+        questionStrengths.get(
+          item.questionId
+        ) ?? 0
+      ) + Math.max(
+        item.strength,
+        0
+      )
+    );
+  }
+
+
+  const questionValues =
+    [...questionStrengths.values()];
+
+
+  const averageQuestionStrength =
+    questionValues.length > 0
+      ? questionValues.reduce(
+          (sum, value) =>
+            sum + value,
+          0
+        ) /
+        questionValues.length
+      : 0;
+
+
+  // ==========================================================
+  // 6. NORMALIZAR COMPONENTES
+  // ==========================================================
+
+  const evidenceQuality =
+    Math.min(
+      averageStrength,
+      1
+    );
+
+  const independentEvidence =
+    Math.min(
+      questionCount / 3,
+      1
+    );
+
+  const dimensionalSupport =
+    Math.min(
+      dimensionCoverage,
+      1
+    );
+
+  const consistency =
+    Math.min(
+      averageQuestionStrength,
+      1
+    );
+
+
+  // ==========================================================
+  // 7. CONFIANZA DEL ÁREA
+  // ==========================================================
+
+  const confidence =
+    (
+      evidenceQuality * 0.25
+    ) +
+    (
+      independentEvidence * 0.35
+    ) +
+    (
+      dimensionalSupport * 0.20
+    ) +
+    (
+      consistency * 0.20
+    );
+
+
+  areaState.confidence =
+    Math.min(
+      Math.max(
+        confidence,
+        0
+      ),
+      1
+    );
 
 
   return nextState;
 }
-
 
 // ============================================================
 // PROCESAR RESPUESTA
@@ -1135,10 +1276,8 @@ export function processAnswer(
   // ==========================================================
 
   const isOrderedMultiSelect =
-    question?.type === "multi-select" &&
-    question?.ordered === true &&
-    Array.isArray(answerValue);
-
+  question?.ordered === true &&
+  Array.isArray(answerValue);
   console.log(
     "🔢 Selección ordenada:",
     isOrderedMultiSelect
@@ -1150,19 +1289,14 @@ export function processAnswer(
   // ==========================================================
 
   const selectedIndices: number[] =
-  isOrderedMultiSelect
+  Array.isArray(answerValue) &&
+  question?.options
     ? (answerValue as string[])
-        .map(value => {
-
-          const index =
-            question?.options?.indexOf(value) ?? -1;
-
-          return index;
-        })
+        .map(value =>
+          question.options!.indexOf(value)
+        )
         .filter(index => index >= 0)
     : [answerIndex];
-
-
   // ==========================================================
   // 2. COPIA DEL ESTADO
   // ==========================================================
@@ -1215,9 +1349,13 @@ export function processAnswer(
         questionId,
         originalAnswerIndex,
         available:
-          ANSWER_INTERPRETATIONS[questionId]
+          (questionId.startsWith("exploration_")
+            ? undefined
+            : ANSWER_INTERPRETATIONS[questionId])
             ? Object.keys(
-                ANSWER_INTERPRETATIONS[questionId]
+                questionId.startsWith("exploration_")
+                  ? EXPLORATION_INTERPRETATIONS[questionId] ?? {}
+                  : ANSWER_INTERPRETATIONS[questionId]!
               )
             : null,
       }
@@ -1276,7 +1414,6 @@ export function processAnswer(
 
       discriminationSelections.push({
         signal: signals[0],
-        position,
       });
 
     }
@@ -1412,7 +1549,9 @@ export function processAnswer(
 
         signals,
 
-        effectiveStrength
+        effectiveStrength,
+
+        position
       );
   }
 
@@ -1455,6 +1594,8 @@ export function processAnswer(
     calculateDiscrimination(
       discriminationSelections
     );
+
+    
 
 
   const metrics: ResponseMetrics = {
@@ -1508,11 +1649,47 @@ const confidence =
     metrics
   );
 
-
 console.log(
   "🔐 CONFIDENCE:",
   confidence
 );
+
+// ==========================================================
+// 🧪 DIAGNÓSTICO DE CONFIANZA
+// ==========================================================
+
+console.group("🧪 DIAGNÓSTICO DE CONFIANZA");
+
+console.log("📌 SELECCIONES RECONSTRUIDAS:", {
+  total: coherenceSelections.length,
+
+  concentration: concentrationSelections,
+
+  coherence: coherenceSelections.map(s => ({
+    signalId: s.signal.id,
+    position: s.position,
+    dimension: s.signal.dimension,
+    areaEffects: s.signal.areaEffects,
+  })),
+
+  discrimination: discriminationSelections.map(s => ({
+    signalId: s.signal.id,
+    dimension: s.signal.dimension,
+    areaEffects: s.signal.areaEffects,
+  })),
+});
+
+console.log("📊 COMPONENTES DE CONFIDENCE:", {
+  selectionStrength,
+  concentration,
+  coherence,
+  discrimination,
+});
+
+console.log("🔐 CONFIDENCE FINAL:", confidence);
+
+console.groupEnd();
+
 
 // ==========================================================
 // 7. ACTUALIZAR MÉTRICAS DE LAS DIMENSIONES AFECTADAS
@@ -1529,13 +1706,6 @@ const affectedDimensions =
   for (
     const dimension of affectedDimensions
   ) {
-
-    nextState =
-      updateDimensionConfidence(
-        nextState,
-        dimension,
-        metrics
-      );
 
     const dimensionState =
       nextState.dimensions[
@@ -1651,7 +1821,6 @@ console.table(
       updateAreaConfidence(
         nextState,
         area,
-        metrics
       );
   }
 
@@ -1817,4 +1986,3 @@ console.table(
 
   return nextState;
 }
-

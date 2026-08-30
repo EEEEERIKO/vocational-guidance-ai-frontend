@@ -16,30 +16,6 @@ export interface SelectionForDiscrimination {
 
   // Señal asociada a la respuesta
   signal: Signal;
-
-  // Posición dentro de la selección
-  // 0 = primera
-  // 1 = segunda
-  // 2 = tercera
-  position: number;
-}
-
-
-// ============================================================
-// PESO DE SELECCIÓN
-// ============================================================
-
-function getSelectionWeight(
-  position: number
-): number {
-
-  const weights = [
-    1.0,
-    0.7,
-    0.4,
-  ];
-
-  return weights[position] ?? 0;
 }
 
 
@@ -47,6 +23,21 @@ function getSelectionWeight(
 // CALCULAR DISCRIMINACIÓN
 // ============================================================
 
+/**
+ * Mide qué tan claramente una respuesta diferencia unas áreas
+ * de otras.
+ *
+ * La posición de selección NO interviene.
+ *
+ * Esto es importante porque en la fase básica las respuestas
+ * son libres: todas las opciones seleccionadas tienen el mismo
+ * peso.
+ *
+ * Interpretación:
+ *
+ * 1 → evidencia muy concentrada en pocas áreas
+ * 0 → evidencia muy distribuida entre muchas áreas
+ */
 export function calculateDiscrimination(
   selections: SelectionForDiscrimination[]
 ): number {
@@ -63,18 +54,7 @@ export function calculateDiscrimination(
 
 
   // ----------------------------------------------------------
-  // Una sola selección
-  // ----------------------------------------------------------
-
-  if (
-    selections.length === 1
-  ) {
-    return 1;
-  }
-
-
-  // ----------------------------------------------------------
-  // Acumular el peso de cada área
+  // Acumular evidencia por área
   // ----------------------------------------------------------
 
   const areaScores:
@@ -84,12 +64,6 @@ export function calculateDiscrimination(
   for (
     const selection of selections
   ) {
-
-    const selectionWeight =
-      getSelectionWeight(
-        selection.position
-      );
-
 
     for (
       const [areaId, areaWeight]
@@ -101,10 +75,11 @@ export function calculateDiscrimination(
       const area =
         areaId as VocationalArea;
 
-
       const contribution =
-        (areaWeight ?? 0) *
-        selectionWeight;
+        Math.max(
+          areaWeight ?? 0,
+          0
+        );
 
 
       areaScores[area] =
@@ -115,7 +90,7 @@ export function calculateDiscrimination(
 
 
   // ----------------------------------------------------------
-  // Obtener áreas realmente respaldadas
+  // Obtener áreas con evidencia
   // ----------------------------------------------------------
 
   const activeAreas =
@@ -127,6 +102,10 @@ export function calculateDiscrimination(
     );
 
 
+  // ----------------------------------------------------------
+  // Sin evidencia
+  // ----------------------------------------------------------
+
   if (
     activeAreas.length === 0
   ) {
@@ -135,7 +114,18 @@ export function calculateDiscrimination(
 
 
   // ----------------------------------------------------------
-  // Normalizar la distribución
+  // Una sola área respaldada
+  // ----------------------------------------------------------
+
+  if (
+    activeAreas.length === 1
+  ) {
+    return 1;
+  }
+
+
+  // ----------------------------------------------------------
+  // Normalizar evidencia
   // ----------------------------------------------------------
 
   const totalScore =
@@ -147,17 +137,13 @@ export function calculateDiscrimination(
 
 
   if (
-    totalScore === 0
+    totalScore <= 0
   ) {
     return 0;
   }
 
 
-  // ----------------------------------------------------------
-  // Calcular concentración de la evidencia
-  // ----------------------------------------------------------
-
-  const normalizedScores =
+  const probabilities =
     activeAreas.map(
       score =>
         (score ?? 0) /
@@ -166,15 +152,15 @@ export function calculateDiscrimination(
 
 
   // ----------------------------------------------------------
-  // Entropía normalizada
+  // Entropía
   //
-  // Una distribución concentrada:
-  // → entropía baja
-  // → discriminación alta
+  // La entropía mide qué tan distribuida está la evidencia.
   //
-  // Una distribución dispersa:
-  // → entropía alta
-  // → discriminación baja
+  // Baja entropía:
+  // → una o pocas áreas concentran la evidencia
+  //
+  // Alta entropía:
+  // → muchas áreas reciben evidencia similar
   // ----------------------------------------------------------
 
   let entropy = 0;
@@ -182,7 +168,7 @@ export function calculateDiscrimination(
 
   for (
     const probability
-    of normalizedScores
+    of probabilities
   ) {
 
     if (
@@ -198,18 +184,26 @@ export function calculateDiscrimination(
   }
 
 
+  // ----------------------------------------------------------
+  // Entropía máxima para la cantidad de áreas activas
+  // ----------------------------------------------------------
+
   const maxEntropy =
     Math.log(
-      normalizedScores.length
+      probabilities.length
     );
 
 
   if (
-    maxEntropy === 0
+    maxEntropy <= 0
   ) {
     return 1;
   }
 
+
+  // ----------------------------------------------------------
+  // Entropía normalizada
+  // ----------------------------------------------------------
 
   const normalizedEntropy =
     entropy /
@@ -217,7 +211,10 @@ export function calculateDiscrimination(
 
 
   // ----------------------------------------------------------
-  // Convertir entropía en discriminación
+  // Convertir en discriminación
+  //
+  // 1 → evidencia muy concentrada
+  // 0 → evidencia muy dispersa
   // ----------------------------------------------------------
 
   const discrimination =

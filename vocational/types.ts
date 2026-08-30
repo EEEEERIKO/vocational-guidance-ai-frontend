@@ -188,8 +188,12 @@ export interface Question {
 
 export interface Evidence {
   questionId: string;
- 
-  answerValue: string | number | string[] | number[];
+
+  answerValue:
+    string |
+    number |
+    string[] |
+    number[];
 
   signalId: SignalId;
 
@@ -197,11 +201,14 @@ export interface Evidence {
 
   area: VocationalArea;
 
-  // Evidencia positiva, negativa o neutral
-  direction: "positive" | "negative" | "neutral";
+  direction:
+    "positive" |
+    "negative" |
+    "neutral";
 
-  // Fuerza de la evidencia
   strength: number;
+
+  position?: number;
 }
 
 

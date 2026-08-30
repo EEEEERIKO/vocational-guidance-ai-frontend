@@ -60,8 +60,8 @@ export const BASE_QUESTIONS: Question[] = [
     ],
 
     adaptive: false,
-    maxSelections: 3,
-    ordered: true,
+
+    
 },
 
     // ============================================================
@@ -92,12 +92,7 @@ export const BASE_QUESTIONS: Question[] = [
   ],
 
   adaptive: false,
-
-  // El usuario puede seleccionar hasta 3 capacidades
-  maxSelections: 3,
-
-  // El orden representa el nivel de importancia/facilidad percibida
-  ordered: true,
+  
 },
 
   // ============================================================
@@ -130,10 +125,10 @@ export const BASE_QUESTIONS: Question[] = [
     adaptive: false,
 
     // El usuario puede seleccionar hasta 3 enfoques
-    maxSelections: 3,
+
 
     // El orden representa qué enfoque le resulta más natural
-    ordered: true,
+    
   },
 
     // ============================================================
@@ -166,10 +161,10 @@ export const BASE_QUESTIONS: Question[] = [
     adaptive: false,
 
     // El usuario puede seleccionar hasta 3 actividades
-    maxSelections: 3,
+
 
     // El orden representa qué actividad prefiere realizar con mayor frecuencia
-    ordered: true,
+    
   },
 
     // ============================================================
@@ -202,10 +197,10 @@ export const BASE_QUESTIONS: Question[] = [
     adaptive: false,
 
     // El usuario puede seleccionar hasta 3 entornos
-    maxSelections: 3,
+
 
     // El orden representa qué entorno prefiere
-    ordered: true,
+    
   },
 
     // ============================================================
@@ -238,10 +233,10 @@ export const BASE_QUESTIONS: Question[] = [
     adaptive: false,
 
     // El usuario puede seleccionar hasta 3 motivaciones
-    maxSelections: 3,
+    
 
     // El orden representa qué motivación considera más importante
-    ordered: true,
+    
   },
 
     // ============================================================
@@ -274,9 +269,8 @@ export const BASE_QUESTIONS: Question[] = [
     adaptive: false,
 
     // El usuario puede seleccionar hasta 3 valores
-    maxSelections: 3,
 
     // El orden representa qué valor considera más importante
-    ordered: true,
+    
   },
 ];

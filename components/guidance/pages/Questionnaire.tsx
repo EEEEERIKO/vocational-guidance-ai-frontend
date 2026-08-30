@@ -219,7 +219,7 @@ export function Questionnaire() {
 
   const progress =
     Math.min(
-      (profile.questionCount / 30) * 100,
+      (profile.questionCount / 20) * 100,
       100
     );
 
@@ -277,7 +277,38 @@ export function Questionnaire() {
           value
         );
 
+      console.log(
+        "🚦 RESULTADO DEL MOTOR EN QUESTIONNAIRE:",
+        {
+          finished: result.finished,
 
+          nextQuestionId:
+            result.nextQuestion?.id ?? null,
+
+          nextQuestionPhase:
+            result.nextQuestion?.phase ?? null,
+
+          currentQuestionId:
+            currentQuestion.id,
+
+          currentQuestionPhase:
+            currentQuestion.phase,
+
+          profileQuestionCount:
+            result.profile.questionCount,
+
+          answeredQuestionIds:
+            result.profile.answeredQuestionIds,
+
+          coverage:
+            Object.values(
+              result.profile.dimensions
+            ).filter(
+              dimension =>
+                dimension.evidenceCount > 0
+            ).length / 7,
+        }
+      );
       // ------------------------------------------------------
       // ACTUALIZAR PERFIL
       // ------------------------------------------------------
@@ -418,12 +449,12 @@ export function Questionnaire() {
       // ========================================================
 
       const maxSelections =
-        currentQuestion?.maxSelections ?? 3;
+        currentQuestion?.maxSelections ?? Infinity;
 
       if (
+        maxSelections !== undefined &&
         current.length >= maxSelections
       ) {
-
         return current;
       }
 
@@ -452,8 +483,11 @@ export function Questionnaire() {
   // ==========================================================
 
   const canContinueMultiSelect =
-    multiSelectValue.length > 0;
-
+  currentQuestion?.ordered
+    ? multiSelectValue.length === (
+        currentQuestion.maxSelections ?? 3
+      )
+    : multiSelectValue.length > 0;
 
   const canContinueInput =
     inputValue.trim().length > 0;

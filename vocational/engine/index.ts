@@ -16,7 +16,6 @@ import { createInitialProfile } from "@/vocational/profile";
 
 import { processAnswer } from "@/vocational/interpretations/interpretations";
 
-import { selectBestQuestion } from "@/vocational/engine/adaptative";
 
 import { evaluateTermination } from "@/vocational/engine/termination";
 
@@ -29,6 +28,12 @@ import {
   logQuestion,
   logFallback,
 } from "./debug";
+
+import {
+  selectBestQuestion,
+  shouldEndExploration,
+  shouldEndBase
+} from "@/vocational/engine/adaptative";
 
 
 // ============================================================
@@ -103,103 +108,332 @@ console.table(
 
 console.groupEnd();
 
+// ==========================================================
+// AUDITORÍA DE PREGUNTAS RESPONDIDAS
+// ==========================================================
+
+console.log(
+  "🧪 AUDITORÍA — PREGUNTAS RESPONDIDAS"
+);
+
+console.log(
+  "Total respondidas:",
+  state.answeredQuestionIds.length
+);
+
+console.log(
+  "IDs respondidas:",
+  state.answeredQuestionIds
+);
+
+console.log(
+  "IDs BASE:",
+  BASE_QUESTIONS.map(
+    question => question.id
+  )
+);
+
+const remainingBaseQuestions =
+  BASE_QUESTIONS.filter(
+    question =>
+      !state.answeredQuestionIds.includes(
+        question.id
+      )
+  );
+
+console.log(
+  "📋 BASE RESTANTE:",
+  remainingBaseQuestions.map(
+    question => question.id
+  )
+);
+
+console.log(
+  "📊 BASE:",
+  {
+    total: BASE_QUESTIONS.length,
+    respondidas:
+      BASE_QUESTIONS.filter(
+        question =>
+          state.answeredQuestionIds.includes(
+            question.id
+          )
+      ).length,
+    restantes:
+      remainingBaseQuestions.length,
+  }
+);
+
   // ==========================================================
-  // 1. PERFIL INICIAL
+  // 1. PERFIL INICIAL — DECISIÓN ADAPTATIVA
   // ==========================================================
 
-  const unansweredBaseQuestion =
-    BASE_QUESTIONS.find(
-      (question) =>
+  const unansweredBaseQuestions =
+    BASE_QUESTIONS.filter(
+      question =>
         !state.answeredQuestionIds.includes(question.id)
     );
 
-  if (unansweredBaseQuestion) {
-    engineLog(
-    "📋 BASE: todavía existen preguntas sin responder"
-  );
+  const baseAnsweredCount =
+    BASE_QUESTIONS.length -
+    unansweredBaseQuestions.length;
 
   console.log(
-    "Preguntas base restantes:",
-    BASE_QUESTIONS.filter(
-      (question) =>
-        !state.answeredQuestionIds.includes(question.id)
-    ).map(
-      (question) => question.id
-    )
-  );
-
-  logQuestion(
-    "Pregunta base seleccionada",
-    unansweredBaseQuestion
-  );
-
-    return unansweredBaseQuestion;
-  }
-
-  // ==========================================================
-  // 2. EXPLORACIÓN
-  // ==========================================================
-
-  const unansweredExplorationQuestions =
-  EXPLORATION_QUESTIONS.filter(
-    (question) =>
-      !state.answeredQuestionIds.includes(question.id)
-  );
-
-if (unansweredExplorationQuestions.length > 0) {
-
-  engineSection("EXPLORACIÓN");
-
-  engineLog(
-    "Preguntas de exploración disponibles",
+    "🧠 DECISIÓN PERFIL INICIAL",
     {
-      total:
-        unansweredExplorationQuestions.length,
+      respondidas: baseAnsweredCount,
+      restantes: unansweredBaseQuestions.length
     }
   );
 
-  logCandidates(
-    unansweredExplorationQuestions
+  // BASE no es adaptativa: sus nueve preguntas son obligatorias.
+  // La selección adaptativa comienza únicamente cuando no queda
+  // ninguna pregunta base pendiente.
+  if (unansweredBaseQuestions.length > 0) {
+    const nextBaseQuestion = selectBestQuestion(
+      state,
+      unansweredBaseQuestions
+    );
+    if (nextBaseQuestion) {
+      logQuestion("Pregunta base obligatoria", nextBaseQuestion);
+      return nextBaseQuestion;
+    }
+  }
+
+  // Mínimo de evidencia antes de poder abandonar BASE
+  const MIN_BASE_QUESTIONS = 3;
+
+  if (
+    baseAnsweredCount < MIN_BASE_QUESTIONS &&
+    unansweredBaseQuestions.length > 0
+  ) {
+
+    const nextBaseQuestion =
+      selectBestQuestion(
+        state,
+        unansweredBaseQuestions
+      );
+
+    if (nextBaseQuestion) {
+      logQuestion(
+        "Pregunta base seleccionada",
+        nextBaseQuestion
+      );
+
+      return nextBaseQuestion;
+    }
+  }
+
+  // A partir del mínimo, decidir si ya podemos
+  // pasar a Exploración.
+  const baseFinished =
+    shouldEndBase(state);
+
+  console.log(
+    "🧠 ¿TERMINAR PERFIL INICIAL?",
+    baseFinished
+  );
+
+  if (!baseFinished && unansweredBaseQuestions.length > 0) {
+
+    const nextBaseQuestion =
+      selectBestQuestion(
+        state,
+        unansweredBaseQuestions
+      );
+
+    if (nextBaseQuestion) {
+      logQuestion(
+        "Pregunta base adaptativa",
+        nextBaseQuestion
+      );
+
+      return nextBaseQuestion;
+    }
+  }
+
+  console.log(
+    "✅ Perfil inicial terminado adaptativamente."
+  );
+
+  // ==========================================================
+// 2. EXPLORACIÓN
+// ==========================================================
+
+console.log(
+  "➡️ FASE EXPLORACIÓN"
+);
+
+
+// ----------------------------------------------------------
+// PREGUNTAS DE EXPLORACIÓN TODAVÍA DISPONIBLES
+// ----------------------------------------------------------
+
+const unansweredExplorationQuestions =
+  EXPLORATION_QUESTIONS.filter(
+    question =>
+      !state.answeredQuestionIds.includes(
+        question.id
+      )
   );
 
 
-  const adaptiveQuestion =
-    selectBestQuestion(
-      state,
+const explorationAnsweredCount =
+  EXPLORATION_QUESTIONS.length -
+  unansweredExplorationQuestions.length;
+
+
+console.log(
+  "📊 ESTADO DE EXPLORACIÓN",
+  {
+    respondidas:
+      explorationAnsweredCount,
+
+    total:
+      EXPLORATION_QUESTIONS.length,
+
+    restantes:
+      unansweredExplorationQuestions.length,
+  }
+);
+
+
+// ----------------------------------------------------------
+// SI TODAVÍA QUEDAN PREGUNTAS
+// ----------------------------------------------------------
+
+if (
+  unansweredExplorationQuestions.length > 0
+) {
+
+  engineSection(
+    "EXPLORACIÓN ADAPTATIVA"
+  );
+
+
+  // --------------------------------------------------------
+  // DECIDIR SI YA TENEMOS SUFICIENTE INFORMACIÓN
+  // --------------------------------------------------------
+
+  const explorationFinished =
+    shouldEndExploration(
+      state
+    );
+
+
+  console.log(
+    "🧠 ¿TERMINAR EXPLORACIÓN?",
+    explorationFinished
+  );
+
+
+  // --------------------------------------------------------
+  // SI YA TENEMOS SUFICIENTE EVIDENCIA
+  // NO HACEMOS OTRA PREGUNTA
+  // --------------------------------------------------------
+
+  if (
+    explorationFinished
+  ) {
+
+    console.log(
+      "🛑 Exploración terminada adaptativamente."
+    );
+
+    console.log(
+      "➡️ Pasando a CONTRASTE..."
+    );
+
+    // MUY IMPORTANTE:
+    // NO hacer return aquí.
+    //
+    // Al no retornar, la ejecución continúa
+    // hacia el bloque de CONTRASTE que está debajo.
+  }
+
+  // --------------------------------------------------------
+  // SI TODAVÍA NECESITAMOS EVIDENCIA
+  // SELECCIONAR LA MEJOR PREGUNTA
+  // --------------------------------------------------------
+
+  else {
+
+    engineLog(
+      "🔎 Exploración necesita más evidencia",
+      {
+        respondidas:
+          explorationAnsweredCount,
+
+        restantes:
+          unansweredExplorationQuestions.length,
+      }
+    );
+
+
+    logCandidates(
       unansweredExplorationQuestions
     );
 
 
-  logQuestion(
-    "Resultado de selección adaptativa",
-    adaptiveQuestion
-  );
+    const adaptiveQuestion =
+      selectBestQuestion(
+        state,
+        unansweredExplorationQuestions
+      );
 
 
-  if (adaptiveQuestion) {
-
-    engineLog(
-      "✅ Exploración: pregunta seleccionada por motor adaptativo"
+    logQuestion(
+      "Pregunta adaptativa de exploración",
+      adaptiveQuestion
     );
 
-    return adaptiveQuestion;
+
+    if (
+      adaptiveQuestion
+    ) {
+
+      console.log(
+        "✅ Exploración: nueva pregunta adaptativa",
+        {
+          id:
+            adaptiveQuestion.id,
+
+          dimension:
+            adaptiveQuestion.dimension,
+
+          phase:
+            adaptiveQuestion.phase,
+        }
+      );
+
+
+      return adaptiveQuestion;
+    }
+
+
+    // ------------------------------------------------------
+    // SI NO EXISTE UNA PREGUNTA VÁLIDA
+    // NO FORZAR UNA PREGUNTA RANDOM
+    // ------------------------------------------------------
+
+    console.warn(
+      "⚠️ Exploración: selectBestQuestion devolvió null."
+    );
+
+    console.log(
+      "➡️ Pasando a CONTRASTE..."
+    );
+
+    // No hacemos fallback aquí.
+    // Continuamos hacia CONTRASTE.
   }
-
-
-  const fallback =
-    unansweredExplorationQuestions[0];
-
-  logFallback(
-    "Exploración: selectBestQuestion devolvió null",
-    fallback
-  );
-
-  return fallback;
 }
 
   // ==========================================================
   // 3. CONTRASTE
   // ==========================================================
+  console.log("➡️ FASE CONTRASTE");
+
 
   const unansweredContrastQuestions =
     CONTRAST_QUESTIONS.filter(
@@ -235,6 +469,14 @@ if (unansweredExplorationQuestions.length > 0) {
     "Resultado de selección adaptativa",
     adaptiveQuestion
   );
+  console.log({
+  exploracionRespondidas:
+    EXPLORATION_QUESTIONS.length -
+    unansweredExplorationQuestions.length,
+
+  exploracionTotales:
+    EXPLORATION_QUESTIONS.length,
+});
 
 
   if (adaptiveQuestion) {
@@ -245,6 +487,7 @@ if (unansweredExplorationQuestions.length > 0) {
 
     return adaptiveQuestion;
   }
+  
 
 
   const fallback =
@@ -261,6 +504,9 @@ if (unansweredExplorationQuestions.length > 0) {
   // ==========================================================
   // 4. CONFIRMACIÓN
   // ==========================================================
+
+  console.log("➡️ FASE CONFIRMACIÓN");
+
 
   const unansweredConfirmationQuestions =
     CONFIRMATION_QUESTIONS.filter(
@@ -297,6 +543,15 @@ if (unansweredExplorationQuestions.length > 0) {
     adaptiveQuestion
   );
 
+  console.log({
+  exploracionRespondidas:
+    EXPLORATION_QUESTIONS.length -
+    unansweredExplorationQuestions.length,
+
+  exploracionTotales:
+    EXPLORATION_QUESTIONS.length,
+});
+
 
   if (adaptiveQuestion) {
 
@@ -306,6 +561,7 @@ if (unansweredExplorationQuestions.length > 0) {
 
     return adaptiveQuestion;
   }
+  
 
 
   const fallback =
@@ -322,6 +578,8 @@ if (unansweredExplorationQuestions.length > 0) {
   // ==========================================================
   // 5. DESCARTE
   // ==========================================================
+
+  console.log("➡️ FASE DESCARTE");
 
   const unansweredDiscardQuestions =
     DISCARD_QUESTIONS.filter(
@@ -344,6 +602,15 @@ if (unansweredExplorationQuestions.length > 0) {
   logCandidates(
     unansweredDiscardQuestions
   );
+
+  console.log({
+  exploracionRespondidas:
+    EXPLORATION_QUESTIONS.length -
+    unansweredExplorationQuestions.length,
+
+  exploracionTotales:
+    EXPLORATION_QUESTIONS.length,
+});
 
 
   const adaptiveQuestion =
@@ -509,17 +776,14 @@ export function submitAnswer(
    * por cada opción seleccionada.
    */
 
-  for (const answerIndex of answerIndexes) {
-
-    nextProfile =
-      processAnswer(
-        state,
-        question.id,
-        answerIndex,
-        value,
-        question
-        );
-  }
+  nextProfile =
+  processAnswer(
+    nextProfile,
+    question.id,
+    answerIndexes[0] ?? 0,
+    value,
+    question
+  );
 
 
   // ==========================================================
@@ -532,7 +796,9 @@ export function submitAnswer(
 
     value,
 
-    signals: [],
+    signals: nextProfile.evidence
+      .filter(evidence => evidence.questionId === question.id)
+      .map(evidence => evidence.signalId),
 
     timestamp: Date.now(),
   };
@@ -586,91 +852,122 @@ export function submitAnswer(
   nextProfile.questionCount =
     nextProfile.answers.length;
 
+    
 
-  // ==========================================================
-  // 9. DETERMINAR TERMINACIÓN
-  // ==========================================================
+
+   // ==========================================================
+// 10. DECISIÓN DE TERMINACIÓN
+// ==========================================================
+
+if (nextProfile.phase === "Exploración") {
 
   const termination =
-    evaluateTermination(
-      nextProfile
+    evaluateTermination(nextProfile);
+
+  console.log(
+    "🎯 DECISIÓN DE EXPLORACIÓN:",
+    termination
+  );
+
+  // --------------------------------------------------------
+  // EXPLORACIÓN TERMINADA
+  // --------------------------------------------------------
+
+  if (termination.shouldTerminate) {
+
+    console.log(
+      "✅ EXPLORACIÓN TERMINADA",
+      {
+        reason: termination.reason,
+        level: termination.level,
+        winner: termination.winner,
+        confidence: termination.winnerConfidence,
+        coverage: termination.supportedDimensions,
+        uncertainDimensions:
+          termination.uncertainDimensions,
+      }
     );
 
+    // Buscar la siguiente pregunta.
+    // getNextQuestion() debe encargarse de pasar
+    // a Contraste/Confirmación/etc.
+    const nextQuestion =
+      getNextQuestion(nextProfile);
 
-  if (
-    termination.shouldTerminate
-  ) {
+    if (nextQuestion) {
 
+      nextProfile.phase =
+        nextQuestion.phase;
+
+      return {
+        profile: nextProfile,
+        nextQuestion,
+        finished: false,
+      };
+    }
+
+    // No quedan preguntas
     const results =
-      calculateResults(
-        nextProfile
-      );
+      calculateResults(nextProfile);
 
     return {
-
       profile: nextProfile,
-
       nextQuestion: null,
-
       finished: true,
-
       results,
     };
   }
+}
 
 
-  // ==========================================================
-  // 10. OBTENER SIGUIENTE PREGUNTA
-  // ==========================================================
+// ==========================================================
+// 11. CONTINUAR CON LA SIGUIENTE PREGUNTA
+// ==========================================================
 
-  const nextQuestion =
-    getNextQuestion(
-      nextProfile
-    );
+const nextQuestion =
+  getNextQuestion(nextProfile);
 
-
-  // ==========================================================
-  // 11. NO QUEDAN PREGUNTAS
-  // ==========================================================
-
-  if (!nextQuestion) {
-
-    const results =
-      calculateResults(
-        nextProfile
-      );
-
-    return {
-
-      profile: nextProfile,
-
-      nextQuestion: null,
-
-      finished: true,
-
-      results,
-    };
+console.log(
+  "🚦 SIGUIENTE PREGUNTA:",
+  {
+    id: nextQuestion?.id ?? null,
+    phase: nextQuestion?.phase ?? null,
   }
+);
 
-
-  // ==========================================================
-  // 12. ACTUALIZAR FASE
-  // ==========================================================
+if (nextQuestion) {
 
   nextProfile.phase =
     nextQuestion.phase;
 
-
-  // ==========================================================
-  // 13. CONTINUAR
-  // ==========================================================
-
   return {
-
     profile: nextProfile,
-
     nextQuestion,
-
     finished: false,
   };
+}
+
+
+// ==========================================================
+// 12. NO QUEDAN PREGUNTAS
+// ==========================================================
+
+const termination =
+  evaluateTermination(nextProfile);
+
+console.log(
+  "🏁 EVALUACIÓN FINAL:",
+  termination
+);
+
+const results =
+  calculateResults(nextProfile);
+
+return {
+  profile: nextProfile,
+  nextQuestion: null,
+  finished: true,
+  results,
+};
+
 }
