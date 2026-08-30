@@ -129,6 +129,8 @@ export function createInitialProfile(): ProfileState {
 
     questionCount: 0,
 
+    rankingHistory: [],
+
     confirmationReopenCount: 0,
   };
 }

@@ -2,6 +2,9 @@
 // CONFIDENCE
 // ============================================================
 
+import { ProfileState } from "../types";
+import { calculateRankingStability } from "../engine/rankingStability";
+
 export interface ConfidenceMetrics {
 
   // Qué importancia tuvieron las selecciones
@@ -15,6 +18,11 @@ export interface ConfidenceMetrics {
 
   // Qué tan concentrada está la elección
   concentration: number;
+}
+
+export interface EvidenceConfidenceMetrics extends ConfidenceMetrics {
+  /** Madurez acumulada de la evidencia, no calidad de una única respuesta. */
+  maturity: number;
 }
 
 
@@ -86,4 +94,50 @@ export function calculateConfidence(
     ),
     1
   );
+}
+
+/**
+ * Confianza de una inferencia acumulada. Mantiene separada la calidad local de
+ * una respuesta de la cantidad y diversidad de evidencia que la respalda.
+ */
+export function calculateEvidenceConfidence(metrics: EvidenceConfidenceMetrics): number {
+  return calculateConfidence(metrics) * Math.min(Math.max(metrics.maturity, 0), 1);
+}
+
+/**
+ * Confianza canónica del perfil. El score sólo interviene para medir la
+ * estabilidad del ranking; nunca se confunde con la solidez de la evidencia.
+ */
+export function calculateProfileConfidence(state: ProfileState): number {
+  const ranked = Object.values(state.areas).sort((left, right) => right.score - left.score);
+  const winner = ranked[0];
+  const runnerUp = ranked[1];
+  if (!winner) return 0;
+
+  const supportedDimensions = Object.values(state.dimensions)
+    .filter(dimension => dimension.evidenceCount > 0);
+  const dimensionConfidence = supportedDimensions.length === 0
+    ? 0
+    : supportedDimensions.reduce((sum, dimension) => sum + dimension.confidence, 0) / supportedDimensions.length;
+  const coverage = supportedDimensions.length / 7;
+  const marginStability = Math.min(
+    Math.max((winner.score - (runnerUp?.score ?? 0)) / Math.max(Math.abs(winner.score), 1), 0),
+    1
+  );
+  const residualUncertainty = [winner, runnerUp]
+    .filter((area): area is NonNullable<typeof area> => Boolean(area))
+    .reduce((sum, area) => sum + (1 - area.confidence), 0) / (runnerUp ? 2 : 1);
+
+  const observedStability = state.rankingHistory?.length
+    ? calculateRankingStability(state)
+    : marginStability;
+
+  return Math.min(Math.max(
+    (winner.confidence * 0.35) +
+    (dimensionConfidence * 0.25) +
+    (coverage * 0.20) +
+    (observedStability * 0.10) +
+    ((1 - residualUncertainty) * 0.10),
+    0
+  ), 1);
 }

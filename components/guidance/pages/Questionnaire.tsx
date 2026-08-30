@@ -29,6 +29,7 @@ import {
 import type {
   ProfileState,
   Question,
+  QuestionPhase,
 } from "@/vocational/types";
 
 
@@ -88,6 +89,28 @@ const PHASE_ORDER = [
   "Descarte",
 ];
 
+const IN_PROGRESS_TEST_KEY = "vocationalTestInProgress";
+
+type PersistedTestState = {
+  sessionId: string;
+  profile: ProfileState;
+  currentQuestion: Question | null;
+};
+
+function inferEvidencePhase(questionId: string): QuestionPhase {
+  if (questionId.startsWith("exploration_")) return "Exploración";
+  if (questionId.startsWith("contrast_")) return "Contraste";
+  if (questionId.startsWith("confirmation_")) return "Confirmación";
+  if (questionId.startsWith("discard_")) return "Descarte";
+  return "Perfil inicial";
+}
+
+export function startNewVocationalTest(): void {
+  if (typeof window !== "undefined") {
+    window.sessionStorage.removeItem(IN_PROGRESS_TEST_KEY);
+  }
+}
+
 
 // ============================================================
 // COMPONENTE
@@ -138,6 +161,49 @@ export function Questionnaire() {
 
   const [multiSelectValue, setMultiSelectValue] =
     useState<string[]>([]);
+
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    const restore = () => {
+      try {
+        const raw = sessionStorage.getItem(IN_PROGRESS_TEST_KEY);
+        if (raw) {
+          const persisted = JSON.parse(raw) as PersistedTestState;
+          if (persisted.profile?.answeredQuestionIds && persisted.profile?.phase) {
+            const profile: ProfileState = {
+              ...persisted.profile,
+              evidence: persisted.profile.evidence.map(evidence => ({
+                ...evidence,
+                phase: evidence.phase ?? inferEvidencePhase(evidence.questionId),
+              })),
+              rankingHistory: persisted.profile.rankingHistory ?? [],
+            };
+            setProfile(profile);
+            setCurrentQuestion(persisted.currentQuestion);
+          }
+        }
+      } catch {
+        sessionStorage.removeItem(IN_PROGRESS_TEST_KEY);
+      } finally {
+        setIsHydrated(true);
+      }
+    };
+    queueMicrotask(restore);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      sessionStorage.setItem(IN_PROGRESS_TEST_KEY, JSON.stringify({
+        sessionId: "current",
+        profile,
+        currentQuestion,
+      } satisfies PersistedTestState));
+    } catch {
+      // La sesión puede continuar aunque el storage no esté disponible.
+    }
+  }, [currentQuestion, isHydrated, profile]);
 
 
   // ==========================================================
@@ -238,7 +304,8 @@ export function Questionnaire() {
 
     if (
       isAiThinking ||
-      isFinalizing
+      isFinalizing ||
+      !isHydrated
     ) {
       return;
     }
@@ -359,6 +426,8 @@ export function Questionnaire() {
             // No bloquear el flujo si storage falla.
           }
         }
+
+        sessionStorage.removeItem(IN_PROGRESS_TEST_KEY);
 
 
         navigate("/results");

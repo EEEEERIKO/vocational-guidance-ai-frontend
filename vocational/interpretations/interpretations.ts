@@ -30,6 +30,7 @@ import { getDiscardInterpretation } from "./interpretation_discord";
 
 import {
   calculateConfidence,
+  calculateEvidenceConfidence,
 } from "../scoring/confidence";
 
 import {
@@ -63,19 +64,6 @@ import {
 } from "../engine/unexpectedEvidence";
 
 
-
-interface ProfileMetrics {
-  coverage: number;
-}
-
-interface DimensionState {
-  score: number;
-  confidence: number;
-  coherence: number;
-  discrimination: number;
-  concentration: number;
-  evidenceCount: number;
-}
 
 // ============================================================
 // TIPOS
@@ -937,6 +925,7 @@ export function updateAreas(
 export function addEvidence(
   state: ProfileState,
   questionId: string,
+  phase: Question["phase"],
   answerValue: string | string[] | number | number[],
   signals: Signal[],
   strength = 1,
@@ -969,6 +958,8 @@ export function addEvidence(
       const evidence: Evidence = {
 
         questionId,
+
+        phase,
 
         answerValue,
 
@@ -1021,6 +1012,7 @@ export function addEvidence(
 function addDiscardEvidence(
   state: ProfileState,
   questionId: string,
+  phase: Question["phase"],
   answerValue: string | string[] | number | number[],
   signals: Signal[],
   strength: number,
@@ -1038,7 +1030,7 @@ function addDiscardEvidence(
       const area = areaId as VocationalArea;
       const contribution = -Math.abs(weight ?? 0) * strength;
       const evidence: Evidence = {
-        questionId, answerValue, signalId: signal.id as SignalId,
+        questionId, phase, answerValue, signalId: signal.id as SignalId,
         dimension: signal.dimension, area, direction: "negative",
         strength: contribution, position,
         surprise: area === winner?.area ? winnerRelativeLead : 0,
@@ -1199,13 +1191,28 @@ export function updateDimensionConfidence(
   // ==========================================================
 
   if (metrics) {
-
-  dimensionState.confidence =
-    calculateConfidence(
-      metrics
+    const evidenceStrength = evidenceCount === 0
+      ? 0
+      : nextState.evidence
+        .filter(evidence => evidence.dimension === dimension)
+        .reduce((sum, evidence) => sum + Math.abs(evidence.strength), 0) / evidenceCount;
+    const globalCoverage = calculateCoverage(nextState.evidence);
+    // Una dimensión puede estar bien observada sin pretender que el perfil
+    // completo lo esté. La cobertura global sólo aporta una fracción de su
+    // madurez para evitar que una única respuesta alcance confianza alta.
+    const maturity = Math.min(
+      (Math.min(evidenceCount / 3, 1) * 0.5) + 0.3 + (globalCoverage * 0.2),
+      1
     );
 
-}
+    dimensionState.confidence = calculateEvidenceConfidence({
+      selectionStrength: Math.min(evidenceStrength, 1),
+      coherence: metrics.coherence,
+      discrimination: metrics.discrimination,
+      concentration: metrics.concentration,
+      maturity,
+    });
+  }
 
 
   return nextState;
@@ -1267,10 +1274,7 @@ export function updateAreaConfidence(
   const totalStrength =
     evidence.reduce(
       (sum, item) =>
-        sum + Math.max(
-          item.strength,
-          0
-        ),
+        sum + Math.abs(item.strength),
       0
     );
 
@@ -1311,10 +1315,7 @@ export function updateAreaConfidence(
         questionStrengths.get(
           item.questionId
         ) ?? 0
-      ) + Math.max(
-        item.strength,
-        0
-      )
+      ) + Math.abs(item.strength)
     );
   }
 
@@ -1367,19 +1368,20 @@ export function updateAreaConfidence(
   // 7. CONFIANZA DEL ÁREA
   // ==========================================================
 
-  const confidence =
-    (
-      evidenceQuality * 0.25
-    ) +
-    (
-      independentEvidence * 0.35
-    ) +
-    (
-      dimensionalSupport * 0.20
-    ) +
-    (
-      consistency * 0.20
-    );
+  const maturity =
+    (independentEvidence * 0.50) +
+    (dimensionalSupport * 0.35) +
+    (calculateCoverage(nextState.evidence) * 0.15);
+
+  const confidence = calculateEvidenceConfidence({
+    selectionStrength: evidenceQuality,
+    coherence: consistency,
+    discrimination: dimensionalSupport,
+    concentration: independentEvidence,
+    maturity,
+  });
+
+  areaState.coverage = dimensionCoverage;
 
 
   areaState.confidence =
@@ -1434,7 +1436,18 @@ export function processAnswer(
   console.log("Pregunta:", questionId);
   console.log("Índice UI:", answerIndex);
   console.log("Valor:", answerValue);
-  console.log("Fase:", state.phase);
+  console.log("Fase de perfil:", state.phase);
+  console.log("Fase de pregunta:", question?.phase ?? "no materializada");
+
+  if (question && state.phase !== question.phase) {
+    console.error("🚨 INVARIANTE DE FASE — respuesta rechazada", {
+      questionId,
+      selectedPhase: question.phase,
+      processedPhase: state.phase,
+    });
+    console.groupEnd();
+    return state;
+  }
    // ==========================================================
   // 0. EVITAR PROCESAMIENTO DUPLICADO
   // ==========================================================
@@ -1765,7 +1778,7 @@ export function processAnswer(
     // ========================================================
 
     nextState = question?.phase === "Descarte"
-      ? addDiscardEvidence(nextState, questionId, answerValue ?? originalAnswerIndex, signals, effectiveStrength, position)
+      ? addDiscardEvidence(nextState, questionId, question.phase, answerValue ?? originalAnswerIndex, signals, effectiveStrength, position)
       : updateAreas(nextState, signals, effectiveStrength);
 
 
@@ -1783,6 +1796,7 @@ export function processAnswer(
       nextState = addEvidence(
         nextState,
         questionId,
+        question?.phase ?? state.phase,
         selectedValue ?? originalAnswerIndex,
         signals,
         effectiveStrength,
@@ -1978,6 +1992,12 @@ const affectedDimensions =
     )
   );
 
+  // `coverage` siempre describe el mismo estado completo; no la última
+  // dimensión tocada por una respuesta.
+  for (const dimensionState of Object.values(nextState.dimensions)) {
+    dimensionState.coverage = coverage;
+  }
+
   for (
     const dimension of affectedDimensions
   ) {
@@ -2000,8 +2020,7 @@ const affectedDimensions =
     dimensionState.concentration =
       metrics.concentration;
 
-    dimensionState.coverage =
-      coverage;
+    nextState = updateDimensionConfidence(nextState, dimension, metrics);
   }
 
   // ==========================================================

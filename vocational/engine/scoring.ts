@@ -302,50 +302,6 @@ export function applySignalScore(
 }
 
 
-// ============================================================
-// CONFIDENCE DE DIMENSIÓN
-// ============================================================
-
-export function calculateConfidence(
-  state: ProfileState,
-  dimensionName: keyof ProfileState["dimensions"]
-): number {
-
-  const evidence =
-    state.evidence.filter(
-      item =>
-        item.dimension === dimensionName
-    );
-
-  const uniqueQuestions =
-    new Set(
-      evidence.map(
-        item => item.questionId
-      )
-    ).size;
-
-  if (uniqueQuestions === 0) {
-    return 0;
-  }
-
-  const questionFactor =
-    Math.min(
-      uniqueQuestions / 4,
-      1
-    );
-
-  const evidenceFactor =
-    Math.min(
-      evidence.length / 6,
-      1
-    );
-
-  return Math.min(
-    questionFactor * 0.6 +
-    evidenceFactor * 0.4,
-    1
-  );
-}
 
 
 // ============================================================

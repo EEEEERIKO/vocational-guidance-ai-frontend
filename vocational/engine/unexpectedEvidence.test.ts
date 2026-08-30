@@ -19,6 +19,7 @@ function addUnexpectedEvidence(
   const state = createInitialProfile();
   const evidence: Evidence = {
     questionId,
+    phase: "Exploración",
     answerValue: "test",
     signalId: "test",
     dimension: "Intereses",

@@ -3,6 +3,7 @@ import { motion } from "@/components/guidance/motion";
 import { Brain, Sparkles, ArrowRight, CheckCircle2, Clock, Target } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
 import { Card } from "@/components/guidance/ui/card";
+import { startNewVocationalTest } from "@/components/guidance/pages/Questionnaire";
 
 export function Onboarding() {
   const navigate = useNavigate();
@@ -181,7 +182,10 @@ export function Onboarding() {
               className="flex flex-col sm:flex-row gap-4 justify-center"
             >
               <Button
-                onClick={() => navigate("/questionnaire")}
+                onClick={() => {
+                  startNewVocationalTest();
+                  navigate("/questionnaire");
+                }}
                 className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-8 py-6 text-lg rounded-2xl shadow-lg shadow-purple-500/50 group"
               >
                 <span>Empezar ahora</span>

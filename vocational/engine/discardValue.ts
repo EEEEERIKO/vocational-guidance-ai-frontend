@@ -46,7 +46,7 @@ function discardQuestionIds(state: ProfileState): Set<string> {
 }
 
 function candidates(state: ProfileState): DiscardCandidate[] {
-  const evidence = state.evidence.filter(item => item.questionId.startsWith("discard_"));
+  const evidence = state.evidence.filter(item => item.phase === "Descarte");
   const ranked = Object.values(state.areas).map(area => {
     const areaEvidence = evidence.filter(item => item.area === area.area);
     const positiveSupport = areaEvidence.filter(item => item.direction === "positive").reduce((sum, item) => sum + Math.abs(item.strength), 0);
@@ -81,7 +81,7 @@ export function calculateDiscardQuestionValue(question: Question, state: Profile
   const ranked = candidates(state);
   const competitive = ranked.filter(candidate => candidate.competitive);
   if (competitive.length < 2) return { value: 0, eliminationPotential: 0, discriminationPotential: 0, independence: 0 };
-  const usedDimensions = new Set(state.evidence.filter(item => item.questionId.startsWith("discard_")).map(item => item.dimension));
+  const usedDimensions = new Set(state.evidence.filter(item => item.phase === "Descarte").map(item => item.dimension));
   const independence = usedDimensions.has(question.dimension ?? question.targetDimension!) ? 0.25 : 1;
   const optionProfiles = (question.options ?? []).map((_, index) => competitive.map(candidate => optionPenalty(question, index, candidate.area)));
   const spreads = optionProfiles.map(profile => {
@@ -138,7 +138,7 @@ export function evaluateDiscard(state: ProfileState): DiscardAnalysis {
   const values = remaining.map(question => ({ question, ...calculateDiscardQuestionValue(question, state) })).sort((left, right) => right.value - left.value);
   const best = values[0];
   const questionsAnswered = discardQuestionIds(state).size;
-  const unexpectedNegativeEvidence = state.evidence.filter(item => item.questionId.startsWith("discard_") && item.direction === "negative" && (item.unexpectedEvidence ?? 0) > 0).reduce((sum, item) => sum + (item.unexpectedEvidence ?? 0), 0);
+  const unexpectedNegativeEvidence = state.evidence.filter(item => item.phase === "Descarte" && item.direction === "negative" && (item.unexpectedEvidence ?? 0) > 0).reduce((sum, item) => sum + (item.unexpectedEvidence ?? 0), 0);
   const resolved = competitive.length <= 1 || relativeGap >= 0.3;
   const noInformation = !best || best.value < DISCARD_INFORMATION_THRESHOLD;
   const maximum = questionsAnswered >= MAX_DISCARD_QUESTIONS;

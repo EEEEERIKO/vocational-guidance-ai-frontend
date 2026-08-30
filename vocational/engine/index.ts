@@ -12,8 +12,6 @@ import { CONTRAST_QUESTIONS } from "@/vocational/questions/contrast";
 import { CONFIRMATION_QUESTIONS } from "@/vocational/questions/confirmation";
 import { DISCARD_QUESTIONS } from "@/vocational/questions/discard";
 
-import { createInitialProfile } from "@/vocational/profile";
-
 import { processAnswer } from "@/vocational/interpretations/interpretations";
 
 
@@ -37,6 +35,7 @@ import {
 import { selectBestContrastDuel } from "@/vocational/engine/contrastValue";
 import { evaluateConfirmation, selectBestConfirmationQuestion, MIN_CONFIRMATION_QUESTIONS, MAX_CONFIRMATION_QUESTIONS } from "@/vocational/engine/confirmationValue";
 import { evaluateDiscard, selectBestDiscardQuestion, shouldEnterDiscard } from "@/vocational/engine/discardValue";
+import { getRankingSnapshot } from "@/vocational/engine/rankingStability";
 
 
 // ============================================================
@@ -97,6 +96,27 @@ function advancePhase(
     return current;
   }
   return next;
+}
+
+function synchronizePhaseForQuestion(
+  state: ProfileState,
+  question: Question
+): ProfileState | null {
+  if (state.phase === question.phase) return state;
+
+  const stateIndex = PHASE_ORDER.indexOf(state.phase as Question["phase"]);
+  const questionIndex = PHASE_ORDER.indexOf(question.phase);
+  console.error("🚨 INVARIANTE DE FASE — PERFIL Y PREGUNTA NO COINCIDEN", {
+    questionId: question.id,
+    profilePhase: state.phase,
+    selectedPhase: question.phase,
+  });
+
+  // Una pregunta emitida por el selector puede pertenecer a la fase siguiente,
+  // pero nunca a una fase previa. Reparar únicamente esta transición válida
+  // evita que una sesión persistida etiquete evidencia de forma incorrecta.
+  if (stateIndex < 0 || questionIndex < stateIndex) return null;
+  return { ...state, phase: question.phase };
 }
 
 
@@ -712,7 +732,12 @@ export function submitAnswer(
   // 1. CLONAR EL ESTADO
   // ==========================================================
 
-  let nextProfile = structuredClone(state);
+  const phaseSynchronizedState = synchronizePhaseForQuestion(state, question);
+  if (!phaseSynchronizedState) {
+    return { profile: state, nextQuestion: question, finished: false };
+  }
+
+  let nextProfile = structuredClone(phaseSynchronizedState);
 
 
   // ==========================================================
@@ -876,6 +901,11 @@ export function submitAnswer(
   nextProfile.questionCount =
     nextProfile.answers.length;
 
+  nextProfile.rankingHistory = [
+    ...(nextProfile.rankingHistory ?? []),
+    getRankingSnapshot(nextProfile, question),
+  ];
+
   if (question.phase === "Contraste") {
     console.log("⚔️ CONTRASTE — DUELO RESPONDIDO", {
       questionId: question.id,
@@ -967,8 +997,10 @@ if (question.phase === "Confirmación") {
     confirmationIndependence: Number(confirmation.confirmationIndependence.toFixed(3)),
     confirmationDiscrimination: Number(confirmation.confirmationDiscrimination.toFixed(3)),
     responseSurprise: Number(confirmation.responseSurprise.toFixed(3)),
+    rankingStability: Number(confirmation.rankingStability.toFixed(3)),
     confirmationConfidence: Number(confirmation.confirmationConfidence.toFixed(3)),
     confirmationConsistency: Number(confirmation.confirmationConsistency.toFixed(3)),
+    bestRemainingExpectedImpact: Number((confirmation.bestRemainingExpectedImpact ?? 0).toFixed(3)),
     questionsAnswered: confirmation.questionsAnswered,
   });
   console.log("🛑 CONFIRMATION TERMINATION", {

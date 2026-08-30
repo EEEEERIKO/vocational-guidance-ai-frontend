@@ -20,6 +20,7 @@ export interface ContrastDuel {
   confidenceB: number;
   uncertainty: number;
   discrimination: number;
+  globalDecisionRelevance: number;
   duelValue: number;
 }
 
@@ -180,7 +181,22 @@ export function selectBestContrastDuel(state: ProfileState): ContrastDuel | null
     const gap = Math.abs(stateA.score - stateB.score) / Math.max(Math.abs(stateA.score), Math.abs(stateB.score), 1);
     const uncertainty = (2 - stateA.confidence - stateB.confidence) / 2;
     const discrimination = Math.min(selection.discrimination, 1);
-    const duelValue = (1 - Math.min(gap, 1)) * 0.5 + uncertainty * 0.25 + discrimination * 0.25;
+    const leaderScore = Math.max(relevant.primary.reduce(
+      (maximum, area) => Math.max(maximum, state.areas[area].score),
+      0
+    ), 1);
+    // La incertidumbre de una pareja secundaria no justifica por sí sola una
+    // pregunta: el duelo debe poder alterar una decisión global relevante.
+    const globalDecisionRelevance = Math.min(
+      Math.max(stateA.score, stateB.score) / leaderScore,
+      1
+    );
+    const localCloseness = 1 - Math.min(gap, 1);
+    const duelValue =
+      (localCloseness * 0.30) +
+      (uncertainty * 0.25) +
+      (discrimination * 0.25) +
+      (globalDecisionRelevance * 0.20);
 
     candidates.push({
       question: {
@@ -194,7 +210,7 @@ export function selectBestContrastDuel(state: ProfileState): ContrastDuel | null
       },
       areaA, areaB, scoreA: stateA.score, scoreB: stateB.score, gap,
       confidenceA: stateA.confidence, confidenceB: stateB.confidence,
-      uncertainty, discrimination, duelValue,
+      uncertainty, discrimination, globalDecisionRelevance, duelValue,
     });
   }
 
@@ -215,6 +231,7 @@ export function selectBestContrastDuel(state: ProfileState): ContrastDuel | null
     gap: Number(candidate.gap.toFixed(3)),
     uncertainty: Number(candidate.uncertainty.toFixed(3)),
     discrimination: Number(candidate.discrimination.toFixed(3)),
+    globalDecisionRelevance: Number(candidate.globalDecisionRelevance.toFixed(3)),
     duelValue: Number(candidate.duelValue.toFixed(3)),
   })));
   if (best) console.log("🎯 CONTRASTE — SELECCIÓN", { selectedQuestionId: best.question.id, areaA: best.areaA, areaB: best.areaB, duelValue: best.duelValue });

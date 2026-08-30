@@ -12,6 +12,7 @@ function addConfirmationEvidence(
   for (const [area, strength] of Object.entries(effects) as [VocationalArea, number][]) {
     const evidence: Evidence = {
       questionId,
+      phase: "Confirmación",
       answerValue: "test",
       signalId: "test",
       dimension: "Pensamiento",
@@ -49,6 +50,15 @@ test("one contradictory response does not reject the hypothesis", () => {
   assert.equal(analysis.status, "confirming");
 });
 
+test("does not finish before the maximum when confidence is insufficient", () => {
+  const state = hypothesis();
+  addConfirmationEvidence(state, "confirmation_situation_01", { A1: 0.6, A11: 0.3 });
+  addConfirmationEvidence(state, "confirmation_problem_01", { A1: 0.6, A11: 0.3 });
+  const analysis = evaluateConfirmation(state);
+  assert.equal(analysis.confirmationConfidence < 0.65, true);
+  assert.equal(analysis.shouldTerminate, false);
+});
+
 test("repeated conflict requests reopening contrast", () => {
   const state = hypothesis();
   addConfirmationEvidence(state, "confirmation_situation_01", { A1: 0.1, A11: 1 });
@@ -58,11 +68,11 @@ test("repeated conflict requests reopening contrast", () => {
   assert.ok(analysis.confirmationConflict > analysis.confirmationSupport);
 });
 
-test("confirmation selector never repeats an answered question and presents four actions", () => {
+test("confirmation selector never repeats an answered question and adapts options", () => {
   const state = hypothesis();
   state.answeredQuestionIds.push("confirmation_situation_01");
   state.answers.push({ questionId: "confirmation_situation_01", value: "test", signals: [], timestamp: 0 });
   const question = selectBestConfirmationQuestion(state);
   assert.notEqual(question?.id, "confirmation_situation_01");
-  assert.equal(question?.options?.length, 4);
+  assert.equal(question?.options?.length, 3);
 });

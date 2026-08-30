@@ -18,10 +18,6 @@ import {
   EXPLORATION_QUESTIONS,
 } from "../questions/exploration";
 
-import {
-  processAnswer,
-} from "../interpretations/interpretations";
-
 // ============================================================
 // TERMINATION ANALYSIS
 // ============================================================
@@ -50,7 +46,7 @@ import {
 } from "../scoring/coverage";
 
 import {
-  calculateConfidence,
+  calculateProfileConfidence,
 } from "../scoring/confidence";
 import {
   getExplorationInformation,
@@ -414,22 +410,7 @@ for (
   // 9. CONFIDENCE
   // ==========================================================
 
-  const confidence =
-    calculateConfidence({
-
-      selectionStrength:
-        Math.min(
-          selectionStrength,
-          1
-        ),
-
-      coherence,
-
-      discrimination,
-
-      concentration,
-
-    });
+  const confidence = calculateProfileConfidence(state);
 
     // ==========================================================
 // 10. NIVEL DEL PERFIL
@@ -1413,8 +1394,8 @@ if (isSufficient) {
   };
 }
 
-// Legacy implementation retained below during migration; it is not used.
-function hasSignificantExplorationValueLegacy(
+/** @deprecated La política activa usa getExplorationInformation(). */
+export function hasSignificantExplorationValueLegacy(
   state: ProfileState
 ): { hasValue: boolean; bestQuestion?: string; bestImpact: number } {
 

@@ -1,6 +1,7 @@
 import {
   ProfileState,
   Evidence,
+  QuestionPhase,
   SignalId,
   VocationalArea,
 } from "../types";
@@ -31,6 +32,16 @@ export function addSignalEvidence(
     return nextState;
   }
 
+  const phase: QuestionPhase = questionId.startsWith("exploration_")
+    ? "Exploración"
+    : questionId.startsWith("contrast_")
+      ? "Contraste"
+      : questionId.startsWith("confirmation_")
+        ? "Confirmación"
+        : questionId.startsWith("discard_")
+          ? "Descarte"
+          : "Perfil inicial";
+
 
   // ----------------------------------------------------------
   // CREAR UNA EVIDENCIA POR CADA ÁREA AFECTADA
@@ -47,6 +58,8 @@ export function addSignalEvidence(
     const evidence: Evidence = {
 
       questionId,
+
+      phase,
 
       answerValue,
 

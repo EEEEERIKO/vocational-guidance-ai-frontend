@@ -4,6 +4,8 @@
 
 import {
   Dimension,
+  Evidence,
+  ProfileState,
 } from "../types";
 
 
@@ -11,7 +13,7 @@ import {
 // TODAS LAS DIMENSIONES DEL MODELO
 // ============================================================
 
-const ALL_DIMENSIONS: Dimension[] = [
+export const ALL_DIMENSIONS: readonly Dimension[] = [
 
   "Intereses",
   "Habilidades",
@@ -42,17 +44,19 @@ const ALL_DIMENSIONS: Dimension[] = [
  * El resultado siempre está entre 0 y 1.
  */
 export function calculateCoverage(
-  dimensionsWithEvidence: Dimension[]
+  dimensionsOrEvidence: Iterable<Dimension | Pick<Evidence, "dimension">>
 ): number {
 
   // ----------------------------------------------------------
   // Eliminar dimensiones duplicadas
   // ----------------------------------------------------------
 
-  const uniqueDimensions =
-    new Set(
-      dimensionsWithEvidence
+  const uniqueDimensions = new Set<Dimension>();
+  for (const item of dimensionsOrEvidence) {
+    uniqueDimensions.add(
+      typeof item === "string" ? item : item.dimension
     );
+  }
 
 
   // ----------------------------------------------------------
@@ -76,4 +80,9 @@ export function calculateCoverage(
     coveredDimensions.length /
     ALL_DIMENSIONS.length
   );
+}
+
+/** Fuente canónica de cobertura para un estado completo del motor. */
+export function calculateStateCoverage(state: Pick<ProfileState, "evidence">): number {
+  return calculateCoverage(state.evidence);
 }

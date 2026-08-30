@@ -195,6 +195,9 @@ export interface Question {
 export interface Evidence {
   questionId: string;
 
+  /** Fase materializada de la pregunta que produjo la evidencia. */
+  phase: QuestionPhase;
+
   answerValue:
     string |
     number |
@@ -322,6 +325,14 @@ export interface AreaState {
   dimensions: Partial<Record<Dimension, number>>;
 }
 
+export interface RankingSnapshot {
+  questionId: string;
+  phase: QuestionPhase;
+  winner?: VocationalArea;
+  runnerUp?: VocationalArea;
+  winnerMargin: number;
+}
+
 
 // ============================================================
 // 9. ESTADO COMPLETO DEL PERFIL
@@ -377,6 +388,9 @@ export interface ProfileState {
   // Número total de preguntas respondidas
   // ----------------------------------------------------------
   questionCount: number;
+
+  /** Historial mínimo para medir estabilidad real del ranking. */
+  rankingHistory?: RankingSnapshot[];
 
   /** Protección persistente contra ciclos Contraste → Confirmación. */
   confirmationReopenCount?: number;
