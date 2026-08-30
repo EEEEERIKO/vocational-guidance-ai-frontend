@@ -215,6 +215,13 @@ export interface Evidence {
   strength: number;
 
   position?: number;
+
+  /** Metadatos diagnósticos: no se suman al score vocacional. */
+  expectedRank?: number;
+  expectedRelevance?: number;
+  surprise?: number;
+  unexpectedEvidence?: number;
+  unexpectedSelection?: boolean;
 }
 
 

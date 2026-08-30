@@ -53,6 +53,12 @@ import {
 import {
   ResponseMetrics,
 } from "../scoring/responseMetrics";
+import {
+  analyzeUnexpectedExplorationSelection,
+  getAreaUnexpectedSelectionCount,
+  getUnexpectedSignalStatus,
+  UnexpectedSelectionAnalysis,
+} from "../engine/unexpectedEvidence";
 
 
 
@@ -922,7 +928,8 @@ export function addEvidence(
   answerValue: string | string[] | number | number[],
   signals: Signal[],
   strength = 1,
-  position = 0
+  position = 0,
+  unexpectedAnalysis = new Map<VocationalArea, UnexpectedSelectionAnalysis>()
 ): ProfileState {
 
   const nextState =
@@ -943,6 +950,8 @@ export function addEvidence(
 
       const area =
         areaId as VocationalArea;
+
+      const analysis = unexpectedAnalysis.get(area);
 
 
       const evidence: Evidence = {
@@ -966,6 +975,14 @@ export function addEvidence(
           weight * strength,
 
         position,
+
+        expectedRank: analysis?.expectedRank,
+        expectedRelevance: analysis?.expectedRelevance,
+        surprise: analysis?.surprise,
+        unexpectedEvidence: analysis
+          ? Math.abs(weight * strength) * analysis.surprise
+          : undefined,
+        unexpectedSelection: analysis?.unexpectedSelection,
       };
 
 
@@ -1642,6 +1659,20 @@ export function processAnswer(
       effectiveStrength
     );
 
+    // La expectativa se calcula contra el estado anterior a toda la respuesta.
+    // Es diagnóstico adaptativo: jamás se añade al score normal.
+    const unexpectedAnalysis = question?.phase === "Exploración"
+      ? analyzeUnexpectedExplorationSelection(
+          state,
+          signals.map(signal => signal.id),
+          position,
+          selectionWeight
+        )
+      : [];
+    const unexpectedByArea = new Map(
+      unexpectedAnalysis.map(analysis => [analysis.area, analysis])
+    );
+
 
     // ========================================================
     // 3.7 ACTUALIZAR DIMENSIONES
@@ -1703,8 +1734,26 @@ export function processAnswer(
 
         effectiveStrength,
 
-        position
+        position,
+        unexpectedByArea
       );
+
+    if (unexpectedAnalysis.length > 0) {
+      console.group("🧠 EXPLORATION RESPONSE ANALYSIS");
+      console.table(unexpectedAnalysis.map(analysis => ({
+        area: analysis.area,
+        observedPosition: position,
+        selectionStrength: Number(analysis.selectionStrength.toFixed(3)),
+        expectedRank: analysis.expectedRank,
+        expectedRelevance: Number(analysis.expectedRelevance.toFixed(3)),
+        surprise: Number(analysis.surprise.toFixed(3)),
+        normalEvidence: Number(analysis.normalEvidence.toFixed(3)),
+        unexpectedEvidence: Number(analysis.unexpectedEvidence.toFixed(3)),
+        unexpectedSelectionCount: getAreaUnexpectedSelectionCount(nextState, analysis.area),
+        signalStatus: getUnexpectedSignalStatus(nextState, analysis.area),
+      })));
+      console.groupEnd();
+    }
   }
 
     // ==========================================================

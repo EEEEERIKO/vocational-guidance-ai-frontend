@@ -2,6 +2,7 @@ import { EXPLORATION_QUESTIONS } from "../questions/exploration";
 import { EXPLORATION_INTERPRETATIONS } from "../interpretations/interpretation_exploration";
 import { SIGNALS } from "../signals";
 import { ProfileState, VocationalArea } from "../types";
+import { calculateAnomalyResolutionValue, getAreaUnexpectedEvidence, getAreaUnexpectedSelectionCount, getUnexpectedSignalStatus } from "./unexpectedEvidence";
 
 export interface ExplorationInformation {
   answeredCount: number;
@@ -33,7 +34,7 @@ function relativeGap(ranking: RankedArea[]): number {
 export function questionExpectedImpact(
   state: ProfileState,
   questionId: string
-): { value: number; simulatedWinner?: VocationalArea; maxSimulatedGap: number; uncertaintyReduction: number; discriminationGain: number } {
+): { value: number; simulatedWinner?: VocationalArea; maxSimulatedGap: number; uncertaintyReduction: number; discriminationGain: number; anomalyResolutionValue: number } {
   const current = rank(state);
   const currentWinner = current[0]?.area;
   const currentRunner = current[1]?.area;
@@ -92,7 +93,16 @@ export function questionExpectedImpact(
       bestDiscriminationGain = discriminationGain;
     }
   }
-  return { value: best, simulatedWinner: bestWinner, maxSimulatedGap, uncertaintyReduction: bestUncertaintyReduction, discriminationGain: bestDiscriminationGain };
+  const question = EXPLORATION_QUESTIONS.find(item => item.id === questionId);
+  const anomalyResolutionValue = question ? calculateAnomalyResolutionValue(question, state) : 0;
+  return {
+    value: Math.min(best + anomalyResolutionValue, 1),
+    simulatedWinner: bestWinner,
+    maxSimulatedGap,
+    uncertaintyReduction: bestUncertaintyReduction,
+    discriminationGain: bestDiscriminationGain,
+    anomalyResolutionValue,
+  };
 }
 
 export function getExplorationInformation(state: ProfileState): ExplorationInformation {
@@ -120,6 +130,7 @@ export function getExplorationInformation(state: ProfileState): ExplorationInfor
       simulatedGap: result.maxSimulatedGap,
       uncertaintyReduction: result.uncertaintyReduction,
       discriminationGain: result.discriminationGain,
+      anomalyResolutionValue: result.anomalyResolutionValue,
       impact: Number(result.value.toFixed(3)),
     });
     console.log("🔬 EXPLORATION IMPACT DETAIL", {
@@ -151,6 +162,22 @@ export function getExplorationInformation(state: ProfileState): ExplorationInfor
     }
   }
   const threshold = SIGNIFICANT_EXPLORATION_IMPACT;
+  console.log("EXPLORATION PRIORITY");
+  console.table((Object.keys(state.areas) as VocationalArea[])
+    .map(area => {
+      const unexpectedEvidence = getAreaUnexpectedEvidence(state, area);
+      const uncertainty = 1 - state.areas[area].confidence;
+      return {
+        area,
+        score: Number(state.areas[area].score.toFixed(3)),
+        unexpectedEvidence: Number(unexpectedEvidence.toFixed(3)),
+        unexpectedCount: getAreaUnexpectedSelectionCount(state, area),
+        priority: Number((state.areas[area].score + unexpectedEvidence * 0.2 + uncertainty * 0.1).toFixed(3)),
+        status: getUnexpectedSignalStatus(state, area),
+      };
+    })
+    .sort((left, right) => right.priority - left.priority)
+  );
   const result = {
     answeredCount: answered.length,
     remainingQuestions: remaining.length,

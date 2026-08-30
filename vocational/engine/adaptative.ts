@@ -27,6 +27,11 @@ import {
   getExplorationInformation,
   questionExpectedImpact,
 } from "./explorationValue";
+import {
+  getAreaUnexpectedEvidence,
+  getAreaUnexpectedSelectionCount,
+  getUnexpectedSignalStatus,
+} from "./unexpectedEvidence";
 
 
 
@@ -115,19 +120,30 @@ function getCompetitiveAreas(
   limit: number = 3
 ): VocationalArea[] {
 
-  return (Object.values(state.areas) as Array<{
+  const ranked = (Object.values(state.areas) as Array<{
     area: VocationalArea;
     score: number;
     confidence: number;
   }>)
     .sort((a, b) => {
-      const scoreA = a.score * (0.5 + a.confidence);
-      const scoreB = b.score * (0.5 + b.confidence);
+      const scoreA = a.score * (0.5 + a.confidence) + getAreaUnexpectedEvidence(state, a.area) * 0.2;
+      const scoreB = b.score * (0.5 + b.confidence) + getAreaUnexpectedEvidence(state, b.area) * 0.2;
 
       return scoreB - scoreA;
     })
     .slice(0, limit)
     .map(area => area.area);
+  const monitored = (Object.keys(state.areas) as VocationalArea[])
+    .filter(area => getUnexpectedSignalStatus(state, area) !== "NORMAL");
+  const result = [...new Set([...ranked, ...monitored])];
+  console.table(result.map(area => ({
+    area,
+    score: Number(state.areas[area].score.toFixed(3)),
+    unexpectedEvidence: Number(getAreaUnexpectedEvidence(state, area).toFixed(3)),
+    unexpectedCount: getAreaUnexpectedSelectionCount(state, area),
+    status: getUnexpectedSignalStatus(state, area),
+  })));
+  return result;
 }
 
 export function selectBestExplorationDimension(

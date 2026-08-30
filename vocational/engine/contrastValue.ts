@@ -2,6 +2,7 @@ import { getContrastInterpretation } from "../interpretations/interpretation_con
 import { SIGNALS } from "../signals";
 import { CONTRAST_QUESTIONS } from "../questions/contrast";
 import { ProfileState, Question, VocationalArea } from "../types";
+import { getAreaUnexpectedEvidence, isEmergingUnexpectedSignal } from "./unexpectedEvidence";
 
 const CONTRAST_INFORMATION_THRESHOLD = 0.3;
 const PRIMARY_AREA_RATIO = 0.7;
@@ -68,7 +69,7 @@ function classifyRelevantAreas(state: ProfileState): RelevantAreas {
   }
 
   const weakestPrimaryScore = Math.min(...primary.map(area => state.areas[area].score));
-  const borderline = ranked
+  const scoreBorderline = ranked
     .filter(area => !primary.includes(area.area))
     .filter(area => {
       const uncertaintyLift = (1 - area.confidence) * leader.score * 0.25;
@@ -76,6 +77,13 @@ function classifyRelevantAreas(state: ProfileState): RelevantAreas {
     })
     .slice(0, 1)
     .map(area => area.area);
+  const emerging = ranked
+    .filter(area => !primary.includes(area.area))
+    .filter(area => isEmergingUnexpectedSignal(state, area.area))
+    .sort((left, right) => getAreaUnexpectedEvidence(state, right.area) - getAreaUnexpectedEvidence(state, left.area))
+    .slice(0, 1)
+    .map(area => area.area);
+  const borderline = [...new Set([...emerging, ...scoreBorderline])].slice(0, 1);
 
   console.table(ranked.map(area => ({
     area: area.area,
@@ -93,9 +101,12 @@ function candidatePairs(relevant: RelevantAreas): Array<[VocationalArea, Vocatio
       pairs.push([relevant.primary[i], relevant.primary[j]]);
     }
   }
-  // Un limítrofe sólo entra si no hay dos principales que contrastar.
-  if (pairs.length === 0 && relevant.primary[0] && relevant.borderline[0]) {
-    pairs.push([relevant.primary[0], relevant.borderline[0]]);
+  // Una señal emergente puede contrastarse contra las áreas principales sin
+  // convertirse por ello en líder; el duelo decide si merece consolidarse.
+  for (const borderline of relevant.borderline) {
+    for (const primary of relevant.primary) {
+      pairs.push([primary, borderline]);
+    }
   }
   return pairs;
 }
