@@ -22,6 +22,7 @@ import {
   EXPLORATION_INTERPRETATIONS,
   getExplorationInterpretation,
 } from "./interpretation_exploration";
+import { getContrastInterpretation } from "./interpretation_contrast";
 
 
 import {
@@ -708,6 +709,11 @@ export function interpretAnswer(
     return interpretation ? { signalIds: interpretation.signalIds } : null;
   }
 
+  if (questionId.startsWith("contrast_")) {
+    const interpretation = getContrastInterpretation(questionId, answerIndex);
+    return interpretation ? { signalIds: interpretation.signalIds } : null;
+  }
+
   const questionInterpretations =
     ANSWER_INTERPRETATIONS[questionId];
 
@@ -1229,6 +1235,8 @@ export function processAnswer(
   question?: Question
 ): ProfileState {
 
+  const interpretationQuestionId = question?.sourceQuestionId ?? questionId;
+
   console.group(
     `%c🧠 PROCESS ANSWER — ${questionId}`,
     "color:#a855f7;font-weight:bold"
@@ -1346,23 +1354,30 @@ export function processAnswer(
     console.log(
       "🧩 BUSCANDO INTERPRETACIÓN:",
       {
-        questionId,
+        questionId: interpretationQuestionId,
         originalAnswerIndex,
         available:
-          (questionId.startsWith("exploration_")
+          (interpretationQuestionId.startsWith("exploration_")
             ? undefined
-            : ANSWER_INTERPRETATIONS[questionId])
+            : interpretationQuestionId.startsWith("contrast_")
+              ? getContrastInterpretation(interpretationQuestionId, 0)
+              : ANSWER_INTERPRETATIONS[interpretationQuestionId])
             ? Object.keys(
-                questionId.startsWith("exploration_")
-                  ? EXPLORATION_INTERPRETATIONS[questionId] ?? {}
-                  : ANSWER_INTERPRETATIONS[questionId]!
+                interpretationQuestionId.startsWith("exploration_")
+                  ? EXPLORATION_INTERPRETATIONS[interpretationQuestionId] ?? {}
+                  : interpretationQuestionId.startsWith("contrast_")
+                    ? Object.fromEntries(Array.from({ length: 12 }, (_, index) => [
+                        index,
+                        getContrastInterpretation(interpretationQuestionId, index),
+                      ]))
+                    : ANSWER_INTERPRETATIONS[interpretationQuestionId]!
               )
             : null,
       }
     );
     const interpretation =
       interpretAnswer(
-        questionId,
+        interpretationQuestionId,
         originalAnswerIndex
       );
 
@@ -1393,7 +1408,7 @@ export function processAnswer(
 
     const signals =
       getSignalsFromAnswer(
-        questionId,
+        interpretationQuestionId,
         originalAnswerIndex
       );
 
@@ -1740,7 +1755,7 @@ console.log(
 console.table(
   [...affectedDimensions].map(
     dimension => ({
-      questionId,
+      interpretationQuestionId,
 
       dimension,
 

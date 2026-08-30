@@ -34,6 +34,7 @@ import {
   shouldEndExploration,
   shouldEndBase
 } from "@/vocational/engine/adaptative";
+import { selectBestContrastDuel } from "@/vocational/engine/contrastValue";
 
 
 // ============================================================
@@ -435,34 +436,27 @@ if (
   console.log("➡️ FASE CONTRASTE");
 
 
-  const unansweredContrastQuestions =
-    CONTRAST_QUESTIONS.filter(
-      (question) =>
-        !state.answeredQuestionIds.includes(question.id)
-    );
+  const contrastDuel = selectBestContrastDuel(state);
 
-  if (unansweredContrastQuestions.length > 0) {
+  if (contrastDuel && contrastDuel.duelValue >= 0.30) {
 
   engineSection("CONTRASTE");
 
   engineLog(
     "Preguntas de contraste disponibles",
     {
-      total:
-        unansweredContrastQuestions.length,
+        total: CONTRAST_QUESTIONS.length,
+        bestDuel: `${contrastDuel.areaA} vs ${contrastDuel.areaB}`,
+        duelValue: Number(contrastDuel.duelValue.toFixed(3)),
     }
   );
 
   logCandidates(
-    unansweredContrastQuestions
+    [contrastDuel.question]
   );
 
 
-  const adaptiveQuestion =
-    selectBestQuestion(
-      state,
-      unansweredContrastQuestions
-    );
+  const adaptiveQuestion = contrastDuel.question;
 
 
   logQuestion(
@@ -490,15 +484,7 @@ if (
   
 
 
-  const fallback =
-    unansweredContrastQuestions[0];
-
-  logFallback(
-    "Contraste: selectBestQuestion devolvió null",
-    fallback
-  );
-
-  return fallback;
+  console.log("🛑 Contraste terminado: no queda duelo informativo.");
 }
 
   // ==========================================================

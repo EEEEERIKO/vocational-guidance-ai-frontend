@@ -179,6 +179,12 @@ export interface Question {
     maxSelections?: number;
 
   ordered?: boolean;
+
+  /** ID del ítem del banco cuando la pregunta fue materializada
+   * para un duelo concreto. */
+  sourceQuestionId?: string;
+
+  contrastAreas?: [VocationalArea, VocationalArea];
 }
 
 

@@ -12,19 +12,25 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que elegir un proyecto para dedicarle bastante tiempo, ¿cuál te llamaría más la atención?",
+      "Si pudieras dedicar varios meses a resolver una pregunta que realmente te intrigue, ¿qué tipo de reto preferirías investigar?",
 
     targetDimension: "Intereses",
 
     adaptive: true,
 
     options: [
-      "Desarrollar una solución tecnológica para resolver un problema.",
-      "Investigar y comprender a fondo cómo funciona algo.",
-      "Diseñar una experiencia o producto creativo.",
-      "Crear una estrategia para una organización o proyecto.",
-      "Analizar información para encontrar una oportunidad.",
-      "Desarrollar una iniciativa para ayudar a otras personas.",
+      "Descubrir cómo podría crearse una solución digital capaz de hacer algo que hoy parece difícil o imposible.",
+      "Investigar qué explica un fenómeno que todavía no comprendemos completamente.",
+      "Encontrar qué podría cambiar para mejorar significativamente la salud o bienestar de una persona.",
+      "Descifrar qué hay detrás de una conducta humana que parece difícil de explicar.",
+      "Descubrir cómo una idea podría convertirse en una oportunidad que otras personas quieran aprovechar.",
+      "Encontrar patrones en grandes cantidades de información para entender por qué ocurren ciertos resultados.",
+      "Descubrir cómo conseguir que una idea transforme la manera en que las personas piensan, sienten o actúan.",
+      "Explorar cómo convertir una idea abstracta en una experiencia visual, estética o creativa.",
+      "Descubrir qué hace que una persona consiga aprender algo que antes parecía imposible para ella.",
+      "Investigar cómo una decisión, norma o conflicto puede cambiar la forma en que funciona una sociedad.",
+      "Descubrir cómo diseñar o construir algo que resuelva un problema real en el mundo físico.",
+      "Comprender cómo interactúan los seres vivos y qué podemos hacer para proteger el equilibrio de su entorno.",
     ],
   },
 
@@ -39,19 +45,25 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que asumir una parte importante de un proyecto, ¿en cuál confiarías más en tu capacidad para obtener un buen resultado?",
+      "En un proyecto importante, descubres que tu equipo necesita una persona especialmente buena en una de dos tareas. ¿Cuál preferirías asumir?",
 
     targetDimension: "Habilidades",
 
     adaptive: true,
 
     options: [
-      "Resolver la parte técnica y hacer que el sistema funcione.",
-      "Analizar información y encontrar qué está causando el problema.",
-      "Diseñar una solución original y darle forma.",
-      "Organizar el trabajo y asegurar que todo avance.",
-      "Explicar las ideas y conseguir que otras personas las comprendan.",
-      "Comprender a las personas y responder a sus necesidades.",
+      "Encontrar una solución cuando la parte digital del proyecto no funciona como debería.",
+      "Investigar el problema hasta encontrar la evidencia que permita explicar qué está ocurriendo.",
+      "Detectar qué necesita una persona y pensar cómo mejorar su bienestar.",
+      "Comprender las reacciones de las personas y encontrar la mejor manera de relacionarse con ellas.",
+      "Detectar oportunidades y convertir una idea del equipo en un proyecto viable.",
+      "Analizar cifras y resultados para determinar qué decisión sería la más conveniente.",
+      "Conseguir que una idea sea entendida, atractiva y convincente para otras personas.",
+      "Transformar una idea en una propuesta visual, original y con personalidad.",
+      "Explicar algo de forma clara y conseguir que otra persona realmente lo comprenda.",
+      "Construir argumentos sólidos para analizar un conflicto o defender una posición.",
+      "Diseñar, construir o solucionar la parte técnica y física del proyecto.",
+      "Observar el entorno y encontrar una manera de trabajar con él sin dañarlo.",
     ],
   },
 
@@ -66,19 +78,25 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que resolver uno de estos problemas, ¿cuál elegirías?",
+      "Te enfrentas a un problema complejo y tienes dos caminos posibles para abordarlo. ¿Cuál forma de pensar te resultaría más natural?",
 
     targetDimension: "Pensamiento",
 
     adaptive: true,
 
     options: [
-      "Encontrar la causa de un problema dentro de un sistema.",
-      "Analizar información contradictoria y determinar qué explicación es más sólida.",
-      "Diseñar una solución diferente a las existentes.",
-      "Encontrar una forma práctica de resolver una situación concreta.",
-      "Comprender cómo se relacionan diferentes elementos dentro de un modelo.",
-      "Resolver una situación teniendo en cuenta las necesidades de las personas.",
+      "Descomponer el problema hasta encontrar la lógica que conecta cada parte.",
+      "Buscar evidencias y comprobar qué explicación está mejor respaldada.",
+      "Analizar qué factores podrían estar afectando directamente al bienestar de las personas.",
+      "Ponerte en el lugar de las personas involucradas para entender qué está provocando la situación.",
+      "Buscar una oportunidad dentro del problema y pensar cómo convertirla en algo viable.",
+      "Comparar datos, probabilidades y posibles consecuencias antes de decidir.",
+      "Pensar cómo presentar el problema para conseguir que otras personas comprendan y apoyen una solución.",
+      "Cuestionar las soluciones habituales y generar posibilidades completamente diferentes.",
+      "Buscar la mejor manera de explicar el problema para que otros puedan comprenderlo y actuar.",
+      "Examinar las reglas, argumentos y diferentes posiciones antes de decidir qué sería justo.",
+      "Imaginar cómo podría diseñarse una solución concreta y comprobar si funcionaría en la práctica.",
+      "Analizar cómo interactúan los elementos del entorno y qué consecuencias tendría intervenir en ellos.",
     ],
   },
 
@@ -93,20 +111,25 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que participar durante varias semanas en un mismo proyecto, ¿qué parte del trabajo preferirías realizar?",
+      "Te ofrecen participar en uno de dos proyectos completamente diferentes durante las próximas semanas. ¿Cuál preferirías realizar?",
 
     targetDimension: "Actividades",
 
     adaptive: true,
 
     options: [
-      "Construir y hacer funcionar una solución.",
-      "Investigar información antes de tomar decisiones.",
-      "Diseñar y crear algo nuevo.",
-      "Analizar problemas y encontrar soluciones.",
-      "Organizar y coordinar el trabajo.",
-      "Comunicar ideas o presentar resultados.",
-      "Ayudar directamente a las personas involucradas.",
+      "Crear una herramienta digital y mejorarla continuamente a partir de lo que vaya ocurriendo.",
+      "Diseñar una investigación, recoger información y sacar conclusiones.",
+      "Participar en un proyecto orientado a mejorar directamente la vida de otras personas.",
+      "Realizar entrevistas, observar comportamientos y buscar comprender a las personas.",
+      "Desarrollar una idea, organizar recursos y probar si puede convertirse en un proyecto viable.",
+      "Analizar información financiera o numérica para decidir cómo utilizar mejor los recursos.",
+      "Crear una estrategia para presentar una idea y conseguir que otras personas se interesen por ella.",
+      "Crear una propuesta visual, experimentar con diferentes estilos y construir una identidad propia.",
+      "Diseñar actividades y acompañar a otras personas mientras desarrollan nuevas habilidades.",
+      "Investigar un problema social, analizar diferentes posiciones y proponer posibles soluciones.",
+      "Diseñar y construir una solución física, realizando pruebas hasta conseguir que funcione.",
+      "Explorar un espacio natural, observar sus cambios y desarrollar una actividad relacionada con su conservación.",
     ],
   },
 
@@ -121,19 +144,25 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que trabajar durante varios meses en uno de estos contextos, ¿cuál elegirías?",
+      "Puedes elegir entre dos lugares para desarrollar un proyecto durante varios meses. ¿En cuál de las dos experiencias te sentirías más cómodo trabajando?",
 
     targetDimension: "Entorno",
 
     adaptive: true,
 
     options: [
-      "Un entorno donde puedas decidir cómo realizar tu trabajo.",
-      "Un equipo donde la colaboración sea constante.",
-      "Un entorno con procesos y objetivos claramente definidos.",
-      "Un entorno con cambios frecuentes y problemas diferentes.",
-      "Un entorno centrado en herramientas y sistemas tecnológicos.",
-      "Un entorno con contacto directo y frecuente con personas.",
+      "Un entorno donde tengas libertad para experimentar, probar herramientas y buscar nuevas soluciones.",
+      "Un entorno tranquilo donde puedas investigar a fondo antes de sacar conclusiones.",
+      "Un entorno centrado en atender necesidades concretas y mejorar el bienestar de las personas.",
+      "Un entorno con interacción constante, donde comprender y relacionarte con diferentes personas sea parte del trabajo.",
+      "Un entorno dinámico donde puedas tomar iniciativa, asumir retos y convertir ideas en proyectos.",
+      "Un entorno estructurado donde los datos y los resultados guíen las decisiones.",
+      "Un entorno activo y conectado con personas, donde tus ideas puedan tener visibilidad e influencia.",
+      "Un entorno flexible donde puedas experimentar, crear y expresar diferentes ideas.",
+      "Un entorno colaborativo donde compartir conocimientos y ayudar a otros sea parte del día a día.",
+      "Un entorno donde debatir, analizar situaciones complejas y defender diferentes perspectivas sea habitual.",
+      "Un entorno práctico donde puedas trabajar directamente con proyectos, materiales, herramientas y soluciones concretas.",
+      "Un entorno donde puedas estar en contacto con espacios naturales y observar directamente lo que ocurre en ellos.",
     ],
   },
 
@@ -148,20 +177,25 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que elegir qué resultado debería producir tu trabajo, ¿cuál tendría más valor para ti?",
+      "Después de invertir mucho esfuerzo en un proyecto, tienes que elegir qué resultado preferirías conseguir. ¿Cuál tendría más valor para ti?",
 
     targetDimension: "Motivaciones",
 
     adaptive: true,
 
     options: [
-      "Conseguir un resultado difícil y demostrar de lo que soy capaz.",
-      "Aprender algo que aumente mis capacidades.",
-      "Generar una mejora significativa para otras personas.",
-      "Obtener una buena recompensa o crecimiento económico.",
-      "Conseguir reconocimiento por la calidad de mi trabajo.",
-      "Superar un desafío que inicialmente parecía complicado.",
-      "Tener libertad para decidir el rumbo del proyecto.",
+      "Haber creado una solución que antes parecía difícil de conseguir.",
+      "Haber descubierto algo que cambió por completo tu comprensión del problema.",
+      "Saber que tu trabajo consiguió mejorar de forma concreta la vida de alguien.",
+      "Haber conseguido comprender profundamente una situación o comportamiento humano.",
+      "Haber convertido una idea en una oportunidad real con posibilidades de crecer.",
+      "Haber conseguido un resultado medible que demuestre que tomaste una buena decisión.",
+      "Haber conseguido que una idea llegara a muchas personas y generara una reacción.",
+      "Haber creado algo original que otras personas reconocieran por su creatividad.",
+      "Haber visto cómo alguien mejoró gracias a lo que tú hiciste.",
+      "Haber conseguido resolver o transformar una situación que considerabas injusta.",
+      "Haber terminado con una solución concreta, funcional y bien construida.",
+      "Haber dejado un impacto positivo y duradero en un entorno natural.",
     ],
   },
 
@@ -176,21 +210,25 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que priorizar uno de estos aspectos al elegir entre dos oportunidades profesionales, ¿cuál te costaría más renunciar?",
+      "Dos oportunidades ofrecen condiciones similares, pero representan prioridades diferentes. Si solo pudieras elegir una, ¿qué criterio tendría más peso para ti?",
 
     targetDimension: "Valores",
 
     adaptive: true,
 
     options: [
-      "Tener estabilidad y seguridad a largo plazo.",
-      "Tener libertad para tomar mis propias decisiones.",
-      "Tener oportunidades constantes de crecimiento.",
-      "Mantener un buen equilibrio entre trabajo y vida personal.",
-      "Contribuir directamente al bienestar de otras personas.",
-      "Poder innovar y proponer nuevas soluciones.",
-      "Alcanzar un alto nivel de calidad y desempeño.",
-      "Trabajar de acuerdo con mis principios.",
+      "Elegir la oportunidad que me permita transformar ideas en soluciones nuevas.",
+      "Elegir la que me permita profundizar, cuestionar y llegar a conclusiones bien fundamentadas.",
+      "Elegir la que genere un beneficio real para la salud y el bienestar de las personas.",
+      "Elegir la que me permita comprender y considerar profundamente a las personas afectadas.",
+      "Elegir la que me dé margen para tomar iniciativa y construir algo por mi cuenta.",
+      "Elegir la que permita tomar decisiones basadas en resultados, datos y evidencia.",
+      "Elegir la que tenga capacidad para influir en otras personas y generar un cambio visible.",
+      "Elegir la que me permita aportar una visión propia y hacer las cosas de una manera diferente.",
+      "Elegir la que permita que otras personas crezcan gracias a mi participación.",
+      "Elegir la que respete principios de justicia y contribuya a resolver problemas colectivos.",
+      "Elegir la que exija altos estándares y permita hacer las cosas correctamente, incluso cuando sea más difícil.",
+      "Elegir la que proteja el equilibrio del entorno y tenga consecuencias sostenibles a largo plazo.",
     ],
   },
 
