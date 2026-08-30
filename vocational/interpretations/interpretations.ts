@@ -12,6 +12,7 @@ import {
   SignalId,
   VocationalArea,
   Dimension,
+  VOCATIONAL_AREAS,
 } from "../types";
 
 import {
@@ -805,7 +806,41 @@ export function updateAreas(
 
   const nextState = structuredClone(state);
 
+  const deltas = Object.fromEntries(
+    Object.keys(VOCATIONAL_AREAS).map(area => [area, 0])
+  ) as Record<VocationalArea, number>;
+
   for (const signal of signals) {
+
+    const effects = Object.fromEntries(
+      (Object.keys(VOCATIONAL_AREAS) as VocationalArea[]).map(area => [
+        area,
+        signal.areaEffects[area] ?? 0,
+      ])
+    );
+    console.log("🔗 SIGNAL ROUTING", {
+      signalId: signal.id,
+      dimension: signal.dimension,
+      effects,
+    });
+
+    console.log("🧬 SIGNAL → AREA EFFECTS", {
+      signalId: signal.id,
+      signalWeight: strength,
+      effects,
+    });
+
+    console.log("🗺️ AREA SEMANTIC MAP", VOCATIONAL_AREAS);
+    console.log("🧮 CONTRIBUTION TRACE", {
+      signalId: signal.id,
+      areaContributions: Object.fromEntries(
+        (Object.keys(VOCATIONAL_AREAS) as VocationalArea[]).map(area => [
+          area,
+          strength * (signal.areaEffects[area] ?? 0),
+        ])
+      ),
+      formula: "strength × areaEffect",
+    });
 
     for (const [areaId, weight] of Object.entries(
       signal.areaEffects ?? {}
@@ -828,6 +863,8 @@ export function updateAreas(
       const contribution =
         weight * strength;
 
+      deltas[area] += contribution;
+
       // ----------------------------------------------
       // Score del área
       // ----------------------------------------------
@@ -844,8 +881,20 @@ export function updateAreas(
       areaState.dimensions[dimension] =
         (areaState.dimensions[dimension] ?? 0)
         + contribution;
+
     }
   }
+
+  console.log("📊 AREA SCORE LEDGER", Object.fromEntries(
+    (Object.keys(VOCATIONAL_AREAS) as VocationalArea[]).map(area => [
+      area,
+      {
+        previousScore: state.areas[area]?.score ?? 0,
+        delta: deltas[area],
+        newScore: nextState.areas[area]?.score ?? 0,
+      },
+    ])
+  ));
 
   return nextState;
 }
@@ -938,6 +987,77 @@ export function addEvidence(
   }
 
   return nextState;
+}
+
+function logAreaEvidenceAudit(
+  previous: ProfileState,
+  next: ProfileState,
+  questionId: string
+): void {
+  const ledger = Object.fromEntries(
+    (Object.keys(VOCATIONAL_AREAS) as VocationalArea[]).map(area => {
+      const contributions = next.evidence
+        .filter(evidence => evidence.area === area)
+        .reduce<Record<string, number>>((result, evidence) => {
+          result[evidence.signalId] = (result[evidence.signalId] ?? 0) + evidence.strength;
+          return result;
+        }, {});
+      return [area, {
+        score: next.areas[area]?.score ?? 0,
+        delta: (next.areas[area]?.score ?? 0) - (previous.areas[area]?.score ?? 0),
+        evidenceCount: next.areas[area]?.evidence.length ?? 0,
+        topPositiveContributors: Object.entries(contributions)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3),
+        topNegativeContributors: Object.entries(contributions)
+          .filter(([, value]) => value < 0)
+          .sort((a, b) => a[1] - b[1])
+          .slice(0, 3),
+      }];
+    })
+  );
+  console.log("📊 AREA SCORE LEDGER", { questionId, ledger });
+
+  if (questionId === "base_03") {
+    console.log("🔬 BASE_03 COMPLETE AUDIT", next.evidence
+      .filter(evidence => evidence.questionId === questionId)
+      .reduce<Record<string, Record<string, number>>>((result, evidence) => {
+        result[evidence.signalId] ??= {};
+        result[evidence.signalId][evidence.area] = evidence.strength;
+        return result;
+      }, {}));
+    console.log("BASE_03 TOTAL CONTRIBUTION", Object.fromEntries(
+      (Object.keys(VOCATIONAL_AREAS) as VocationalArea[]).map(area => [
+        area,
+        next.evidence
+          .filter(evidence => evidence.questionId === questionId && evidence.area === area)
+          .reduce((sum, evidence) => sum + evidence.strength, 0),
+      ])
+    ));
+  }
+
+  if (questionId === "base_09") {
+    console.log("📊 BASE FINAL — CONTRIBUTION LEDGER", Object.fromEntries(
+      (Object.keys(VOCATIONAL_AREAS) as VocationalArea[]).map(area => [
+        area,
+        {
+          baseContribution: next.evidence
+            .filter(evidence => evidence.questionId.startsWith("base_") && evidence.area === area)
+            .reduce((sum, evidence) => sum + evidence.strength, 0),
+          evidence: next.areas[area]?.evidence.length ?? 0,
+          confidence: next.areas[area]?.confidence ?? 0,
+        },
+      ])
+    ));
+    console.log("📊 BASE FINAL — SIGNAL CONTRIBUTION", Object.fromEntries(
+      next.evidence
+        .filter(evidence => evidence.questionId.startsWith("base_"))
+        .reduce<Map<string, number>>((result, evidence) => {
+          result.set(evidence.signalId, (result.get(evidence.signalId) ?? 0) + evidence.strength);
+          return result;
+        }, new Map())
+    ));
+  }
 }
 
 
@@ -1489,6 +1609,23 @@ export function processAnswer(
       baseStrength *
       selectionWeight;
 
+    for (const signal of signals) {
+      console.log("🧬 TRACE RESPUESTA", {
+        questionId,
+        phase: state.phase,
+        uiIndex: uiAnswerIndex,
+        originalIndex: originalAnswerIndex,
+        answerText: Array.isArray(answerValue)
+          ? answerValue[position]
+          : answerValue,
+        signalId: signal.id,
+        dimension: signal.dimension,
+        selectionWeight,
+        strengthBase: baseStrength,
+        strengthEffective: effectiveStrength,
+      });
+    }
+
 
     console.log(
       "⚖️ Peso de selección:",
@@ -1702,6 +1839,27 @@ console.log("📊 COMPONENTES DE CONFIDENCE:", {
 });
 
 console.log("🔐 CONFIDENCE FINAL:", confidence);
+
+console.log("🔐 AREA CONFIDENCE TRACE", Object.fromEntries(
+  (Object.keys(VOCATIONAL_AREAS) as VocationalArea[]).map(area => [area, {
+    evidence: nextState.areas[area]?.evidence.length ?? 0,
+    coherence: nextState.areas[area]?.coherence ?? 0,
+    discrimination: nextState.areas[area]?.discrimination ?? 0,
+    concentration: nextState.areas[area]?.concentration ?? 0,
+    coverage: nextState.areas[area]?.coverage ?? 0,
+    confidence: nextState.areas[area]?.confidence ?? 0,
+  }])
+));
+console.log("🔐 GLOBAL CONFIDENCE TRACE", {
+  areaConfidenceContribution: confidence,
+  dimensionConfidenceContribution: Object.values(nextState.dimensions).length > 0
+    ? Object.values(nextState.dimensions).reduce((sum, dimension) => sum + dimension.confidence, 0) / Object.values(nextState.dimensions).length
+    : 0,
+  coverageContribution: coverage,
+  coherenceContribution: coherence,
+  discriminationContribution: discrimination,
+  finalConfidence: confidence,
+});
 
 console.groupEnd();
 
@@ -1998,6 +2156,8 @@ console.table(
 
   console.groupEnd();
 
+
+  logAreaEvidenceAudit(state, nextState, questionId);
 
   return nextState;
 }

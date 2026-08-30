@@ -853,6 +853,29 @@ function scoreExplorationOption(
   };
 }
 
+/**
+ * Una alternativa puede afectar secundariamente a un área competitiva, pero no
+ * debe ocupar una de las cuatro plazas si su señal está anclada en un área que
+ * hoy es claramente secundaria. Así evitamos, por ejemplo, ofrecer Naturaleza
+ * sólo porque su señal tiene un efecto transversal sobre Ciencia.
+ */
+function isAnchoredInCompetitiveArea(
+  question: Question,
+  optionIndex: number,
+  competitiveAreas: VocationalArea[]
+): boolean {
+  const interpretation = getExplorationInterpretations(question)[optionIndex];
+  if (!interpretation) return false;
+
+  return interpretation.signalIds.some(signalId => {
+    const signal = SIGNALS.find(item => item.id === signalId);
+    if (!signal) return false;
+    const dominantArea = (Object.entries(signal.areaEffects) as [VocationalArea, number][])
+      .sort(([, left], [, right]) => right - left)[0]?.[0];
+    return dominantArea ? competitiveAreas.includes(dominantArea) : false;
+  });
+}
+
 export function selectBestQuestion(
   state: ProfileState,
   questions: Question[]
@@ -1058,6 +1081,25 @@ function selectExplorationOptions(
         )
     );
 
+  const competitiveAreas = getCompetitiveAreas(state, 3);
+  const anchoredOptions = scoredOptions.filter(option =>
+    isAnchoredInCompetitiveArea(question, option.index, competitiveAreas)
+  );
+  // Sólo recurrimos a señales secundarias si el banco no puede completar las
+  // alternativas necesarias con las áreas que realmente están compitiendo.
+  const eligibleOptions = anchoredOptions.length >= count
+    ? anchoredOptions
+    : scoredOptions;
+
+  console.log("🎯 FILTRO DE RELEVANCIA DE OPCIONES", {
+    competitiveAreas,
+    keptIndices: eligibleOptions.map(option => option.index),
+    excludedIndices: scoredOptions
+      .filter(option => !eligibleOptions.includes(option))
+      .map(option => option.index),
+    usedSecondaryFallback: anchoredOptions.length < count,
+  });
+
   console.log(
     "🎯 SCORE DE OPCIONES DE EXPLORACIÓN"
   );
@@ -1096,7 +1138,7 @@ function selectExplorationOptions(
   const selected =
     selectDiverseOptions(
       question,
-      scoredOptions,
+      eligibleOptions,
       count
     );
 
@@ -1233,7 +1275,7 @@ function selectDiverseOptions(
 
 // Mínimo de preguntas antes de poder terminar Exploración.
 // Evita que el motor termine después de 1 o 2 preguntas.
-const MIN_EXPLORATION_QUESTIONS = 1;
+const MIN_EXPLORATION_QUESTIONS = 2;
 
 // Máximo de seguridad.
 // Si después de este número todavía existe incertidumbre,

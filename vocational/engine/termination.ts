@@ -637,6 +637,7 @@ export type TerminationReason =
   | "insufficient_evidence"
   | "still_competing"
   | "no_informative_exploration"
+  | "minimum_exploration"
   | "continue";
 
   export type TerminationLevel =
@@ -1091,6 +1092,21 @@ console.groupEnd();
 // ==========================================================
 
 const explorationValue = getExplorationInformation(state);
+
+if (explorationValue.answeredCount < 2) {
+  return {
+    shouldTerminate: false,
+    level: "ambiguo",
+    reason: "minimum_exploration",
+    winner: analysis.winner,
+    runnerUp: analysis.runnerUp,
+    relativeScoreGap: analysis.relativeScoreGap,
+    areaUncertainty: analysis.areaUncertainty,
+    winnerConfidence: analysis.confidence,
+    supportedDimensions: analysis.supportedDimensions,
+    uncertainDimensions: analysis.uncertainDimensions,
+  };
+}
 
 
 // ==========================================================

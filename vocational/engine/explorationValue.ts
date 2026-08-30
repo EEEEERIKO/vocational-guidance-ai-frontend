@@ -33,7 +33,7 @@ function relativeGap(ranking: RankedArea[]): number {
 export function questionExpectedImpact(
   state: ProfileState,
   questionId: string
-): { value: number; simulatedWinner?: VocationalArea; maxSimulatedGap: number } {
+): { value: number; simulatedWinner?: VocationalArea; maxSimulatedGap: number; uncertaintyReduction: number; discriminationGain: number } {
   const current = rank(state);
   const currentWinner = current[0]?.area;
   const currentRunner = current[1]?.area;
@@ -43,6 +43,8 @@ export function questionExpectedImpact(
   let best = 0;
   let bestWinner = currentWinner;
   let maxSimulatedGap = currentGap;
+  let bestUncertaintyReduction = 0;
+  let bestDiscriminationGain = 0;
 
   for (const [position, interpretation] of interpretations.entries()) {
     const strength = position === 0 ? 1 : position === 1 ? 0.7 : position === 2 ? 0.4 : 0;
@@ -59,19 +61,38 @@ export function questionExpectedImpact(
     const afterGap = (after[0]?.score ?? 0) - (after[1]?.score ?? 0);
     const gapDelta = Math.abs(relativeGap(after) - currentRelativeGap);
     const scoreDelta = Math.abs(afterGap - currentGap) / Math.max(Math.abs(current[0]?.score ?? 0), 1);
+    const effects: Array<[VocationalArea, number]> = Object.entries(interpretation.signalIds.reduce<Record<VocationalArea, number>>((result, signalId) => {
+      const signal = SIGNALS.find(item => item.id === signalId);
+      for (const [area, weight] of Object.entries(signal?.areaEffects ?? {}) as Array<[VocationalArea, number]>) {
+        result[area as VocationalArea] = (result[area as VocationalArea] ?? 0) + (weight ?? 0) * strength;
+      }
+      return result;
+    }, {} as Record<VocationalArea, number>)) as Array<[VocationalArea, number]>;
+    const affected = effects.filter(([, effect]) => effect !== 0);
+    const uncertaintyReduction = affected.length === 0
+      ? 0
+      : affected.reduce((sum, [area, effect]) => sum + Math.min(1 - (state.areas[area as VocationalArea]?.confidence ?? 0), Math.abs(effect) * 0.1), 0) / affected.length;
+    const winnerEffect = effects.find(([area]) => area === currentWinner)?.[1] ?? 0;
+    const runnerEffect = effects.find(([area]) => area === currentRunner)?.[1] ?? 0;
+    const discriminationGain = affected.length < 2
+      ? 0
+      : Math.min(Math.abs(winnerEffect - runnerEffect) / 2, 1);
     const impact = Math.min(
-      (afterWinner !== currentWinner ? 0.6 : 0) +
-      (after[1]?.area !== currentRunner ? 0.15 : 0) +
-      Math.min(gapDelta, 0.15) + Math.min(scoreDelta, 0.15),
+      (afterWinner !== currentWinner ? 0.35 : 0) +
+      (after[1]?.area !== currentRunner ? 0.10 : 0) +
+      Math.min(gapDelta, 0.20) + Math.min(scoreDelta, 0.15) +
+      Math.min(uncertaintyReduction, 0.10) + Math.min(discriminationGain, 0.10),
       1
     );
     if (impact > best) {
       best = impact;
       bestWinner = afterWinner;
       maxSimulatedGap = afterGap;
+      bestUncertaintyReduction = uncertaintyReduction;
+      bestDiscriminationGain = discriminationGain;
     }
   }
-  return { value: best, simulatedWinner: bestWinner, maxSimulatedGap };
+  return { value: best, simulatedWinner: bestWinner, maxSimulatedGap, uncertaintyReduction: bestUncertaintyReduction, discriminationGain: bestDiscriminationGain };
 }
 
 export function getExplorationInformation(state: ProfileState): ExplorationInformation {
@@ -84,13 +105,45 @@ export function getExplorationInformation(state: ProfileState): ExplorationInfor
 
   for (const question of remaining) {
     const result = questionExpectedImpact(state, question.id);
+    const currentTop = ranking.slice(0, 2);
+    const currentUncertainty = currentTop.length === 0
+      ? 1
+      : currentTop.reduce((sum, area) => sum + (1 - (state.areas[area.area]?.confidence ?? 0)), 0) / currentTop.length;
+    const currentDiscrimination = currentTop.length === 0
+      ? 0
+      : currentTop.reduce((sum, area) => sum + (state.areas[area.area]?.discrimination ?? 0), 0) / currentTop.length;
     console.log("QUESTION IMPACT", {
       questionId: question.id,
       currentWinner: ranking[0]?.area,
       simulatedWinner: result.simulatedWinner,
       currentGap,
       simulatedGap: result.maxSimulatedGap,
+      uncertaintyReduction: result.uncertaintyReduction,
+      discriminationGain: result.discriminationGain,
       impact: Number(result.value.toFixed(3)),
+    });
+    console.log("🔬 EXPLORATION IMPACT DETAIL", {
+      questionId: question.id,
+      current: {
+        winner: ranking[0]?.area,
+        runnerUp: ranking[1]?.area,
+        gap: currentGap,
+        uncertainty: currentUncertainty,
+        discrimination: currentDiscrimination,
+      },
+      simulated: {
+        winner: result.simulatedWinner,
+        gap: result.maxSimulatedGap,
+        uncertainty: Math.max(currentUncertainty - result.uncertaintyReduction, 0),
+        discrimination: Math.min(currentDiscrimination + result.discriminationGain, 1),
+      },
+      changes: {
+        rankingChange: result.simulatedWinner !== ranking[0]?.area,
+        gapChange: result.maxSimulatedGap - currentGap,
+        uncertaintyChange: -result.uncertaintyReduction,
+        discriminationChange: result.discriminationGain,
+      },
+      informationValue: result.value,
     });
     if (result.value > bestImpact) {
       bestImpact = result.value;

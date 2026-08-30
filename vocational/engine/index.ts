@@ -59,6 +59,44 @@ export function getInitialQuestion(): Question | null {
   return BASE_QUESTIONS[0] ?? null;
 }
 
+function ensureUnansweredQuestion(
+  state: ProfileState,
+  question: Question | null
+): Question | null {
+  if (question && state.answeredQuestionIds.includes(question.id)) {
+    console.error("🚨 INVARIANTE VIOLADA — PREGUNTA YA RESPONDIDA", {
+      questionId: question.id,
+      phase: question.phase,
+    });
+    return null;
+  }
+  return question;
+}
+
+const PHASE_ORDER: Question["phase"][] = [
+  "Perfil inicial",
+  "Exploración",
+  "Contraste",
+  "Confirmación",
+  "Descarte",
+];
+
+function advancePhase(
+  current: ProfileState["phase"],
+  next: Question["phase"]
+): ProfileState["phase"] {
+  const currentIndex = PHASE_ORDER.indexOf(current as Question["phase"]);
+  const nextIndex = PHASE_ORDER.indexOf(next);
+  if (currentIndex >= 0 && nextIndex >= 0 && nextIndex < currentIndex) {
+    console.error("🚨 INVARIANTE VIOLADA — RETROCESO DE FASE", {
+      currentPhase: current,
+      requestedPhase: next,
+    });
+    return current;
+  }
+  return next;
+}
+
 
 // ============================================================
 // SIGUIENTE PREGUNTA
@@ -169,6 +207,8 @@ console.log(
   // 1. PERFIL INICIAL — DECISIÓN ADAPTATIVA
   // ==========================================================
 
+  if (state.phase === "Perfil inicial") {
+
   const unansweredBaseQuestions =
     BASE_QUESTIONS.filter(
       question =>
@@ -197,7 +237,7 @@ console.log(
     );
     if (nextBaseQuestion) {
       logQuestion("Pregunta base obligatoria", nextBaseQuestion);
-      return nextBaseQuestion;
+      return ensureUnansweredQuestion(state, nextBaseQuestion);
     }
   }
 
@@ -221,7 +261,7 @@ console.log(
         nextBaseQuestion
       );
 
-      return nextBaseQuestion;
+      return ensureUnansweredQuestion(state, nextBaseQuestion);
     }
   }
 
@@ -249,21 +289,22 @@ console.log(
         nextBaseQuestion
       );
 
-      return nextBaseQuestion;
+      return ensureUnansweredQuestion(state, nextBaseQuestion);
     }
   }
 
   console.log(
     "✅ Perfil inicial terminado adaptativamente."
   );
+  }
 
   // ==========================================================
 // 2. EXPLORACIÓN
 // ==========================================================
 
-console.log(
-  "➡️ FASE EXPLORACIÓN"
-);
+if (state.phase === "Perfil inicial" || state.phase === "Exploración") {
+  console.log("➡️ FASE EXPLORACIÓN");
+}
 
 
 // ----------------------------------------------------------
@@ -304,6 +345,7 @@ console.log(
 // ----------------------------------------------------------
 
 if (
+  (state.phase === "Perfil inicial" || state.phase === "Exploración") &&
   unansweredExplorationQuestions.length > 0
 ) {
 
@@ -408,7 +450,7 @@ if (
       );
 
 
-      return adaptiveQuestion;
+      return ensureUnansweredQuestion(state, adaptiveQuestion);
     }
 
 
@@ -436,7 +478,10 @@ if (
   console.log("➡️ FASE CONTRASTE");
 
 
-  const contrastDuel = selectBestContrastDuel(state);
+  const contrastDuel =
+    state.phase === "Confirmación" || state.phase === "Descarte"
+      ? null
+      : selectBestContrastDuel(state);
 
   if (contrastDuel && contrastDuel.duelValue >= 0.30) {
 
@@ -479,7 +524,7 @@ if (
       "✅ Contraste: pregunta seleccionada por motor adaptativo"
     );
 
-    return adaptiveQuestion;
+    return ensureUnansweredQuestion(state, adaptiveQuestion);
   }
   
 
@@ -500,7 +545,7 @@ if (
         !state.answeredQuestionIds.includes(question.id)
     );
 
-  if (unansweredConfirmationQuestions.length > 0) {
+  if (state.phase !== "Descarte" && unansweredConfirmationQuestions.length > 0) {
 
   engineSection("CONFIRMACIÓN");
 
@@ -545,7 +590,7 @@ if (
       "✅ Confirmación: pregunta seleccionada por motor adaptativo"
     );
 
-    return adaptiveQuestion;
+    return ensureUnansweredQuestion(state, adaptiveQuestion);
   }
   
 
@@ -558,7 +603,7 @@ if (
     fallback
   );
 
-  return fallback;
+  return ensureUnansweredQuestion(state, fallback);
 }
 
   // ==========================================================
@@ -618,7 +663,7 @@ if (
       "✅ Descarte: pregunta seleccionada por motor adaptativo"
     );
 
-    return adaptiveQuestion;
+    return ensureUnansweredQuestion(state, adaptiveQuestion);
   }
 
 
@@ -630,7 +675,7 @@ if (
     fallback
   );
 
-  return fallback;
+  return ensureUnansweredQuestion(state, fallback);
 }
 
   // ==========================================================
@@ -838,6 +883,16 @@ export function submitAnswer(
   nextProfile.questionCount =
     nextProfile.answers.length;
 
+  if (question.phase === "Contraste") {
+    console.log("⚔️ CONTRASTE — DUELO RESPONDIDO", {
+      questionId: question.id,
+      areaA: question.contrastAreas?.[0],
+      areaB: question.contrastAreas?.[1],
+      selectedOption: value,
+      totalAnsweredContrast: nextProfile.answeredQuestionIds.filter(id => id.includes("__duel_")).length,
+    });
+  }
+
     
 
 
@@ -882,8 +937,7 @@ if (nextProfile.phase === "Exploración") {
 
     if (nextQuestion) {
 
-      nextProfile.phase =
-        nextQuestion.phase;
+      nextProfile.phase = advancePhase(nextProfile.phase, nextQuestion.phase);
 
       return {
         profile: nextProfile,
@@ -923,8 +977,7 @@ console.log(
 
 if (nextQuestion) {
 
-  nextProfile.phase =
-    nextQuestion.phase;
+  nextProfile.phase = advancePhase(nextProfile.phase, nextQuestion.phase);
 
   return {
     profile: nextProfile,
