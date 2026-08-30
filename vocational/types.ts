@@ -377,4 +377,7 @@ export interface ProfileState {
   // Número total de preguntas respondidas
   // ----------------------------------------------------------
   questionCount: number;
+
+  /** Protección persistente contra ciclos Contraste → Confirmación. */
+  confirmationReopenCount?: number;
 }

@@ -35,6 +35,7 @@ import {
   shouldEndBase
 } from "@/vocational/engine/adaptative";
 import { selectBestContrastDuel } from "@/vocational/engine/contrastValue";
+import { evaluateConfirmation, selectBestConfirmationQuestion, MIN_CONFIRMATION_QUESTIONS, MAX_CONFIRMATION_QUESTIONS } from "@/vocational/engine/confirmationValue";
 
 
 // ============================================================
@@ -563,10 +564,7 @@ if (
 
 
   const adaptiveQuestion =
-    selectBestQuestion(
-      state,
-      unansweredConfirmationQuestions
-    );
+    selectBestConfirmationQuestion(state);
 
 
   logQuestion(
@@ -956,6 +954,54 @@ if (nextProfile.phase === "Exploración") {
       finished: true,
       results,
     };
+  }
+}
+
+// ==========================================================
+// 10.1 DECISIÓN DE CONFIRMACIÓN
+// ==========================================================
+
+if (question.phase === "Confirmación") {
+  const confirmation = evaluateConfirmation(nextProfile);
+  console.log("🔎 CONFIRMATION EVIDENCE", {
+    questionId: question.id,
+    winner: confirmation.winner,
+    runnerUp: confirmation.runnerUp,
+    confirmationSupport: Number(confirmation.confirmationSupport.toFixed(3)),
+    confirmationConflict: Number(confirmation.confirmationConflict.toFixed(3)),
+    confirmationIndependence: Number(confirmation.confirmationIndependence.toFixed(3)),
+    confirmationDiscrimination: Number(confirmation.confirmationDiscrimination.toFixed(3)),
+    responseSurprise: Number(confirmation.responseSurprise.toFixed(3)),
+    confirmationConfidence: Number(confirmation.confirmationConfidence.toFixed(3)),
+    confirmationConsistency: Number(confirmation.confirmationConsistency.toFixed(3)),
+    questionsAnswered: confirmation.questionsAnswered,
+  });
+  console.log("🛑 CONFIRMATION TERMINATION", {
+    questionsAnswered: confirmation.questionsAnswered,
+    minimum: MIN_CONFIRMATION_QUESTIONS,
+    maximum: MAX_CONFIRMATION_QUESTIONS,
+    confidenceEnough: confirmation.confirmationConfidence >= 0.65,
+    discriminationEnough: confirmation.confirmationDiscrimination >= 0.25,
+    consistencyEnough: confirmation.confirmationConsistency >= 0.7,
+    independence: Number(confirmation.confirmationIndependence.toFixed(3)),
+    supportDominatesConflict: confirmation.confirmationSupport > confirmation.confirmationConflict,
+    status: confirmation.status,
+    shouldTerminate: confirmation.shouldTerminate,
+    reason: confirmation.reason,
+  });
+
+  if (confirmation.shouldReopenContrast) {
+    nextProfile.confirmationReopenCount = (nextProfile.confirmationReopenCount ?? 0) + 1;
+    nextProfile.phase = "Contraste";
+    const nextQuestion = getNextQuestion(nextProfile);
+    if (nextQuestion) {
+      return { profile: nextProfile, nextQuestion, finished: false };
+    }
+  }
+
+  if (confirmation.shouldTerminate) {
+    const results = calculateResults(nextProfile);
+    return { profile: nextProfile, nextQuestion: null, finished: true, results };
   }
 }
 

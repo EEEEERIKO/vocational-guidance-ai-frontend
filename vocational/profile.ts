@@ -128,5 +128,7 @@ export function createInitialProfile(): ProfileState {
     phase: "Perfil inicial",
 
     questionCount: 0,
+
+    confirmationReopenCount: 0,
   };
 }

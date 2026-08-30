@@ -26,6 +26,7 @@ import { BASE_QUESTIONS } from "@/vocational/questions/base";
 import {
   getExplorationInformation,
   questionExpectedImpact,
+  SIGNIFICANT_EXPLORATION_IMPACT,
 } from "./explorationValue";
 import {
   getAreaUnexpectedEvidence,
@@ -1537,259 +1538,63 @@ export function shouldEndExploration(
     return false;
   }
 
-  return !getExplorationInformation(state).hasInformativeQuestion;
-
-
-
-  // ============================================================
-  // 3. MÁXIMO DE SEGURIDAD
-  // ============================================================
-
-  if (
-    explorationAnsweredCount >=
-    MAX_EXPLORATION_QUESTIONS
-  ) {
-
-    console.log(
-      "🛑 EXPLORACIÓN TERMINADA — MÁXIMO ALCANZADO"
-    );
-
-    return true;
+  {
+  const information = getExplorationInformation(state);
+  const ranking = Object.values(state.areas).sort((left, right) => right.score - left.score);
+  const winner = ranking[0];
+  const runnerUp = ranking[1];
+  const gap = (winner?.score ?? 0) - (runnerUp?.score ?? 0);
+  const relativeGap = gap / Math.max(Math.abs(winner?.score ?? 0), 1);
+  const uncertainty = ranking.slice(0, 2).length > 0
+    ? ranking.slice(0, 2).reduce((sum, area) => sum + (1 - area.confidence), 0) / ranking.slice(0, 2).length
+    : 1;
+  const remainingQuestions = EXPLORATION_QUESTIONS.filter(question => !state.answeredQuestionIds.includes(question.id));
+  const informativeQuestionsRemaining = remainingQuestions.filter(question =>
+    questionExpectedImpact(state, question.id).value >= SIGNIFICANT_EXPLORATION_IMPACT
+  ).length;
+  const anomalyCount = (Object.keys(state.areas) as VocationalArea[])
+    .filter(area => getUnexpectedSignalStatus(state, area) !== "NORMAL")
+    .length;
+  const maxReached = explorationAnsweredCount >= MAX_EXPLORATION_QUESTIONS;
+  const bestImpactResult = information.bestQuestion
+    ? questionExpectedImpact(state, information.bestQuestion)
+    : undefined;
+  const shouldFinish = maxReached || !information.hasInformativeQuestion;
+  console.log("EXPLORATION TERMINATION ANALYSIS", {
+    answeredCount: explorationAnsweredCount,
+    remainingQuestions: remainingQuestions.length,
+    winner: winner?.area,
+    runnerUp: runnerUp?.area,
+    gap: Number(gap.toFixed(3)),
+    relativeGap: Number(relativeGap.toFixed(3)),
+    confidence: Number((winner?.confidence ?? 0).toFixed(3)),
+    uncertainty: Number(uncertainty.toFixed(3)),
+    maxInformationValue: Number(information.bestImpact.toFixed(3)),
+    averageInformationValue: remainingQuestions.length
+      ? Number((remainingQuestions.reduce((sum, question) => sum + questionExpectedImpact(state, question.id).value, 0) / remainingQuestions.length).toFixed(3))
+      : 0,
+    informativeQuestionsRemaining,
+    canChangeWinner: bestImpactResult?.simulatedWinner !== information.currentWinner,
+    anomalyCount,
+    decision: shouldFinish ? "TERMINATE" : "CONTINUE",
+    reason: maxReached ? "maximum_exploration_questions" : shouldFinish ? "no_informative_exploration" : "informative_question_remaining",
+  });
+  if (!shouldFinish) {
+    console.log("EXPLORATION CONTINUE", {
+      selectedQuestion: information.bestQuestion,
+      informationValue: Number(information.bestImpact.toFixed(3)),
+      reason: "informative_question_remaining",
+    });
+  } else {
+    console.log("EXPLORATION TERMINATED", {
+      reason: maxReached ? "maximum_exploration_questions" : "no_informative_exploration",
+      maxInformationValue: Number(information.bestImpact.toFixed(3)),
+      informativeQuestionsRemaining,
+    });
   }
-
-
-  // ============================================================
-  // 4. RANKING ACTUAL
-  // ============================================================
-
-  const rankedAreas =
-    Object.entries(state.areas)
-      .map(
-        ([area, data]) => ({
-          area:
-            area as VocationalArea,
-
-          score:
-            data.score ?? 0,
-
-          confidence:
-            data.confidence ?? 0,
-        })
-      )
-      .sort(
-        (a, b) =>
-          b.score - a.score
-      );
-
-
-  if (
-    rankedAreas.length < 2
-  ) {
-    return false;
-  }
-
-
-  // ============================================================
-  // 5. GANADOR / RUNNER-UP
-  // ============================================================
-
-  const winner =
-    rankedAreas[0];
-
-  const runnerUp =
-    rankedAreas[1];
-
-
-  // ============================================================
-  // 6. GAP RELATIVO
-  // ============================================================
-
-  const denominator =
-    Math.max(
-      Math.abs(winner.score),
-      0.0001
-    );
-
-  const relativeGap =
-    (
-      winner.score -
-      runnerUp.score
-    ) /
-    denominator;
-
-
-  // ============================================================
-  // 7. CONFIANZA
-  // ============================================================
-
-  const winnerIsConfident =
-    winner.confidence >= 0.65;
-
-
-  // ============================================================
-  // 8. SEPARACIÓN
-  // ============================================================
-
-  const winnerIsSeparated =
-    relativeGap >= 0.15;
-
-
-  // ============================================================
-  // 9. PREGUNTAS RESTANTES
-  // ============================================================
-
-  const answeredIds =
-    new Set(
-      state.answeredQuestionIds
-    );
-
-  const remainingQuestions =
-    EXPLORATION_QUESTIONS.filter(
-      question =>
-        !answeredIds.has(
-          question.id
-        )
-    );
-
-
-  // ============================================================
-  // 10. SI NO QUEDAN PREGUNTAS
-  // ============================================================
-
-  if (
-    remainingQuestions.length === 0
-  ) {
-
-    console.log(
-      "🛑 EXPLORACIÓN TERMINADA — NO HAY PREGUNTAS RESTANTES"
-    );
-
-    return true;
-  }
-
-
-  // ============================================================
-  // 11. VALOR DE LAS PREGUNTAS RESTANTES
-  // ============================================================
-
-  const questionValues =
-    remainingQuestions.map(
-      (question: Question) => ({
-        question,
-
-        value:
-          calculateQuestionValue(
-            question,
-            state
-          ),
-      })
-    );
-
-
-  const bestNextQuestion =
-    questionValues.reduce(
-      (best, current) =>
-        current.value > best.value
-          ? current
-          : best
-    );
-
-
-  const bestNextValue =
-    bestNextQuestion.value;
-
-
-  // ============================================================
-  // 12. UTILIDAD MARGINAL
-  // ============================================================
-
-  /*
-   * calculateQuestionValue() mide la utilidad general
-   * de una pregunta.
-   *
-   * No debemos usar un umbral absoluto como ">= 6"
-   * porque sus valores pueden superar fácilmente ese número.
-   *
-   * En cambio, primero preguntamos:
-   *
-   * ¿el perfil actual ya está suficientemente estabilizado?
-   *
-   * Si lo está, terminamos.
-   *
-   * Si todavía existe incertidumbre o poca separación,
-   * seguimos explorando.
-   */
-
-  const decisionStillUncertain =
-    !winnerIsConfident ||
-    !winnerIsSeparated;
-
-
-  // ============================================================
-  // 13. DECISIÓN FINAL
-  // ============================================================
-
-  const shouldFinish =
-    !decisionStillUncertain;
-
-
-  // ============================================================
-  // 14. DEBUG
-  // ============================================================
-
-  console.log(
-    "🎯 DECISIÓN INTELIGENTE DE EXPLORACIÓN",
-    {
-
-      explorationAnsweredCount,
-
-      remainingQuestions:
-        remainingQuestions.length,
-
-      winner:
-        winner.area,
-
-      winnerScore:
-        Number(
-          winner.score.toFixed(3)
-        ),
-
-      runnerUp:
-        runnerUp.area,
-
-      runnerUpScore:
-        Number(
-          runnerUp.score.toFixed(3)
-        ),
-
-      relativeGap:
-        Number(
-          relativeGap.toFixed(3)
-        ),
-
-      winnerConfidence:
-        Number(
-          winner.confidence.toFixed(3)
-        ),
-
-      winnerIsConfident,
-
-      winnerIsSeparated,
-
-      bestNextQuestion:
-        bestNextQuestion.question.id,
-
-      bestNextValue:
-        Number(
-          bestNextValue.toFixed(3)
-        ),
-
-      decisionStillUncertain,
-
-      shouldFinish,
-    }
-  );
-
-
   return shouldFinish;
+  }
+
+
+
 }

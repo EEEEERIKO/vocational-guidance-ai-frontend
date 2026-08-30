@@ -24,6 +24,7 @@ import {
   getExplorationInterpretation,
 } from "./interpretation_exploration";
 import { getContrastInterpretation } from "./interpretation_contrast";
+import { getConfirmationInterpretation } from "./interpretation_confrimation";
 
 
 import {
@@ -718,6 +719,11 @@ export function interpretAnswer(
 
   if (questionId.startsWith("contrast_")) {
     const interpretation = getContrastInterpretation(questionId, answerIndex);
+    return interpretation ? { signalIds: interpretation.signalIds } : null;
+  }
+
+  if (questionId.startsWith("confirmation_")) {
+    const interpretation = getConfirmationInterpretation(questionId, answerIndex);
     return interpretation ? { signalIds: interpretation.signalIds } : null;
   }
 
@@ -1498,6 +1504,8 @@ export function processAnswer(
             ? undefined
             : interpretationQuestionId.startsWith("contrast_")
               ? getContrastInterpretation(interpretationQuestionId, 0)
+              : interpretationQuestionId.startsWith("confirmation_")
+                ? getConfirmationInterpretation(interpretationQuestionId, 0)
               : ANSWER_INTERPRETATIONS[interpretationQuestionId])
             ? Object.keys(
                 interpretationQuestionId.startsWith("exploration_")
@@ -1507,6 +1515,11 @@ export function processAnswer(
                         index,
                         getContrastInterpretation(interpretationQuestionId, index),
                       ]))
+                    : interpretationQuestionId.startsWith("confirmation_")
+                      ? Object.fromEntries(Array.from({ length: 12 }, (_, index) => [
+                          index,
+                          getConfirmationInterpretation(interpretationQuestionId, index),
+                        ]))
                     : ANSWER_INTERPRETATIONS[interpretationQuestionId]!
               )
             : null,
