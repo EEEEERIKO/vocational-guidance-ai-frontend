@@ -1,6 +1,7 @@
 import { api } from "./api";
 import type { ProfileState } from "@/vocational/types";
 import type { VocationalResult } from "@/vocational/engine/scoring";
+import { VOCATIONAL_VERSIONS } from "@/vocational/version";
 
 export type CareerRecommendation = {
   name: string;
@@ -47,6 +48,12 @@ export type AssessmentRecord = {
   vocationalProfile?: ProfileState | null;
   vocationalResults?: VocationalResult[] | null;
   assessmentType?: string;
+  engineVersion?: string | null;
+  questionnaireVersion?: string | null;
+  scoringVersion?: string | null;
+  startedAt?: string;
+  completedAt?: string | null;
+  currentPhase?: string | null;
 };
 
 const LAST_ASSESSMENT_KEY = "orientaai-last-assessment";
@@ -90,7 +97,74 @@ export async function createAssessment(
     vocationalResults,
     vocationalProfile,
     assessmentType: "VOCATIONAL_AREAS",
+    engineVersion: VOCATIONAL_VERSIONS.engine,
+    questionnaireVersion: VOCATIONAL_VERSIONS.questionnaire,
+    scoringVersion: VOCATIONAL_VERSIONS.scoring,
   });
+}
+
+export async function startVocationalAssessment(): Promise<AssessmentRecord> {
+  return api.post<AssessmentRecord>("/assessments", {
+    rawAnswers: {},
+    assessmentType: "VOCATIONAL_AREAS",
+    currentPhase: "Perfil inicial",
+    engineVersion: VOCATIONAL_VERSIONS.engine,
+    questionnaireVersion: VOCATIONAL_VERSIONS.questionnaire,
+    scoringVersion: VOCATIONAL_VERSIONS.scoring,
+  });
+}
+
+async function withRetry<T>(operation: () => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (const delay of [0, 500, 1500]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    try { return await operation(); } catch (error) {
+      lastError = error;
+      if ((error as { status?: number }).status === 401) break;
+    }
+  }
+  throw lastError;
+}
+
+export async function saveAssessmentAnswer(
+  assessmentId: string,
+  answer: {
+    id: string;
+    questionId: string;
+    phase: string;
+    answerValue: string | string[] | number;
+    position: number;
+    questionText?: string;
+    questionType?: string;
+    options?: string[];
+  },
+): Promise<void> {
+  await withRetry(() => api.post(`/assessments/${assessmentId}/answers`, answer));
+}
+
+export async function saveAssessmentEvent(
+  assessmentId: string,
+  event: { id: string; eventId: string; phase: string; eventType: string; questionId?: string; metadata?: Record<string, unknown> },
+): Promise<void> {
+  await withRetry(() => api.post(`/assessments/${assessmentId}/events`, event));
+}
+
+export async function finalizeVocationalAssessment(
+  assessmentId: string,
+  rawAnswers: Record<string, unknown>,
+  vocationalResults: VocationalResult[],
+  vocationalProfile: ProfileState,
+): Promise<AssessmentRecord> {
+  return withRetry(() => api.post<AssessmentRecord>(`/assessments/${assessmentId}/finalize`, {
+    rawAnswers,
+    vocationalResults,
+    vocationalProfile,
+    assessmentType: "VOCATIONAL_AREAS",
+    currentPhase: vocationalProfile.phase,
+    engineVersion: VOCATIONAL_VERSIONS.engine,
+    questionnaireVersion: VOCATIONAL_VERSIONS.questionnaire,
+    scoringVersion: VOCATIONAL_VERSIONS.scoring,
+  }));
 }
 
 export async function getMyAssessments(): Promise<AssessmentRecord[]> {

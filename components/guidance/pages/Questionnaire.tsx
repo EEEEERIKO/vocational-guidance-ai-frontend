@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
 import { motion, AnimatePresence } from "@/components/guidance/motion";
 import {
@@ -21,7 +21,7 @@ import {
   getInitialQuestion,
   submitAnswer,
 } from "@/vocational/engine";
-import { createAssessment, storeLastAssessment } from "@/lib/assessmentApi";
+import { createAssessment, finalizeVocationalAssessment, saveAssessmentAnswer, saveAssessmentEvent, startVocationalAssessment, storeLastAssessment } from "@/lib/assessmentApi";
 
 import {
   createInitialProfile
@@ -32,6 +32,8 @@ import type {
   Question,
   QuestionPhase,
 } from "@/vocational/types";
+
+const newId = () => typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
 
 
 // ============================================================
@@ -94,6 +96,7 @@ const IN_PROGRESS_TEST_KEY = "vocationalTestInProgress";
 
 type PersistedTestState = {
   sessionId: string;
+  assessmentId?: string | null;
   profile: ProfileState;
   currentQuestion: Question | null;
 };
@@ -164,6 +167,8 @@ export function Questionnaire() {
     useState<string[]>([]);
 
   const [isHydrated, setIsHydrated] = useState(false);
+  const [assessmentId, setAssessmentId] = useState<string | null>(null);
+  const pendingWrites = useRef<Promise<unknown>[]>([]);
 
   useEffect(() => {
     const restore = () => {
@@ -182,6 +187,7 @@ export function Questionnaire() {
             };
             setProfile(profile);
             setCurrentQuestion(persisted.currentQuestion);
+            setAssessmentId(persisted.assessmentId ?? null);
           }
         }
       } catch {
@@ -194,17 +200,30 @@ export function Questionnaire() {
   }, []);
 
   useEffect(() => {
+    if (!isHydrated || assessmentId) return;
+    startVocationalAssessment().then((assessment) => {
+      setAssessmentId(assessment.id);
+      void saveAssessmentEvent(assessment.id, {
+        id: newId(), eventId: newId(), phase: "Perfil inicial", eventType: "phase_started",
+      });
+    }).catch((error) => {
+      console.error("No se pudo iniciar la persistencia incremental", error);
+    });
+  }, [assessmentId, isHydrated]);
+
+  useEffect(() => {
     if (!isHydrated) return;
     try {
       sessionStorage.setItem(IN_PROGRESS_TEST_KEY, JSON.stringify({
         sessionId: "current",
+        assessmentId,
         profile,
         currentQuestion,
       } satisfies PersistedTestState));
     } catch {
       // La sesión puede continuar aunque el storage no esté disponible.
     }
-  }, [currentQuestion, isHydrated, profile]);
+  }, [assessmentId, currentQuestion, isHydrated, profile]);
 
 
   // ==========================================================
@@ -385,6 +404,49 @@ export function Questionnaire() {
         result.profile
       );
 
+      if (assessmentId) {
+        const answerWrite = saveAssessmentAnswer(assessmentId, {
+          id: newId(),
+          questionId: currentQuestion.id,
+          phase: currentQuestion.phase,
+          answerValue: value,
+          position: result.profile.questionCount,
+          questionText: currentQuestion.question,
+          questionType: currentQuestion.type,
+          options: currentQuestion.options,
+        }).catch(error => console.error("No se pudo persistir la respuesta", error));
+        pendingWrites.current.push(answerWrite);
+        const eventWrite = saveAssessmentEvent(assessmentId, {
+          id: newId(), eventId: newId(), phase: currentQuestion.phase, eventType: "question_answered",
+          questionId: currentQuestion.id,
+          metadata: { position: result.profile.questionCount },
+        }).catch(error => console.error("No se pudo persistir el evento", error));
+        pendingWrites.current.push(eventWrite);
+
+        if (result.nextQuestion) {
+          const nextPhase = result.nextQuestion.phase;
+          if (nextPhase !== currentQuestion.phase) {
+            pendingWrites.current.push(saveAssessmentEvent(assessmentId, {
+              id: newId(), eventId: newId(), phase: currentQuestion.phase, eventType: "phase_completed",
+              questionId: currentQuestion.id, metadata: { nextPhase },
+            }).catch(error => console.error("No se pudo persistir el cierre de fase", error)));
+            pendingWrites.current.push(saveAssessmentEvent(assessmentId, {
+              id: newId(), eventId: newId(), phase: nextPhase, eventType: "phase_started",
+              questionId: result.nextQuestion.id,
+            }).catch(error => console.error("No se pudo persistir el inicio de fase", error)));
+          }
+          pendingWrites.current.push(saveAssessmentEvent(assessmentId, {
+            id: newId(), eventId: newId(), phase: nextPhase, eventType: "question_selected",
+            questionId: result.nextQuestion.id,
+          }).catch(error => console.error("No se pudo persistir la selección de pregunta", error)));
+        } else if (result.finished) {
+          pendingWrites.current.push(saveAssessmentEvent(assessmentId, {
+            id: newId(), eventId: newId(), phase: currentQuestion.phase, eventType: "test_completed",
+            questionId: currentQuestion.id, metadata: { questionCount: result.profile.questionCount },
+          }).catch(error => console.error("No se pudo persistir el cierre del test", error)));
+        }
+      }
+
 
       // ------------------------------------------------------
       // TERMINACIÓN
@@ -424,12 +486,24 @@ export function Questionnaire() {
             );
 
             try {
-              const persisted = await createAssessment(
-                Object.fromEntries(result.profile.answers.map(answer => [answer.questionId, answer.value])),
-                result.results,
-                result.profile,
-              );
-              storeLastAssessment(persisted);
+              if (assessmentId) {
+                await Promise.allSettled(pendingWrites.current);
+              }
+              const persisted = assessmentId
+                ? await finalizeVocationalAssessment(
+                  assessmentId,
+                  Object.fromEntries(result.profile.answers.map(answer => [answer.questionId, answer.value])),
+                  result.results,
+                  result.profile,
+                )
+                : await createAssessment(
+                  Object.fromEntries(result.profile.answers.map(answer => [answer.questionId, answer.value])),
+                  result.results,
+                  result.profile,
+                );
+              if (persisted) {
+                storeLastAssessment(persisted);
+              }
             } catch (persistenceError) {
               console.error("No se pudo persistir el resultado vocacional en el backend", persistenceError);
             }
