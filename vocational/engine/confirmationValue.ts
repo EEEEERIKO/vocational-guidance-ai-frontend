@@ -181,7 +181,7 @@ export function evaluateConfirmation(state: ProfileState): ConfirmationAnalysis 
     confidenceEvidence && (strongConfirmation || strongConsistentEvidence);
   const conflicting = canEvaluate && strongConflict;
   const reopenCount = state.confirmationReopenCount ?? 0;
-  const shouldReopenContrast = conflicting && reopenCount < REOPEN_LIMIT && questionsAnswered < MAX_CONFIRMATION_QUESTIONS;
+  const mayReopenContrast = conflicting && reopenCount < REOPEN_LIMIT && questionsAnswered < MAX_CONFIRMATION_QUESTIONS;
   const usedSignals = new Set(
     state.evidence
       .filter(evidence => evidence.phase === "Confirmación")
@@ -200,6 +200,7 @@ export function evaluateConfirmation(state: ProfileState): ConfirmationAnalysis 
   const noMaterialInformation = canEvaluate && (
     !remainingQuestionHasNewInformation || bestRemainingExpectedImpact < MATERIAL_CONFIRMATION_IMPACT
   );
+  const shouldReopenContrast = mayReopenContrast && !noMaterialInformation && bestRemainingExpectedImpact >= MATERIAL_CONFIRMATION_IMPACT;
   const shouldTerminate = confirmed || noMaterialInformation || questionsAnswered >= MAX_CONFIRMATION_QUESTIONS || shouldReopenContrast;
   const status: ConfirmationStatus = confirmed ? "confirmed" : conflicting ? (conflict > support * 1.25 ? "rejected" : "conflicting") : questionsAnswered ? "confirming" : "pending";
   return { winner, runnerUp, questionsAnswered, confirmationSupport: support, confirmationConflict: conflict, confirmationDiscrimination: discrimination, confirmationConfidence: confidence, confirmationConsistency: consistency, confirmationIndependence: independence, responseSurprise: surprise, rankingStability, bestRemainingExpectedImpact, status, shouldTerminate, shouldReopenContrast, reason: confirmed ? "sufficient_confirmation_evidence" : shouldReopenContrast ? "confirmation_conflict_requires_reassessment" : questionsAnswered >= MAX_CONFIRMATION_QUESTIONS ? "maximum_confirmation_questions_reached" : !remainingQuestions.length ? "no_confirmation_questions_available" : noMaterialInformation ? "no_material_confirmation_information" : "insufficient_confirmation_evidence" };

@@ -27,9 +27,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/guidance/
 import { authService } from "@/lib/auth/authService";
 import {
   getMyAssessments,
-  parseAssessmentAnalysis,
+  getVocationalResults,
   type AssessmentRecord,
 } from "@/lib/assessmentApi";
+import { buildVocationalResultViewModel, type VocationalResultViewModel } from "@/vocational/results/viewModel";
+import { VOCATIONAL_AREAS } from "@/vocational/types";
 import {
   analyzeIcfesReport,
   getLatestIcfesReport,
@@ -40,7 +42,7 @@ type HistoryItem = {
   id: string;
   type: string;
   date: string;
-  topCareer?: string;
+  topArea?: string;
   score?: number;
 };
 
@@ -62,6 +64,7 @@ export function Dashboard() {
   const [assessments, setAssessments] = useState<AssessmentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [vocationalModel, setVocationalModel] = useState<VocationalResultViewModel | null>(null);
   const [icfesFile, setIcfesFile] = useState<File | null>(null);
   const [icfesFileName, setIcfesFileName] = useState("");
   const [icfesAnalysis, setIcfesAnalysis] = useState<IcfesAnalysisRecord | null>(null);
@@ -78,6 +81,20 @@ export function Dashboard() {
 
         setAssessments(assessmentData);
         setIcfesAnalysis(icfesData);
+
+        const latestVocational = assessmentData.find(
+          (assessment) => assessment.assessmentType === "VOCATIONAL_AREAS" || Boolean(assessment.vocationalResults),
+        );
+        if (latestVocational) {
+          let profile = latestVocational.vocationalProfile;
+          let results = latestVocational.vocationalResults;
+          if (!profile || !results?.length) {
+            const persisted = await getVocationalResults(latestVocational.id);
+            profile = persisted.profile;
+            results = persisted.results;
+          }
+          if (profile) setVocationalModel(buildVocationalResultViewModel(profile, results));
+        }
       } catch {
         setError("No pudimos cargar tu historial de evaluaciones.");
       } finally {
@@ -88,56 +105,51 @@ export function Dashboard() {
     loadAssessments();
   }, []);
 
-  const latestAssessment = assessments[0] ?? null;
-  const latestAnalysis = parseAssessmentAnalysis(latestAssessment);
+  const vocationalAssessments = assessments.filter(
+    (assessment) => assessment.assessmentType === "VOCATIONAL_AREAS" || Boolean(assessment.vocationalResults),
+  );
 
   const historyItems: HistoryItem[] = useMemo(
     () =>
-      assessments.map((assessment) => {
-        const analysis = parseAssessmentAnalysis(assessment);
-        const topCareer = analysis?.topCareers?.[0];
+      vocationalAssessments.map((assessment) => {
+        const topArea = assessment.vocationalResults?.[0];
 
         return {
           id: assessment.id,
           type: "Orientación Vocacional",
           date: formatDate(assessment.createdAt),
-          topCareer: topCareer?.name,
-          score: topCareer?.score,
+          topArea: topArea?.area,
         };
       }),
-    [assessments],
+    [vocationalAssessments],
   );
 
-  const savedResults = latestAnalysis?.topCareers ?? [];
-  const uniqueTopCareers = new Set(
-    assessments.flatMap((assessment) => {
-      const analysis = parseAssessmentAnalysis(assessment);
-      return analysis?.topCareers?.map((career) => career.name) ?? [];
-    }),
+  const uniqueTopAreas = new Set(
+    vocationalAssessments.flatMap((assessment) => assessment.vocationalResults?.map((result) => result.area) ?? []),
   ).size;
 
   const progressMetrics = [
     {
       label: "Tests completados",
-      value: assessments.length,
+      value: vocationalAssessments.length,
       icon: FileText,
       color: "from-purple-500 to-pink-500",
     },
     {
-      label: "Carreras detectadas",
-      value: uniqueTopCareers,
+      label: "Áreas detectadas",
+      value: uniqueTopAreas,
       icon: Target,
       color: "from-blue-500 to-cyan-500",
     },
     {
-      label: "Fortalezas analizadas",
-      value: latestAnalysis?.strengths.length ?? 0,
+      label: "Patrones destacados",
+      value: vocationalModel?.actions.length ?? 0,
       icon: Brain,
       color: "from-green-500 to-emerald-500",
     },
     {
-      label: "Compatibilidad máxima",
-      value: latestAnalysis?.topCareers?.[0]?.score ?? 0,
+      label: "Afinidad principal",
+      value: vocationalModel?.primaryArea.percentage ?? 0,
       icon: TrendingUp,
       color: "from-yellow-500 to-orange-500",
     },
@@ -171,7 +183,7 @@ export function Dashboard() {
           window.dispatchEvent(new CustomEvent('app:show-feedback-prompt', { detail: { source: 'ICFES' } }));
           window.localStorage.setItem(storageKey, '1');
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     } catch (uploadError) {
@@ -488,9 +500,9 @@ export function Dashboard() {
                                 <Calendar className="w-4 h-4" />
                                 {item.date}
                               </span>
-                              {item.topCareer && (
+                              {item.topArea && (
                                 <span className="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30">
-                                  {item.topCareer}
+                                  {VOCATIONAL_AREAS[item.topArea as keyof typeof VOCATIONAL_AREAS]?.name ?? item.topArea}
                                 </span>
                               )}
                             </div>
@@ -500,7 +512,7 @@ export function Dashboard() {
                           {typeof item.score === "number" && (
                             <div className="text-right">
                               <div className="text-2xl font-bold text-purple-400">{item.score}%</div>
-                              <div className="text-xs text-purple-300">Compatibilidad</div>
+                              <div className="text-xs text-purple-300">Afinidad</div>
                             </div>
                           )}
                           <Button
@@ -521,15 +533,15 @@ export function Dashboard() {
             </TabsContent>
 
             <TabsContent value="saved" className="space-y-4">
-              <h2 className="text-2xl font-bold text-white mb-6">Carreras guardadas</h2>
-              {savedResults.length === 0 ? (
+              <h2 className="text-2xl font-bold text-white mb-6">Áreas de tu mapa</h2>
+              {!vocationalModel ? (
                 <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-8 rounded-2xl text-center text-purple-200/70">
-                  Aún no tienes carreras guardadas. Haz una evaluación para ver tus recomendaciones.
+                  Aún no tienes resultados de áreas guardados. Completa una evaluación para construir tu mapa vocacional.
                 </Card>
               ) : (
-                savedResults.map((result, index) => (
+                vocationalModel.topAreas.map((result, index) => (
                   <motion.div
-                    key={result.name}
+                    key={result.area}
                     initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.1 * index }}
@@ -538,14 +550,19 @@ export function Dashboard() {
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                           <h3 className="text-xl font-semibold text-white mb-2">{result.name}</h3>
-                          <p className="text-sm text-purple-300">{result.description}</p>
+                          <p className="text-sm text-purple-300">{result.summary}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {result.traits.map((trait) => (
+                              <span key={trait} className="rounded-full border border-purple-500/20 bg-purple-500/10 px-3 py-1 text-xs text-purple-200">{trait}</span>
+                            ))}
+                          </div>
                         </div>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                           <div>
-                            <div className="text-sm text-purple-300 mb-1">Compatibilidad</div>
+                            <div className="text-sm text-purple-300 mb-1">Afinidad</div>
                             <div className="w-32">
-                              <Progress value={result.score} className="h-2 mb-2" />
-                              <div className="text-right text-lg font-bold text-purple-400">{result.score}%</div>
+                              <Progress value={result.percentage} className="h-2 mb-2" />
+                              <div className="text-right text-lg font-bold text-purple-400">{result.percentage}%</div>
                             </div>
                           </div>
                           <Button
@@ -573,37 +590,42 @@ export function Dashboard() {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-purple-300">Tests completados</span>
-                        <span className="text-white font-semibold">{assessments.length}</span>
+                        <span className="text-white font-semibold">{vocationalAssessments.length}</span>
                       </div>
-                      <Progress value={Math.min(assessments.length * 20, 100)} className="h-2" />
+                      <Progress value={Math.min(vocationalAssessments.length * 20, 100)} className="h-2" />
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-purple-300">Carreras analizadas</span>
-                        <span className="text-white font-semibold">{uniqueTopCareers}</span>
+                        <span className="text-purple-300">Áreas analizadas</span>
+                        <span className="text-white font-semibold">{uniqueTopAreas}</span>
                       </div>
-                      <Progress value={Math.min(uniqueTopCareers * 20, 100)} className="h-2" />
+                      <Progress value={Math.min(uniqueTopAreas * 8.33, 100)} className="h-2" />
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-purple-300">Perfil procesado</span>
-                        <span className="text-white font-semibold">{latestAnalysis ? "100%" : "0%"}</span>
+                        <span className="text-white font-semibold">{vocationalModel ? "100%" : "0%"}</span>
                       </div>
-                      <Progress value={latestAnalysis ? 100 : 0} className="h-2" />
+                      <Progress value={vocationalModel ? 100 : 0} className="h-2" />
                     </div>
                   </div>
                 </Card>
 
                 <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-8 rounded-2xl">
                   <h3 className="text-xl font-semibold text-white mb-6">Último análisis</h3>
-                  {latestAnalysis ? (
+                  {vocationalModel ? (
                     <div className="space-y-4">
-                      <p className="text-purple-200/80 leading-relaxed">{latestAnalysis.analysis}</p>
+                      <p className="text-purple-200/80 leading-relaxed">{vocationalModel.clarity.sentence}</p>
+                      <div className="rounded-xl border border-purple-500/20 bg-purple-500/10 p-4">
+                        <p className="text-xs uppercase tracking-wider text-purple-300">Dirección principal</p>
+                        <p className="mt-1 text-lg font-semibold text-white">{vocationalModel.primaryArea.name}</p>
+                        <p className="mt-1 text-sm text-purple-200/80">{vocationalModel.primaryArea.percentage}% de afinidad · {vocationalModel.clarity.label}</p>
+                      </div>
                       <div className="space-y-3">
-                        {latestAnalysis.strengths.slice(0, 4).map((strength) => (
-                          <div key={strength.subject} className="flex items-center justify-between p-4 rounded-xl bg-slate-800/30 border border-slate-700/30">
-                            <span className="text-white font-semibold">{strength.subject}</span>
-                            <span className="text-purple-400 font-bold">{strength.value}%</span>
+                        {vocationalModel.actions.slice(0, 4).map((action) => (
+                            <div key={action.label} className="flex items-center justify-between p-4 rounded-xl bg-slate-800/30 border border-slate-700/30">
+                            <span className="text-white font-semibold">{action.label}</span>
+                            <span className="text-purple-400 font-bold">{action.value}%</span>
                           </div>
                         ))}
                       </div>

@@ -21,6 +21,7 @@ import {
   getInitialQuestion,
   submitAnswer,
 } from "@/vocational/engine";
+import { createAssessment, storeLastAssessment } from "@/lib/assessmentApi";
 
 import {
   createInitialProfile
@@ -421,6 +422,17 @@ export function Questionnaire() {
                 result.profile
               )
             );
+
+            try {
+              const persisted = await createAssessment(
+                Object.fromEntries(result.profile.answers.map(answer => [answer.questionId, answer.value])),
+                result.results,
+                result.profile,
+              );
+              storeLastAssessment(persisted);
+            } catch (persistenceError) {
+              console.error("No se pudo persistir el resultado vocacional en el backend", persistenceError);
+            }
 
           } catch {
             // No bloquear el flujo si storage falla.

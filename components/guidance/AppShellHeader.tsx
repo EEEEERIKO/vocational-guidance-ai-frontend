@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
 import { useRouter } from "next/navigation";
 import { authService, AuthUser } from "@/lib/auth/authService";
@@ -9,20 +9,16 @@ import { LogOut, Menu, X } from "lucide-react";
 
 type AppShellHeaderProps = {
   active: "dashboard" | "results" | "risk" | "chaside";
+  minimal?: boolean;
 };
 
-export function AppShellHeader({ active }: AppShellHeaderProps) {
+export function AppShellHeader({ active, minimal = false }: AppShellHeaderProps) {
   const navigate = useNavigate();
   const router = useRouter();
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user] = useState<AuthUser | null>(() => authService.getUser());
   const [showDropdown, setShowDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const authUser = authService.getUser();
-    setUser(authUser);
-    setMobileMenuOpen(false);
-  }, []);
+  const isMinimal = minimal || active === "results";
 
   const handleLogout = () => {
     authService.logout();
@@ -51,7 +47,7 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
             </span>
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
+          {!isMinimal && <div className="hidden items-center gap-3 md:flex">
             <Button
               variant="ghost"
               onClick={() => navigate("/dashboard")}
@@ -62,7 +58,7 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
             <Button
               variant="ghost"
               onClick={() => navigate("/results")}
-              className={active === "results" ? activeClass : inactiveClass}
+              className={inactiveClass}
             >
               Resultados
             </Button>
@@ -80,7 +76,7 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
             >
               Riesgo
             </Button>
-          </div>
+          </div>}
 
           <div className="relative hidden md:block">
             <button
@@ -112,17 +108,17 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
             )}
           </div>
 
-          <button
+          {!isMinimal && <button
             type="button"
             className="inline-flex items-center justify-center rounded-xl border border-purple-500/20 bg-slate-800/50 p-2 text-white transition-colors hover:border-purple-500/40 md:hidden"
             onClick={() => setMobileMenuOpen((value) => !value)}
             aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </button>}
         </div>
 
-        {mobileMenuOpen ? (
+        {!isMinimal && mobileMenuOpen ? (
           <div className="mt-4 rounded-2xl border border-purple-500/20 bg-slate-900/95 p-4 md:hidden">
             <div className="mb-4 flex items-center gap-3 rounded-xl border border-purple-500/20 bg-slate-800/60 px-4 py-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 text-white font-bold">
@@ -138,7 +134,7 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
               <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/dashboard"); }} className={active === "dashboard" ? activeClass : inactiveClass}>
                 Dashboard
               </Button>
-              <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/results"); }} className={active === "results" ? activeClass : inactiveClass}>
+              <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/results"); }} className={inactiveClass}>
                 Resultados
               </Button>
               <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/chaside"); }} className={active === "chaside" ? activeClass : inactiveClass}>

@@ -1,370 +1,50 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
 import { motion } from "@/components/guidance/motion";
 import { AppShellHeader } from "@/components/guidance/AppShellHeader";
-import {
-  Brain,
-  Target,
-  Lightbulb,
-  TrendingUp,
-  Award,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Compass, Lightbulb, MapPin, Sparkles, Target } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
 import { Card } from "@/components/guidance/ui/card";
-import { Progress } from "@/components/guidance/ui/progress";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar,
-} from "recharts";
-import {
-  getAssessmentAnalysis,
-  getMyAssessments,
-  getStoredLastAssessment,
-  parseAssessmentAnalysis,
-  type AssessmentRecord,
-  type AssessmentAnalysis,
-} from "@/lib/assessmentApi";
+import { getMyAssessments, getStoredLastAssessment, getVocationalResults } from "@/lib/assessmentApi";
+import { buildVocationalResultViewModel, type ResultArea, type VocationalResultViewModel } from "@/vocational/results/viewModel";
+import type { ProfileState } from "@/vocational/types";
+import type { VocationalResult } from "@/vocational/engine/scoring";
 
-const formatDate = (value?: string | null) => {
-  if (!value) return "Reciente";
-  return new Intl.DateTimeFormat("es-ES", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(value));
-};
+const COLORS = ["#c084fc", "#38bdf8", "#34d399", "#fbbf24", "#fb7185"];
+
+function Section({ title, children }: { title: string; eyebrow?: string; children: ReactNode }) {
+  const displayTitle = title === "Mapa de afinidades" ? "Tus áreas" : title === "Tu perfil en acción" ? "Así te mueves" : title === "También podrías explorar" ? "Para seguir mirando" : title;
+  return <section className="mb-10"><div className="mb-4"><h2 className="mt-1 text-2xl font-bold text-white md:text-3xl">{displayTitle}</h2></div>{children}</section>;
+}
+
+function AreaCard({ area, index, onSelect }: { area: ResultArea; index: number; onSelect: (area: ResultArea) => void }) {
+  const color = COLORS[index % COLORS.length];
+  return <button type="button" onClick={() => onSelect(area)} className="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"><Card className="h-full border-white/10 bg-white/[0.06] p-5 transition hover:-translate-y-1 hover:border-cyan-300/50 hover:bg-white/[0.1]"><div className="mb-5 flex items-start justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}22`, color }}><Compass className="h-5 w-5" /></span><span className="text-2xl font-bold text-white">{area.percentage}%</span></div><h3 className="text-lg font-semibold text-white">{area.name}</h3><p className="mt-1 text-sm text-purple-100/65">{area.summary}</p><div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${area.percentage}%`, backgroundColor: color }} /></div><p className="mt-3 text-xs font-medium text-cyan-200/70">{area.traits.slice(0, 2).join(" · ") || "Dirección para explorar"}</p></Card></button>;
+}
+
+function AffinityClarity({ areas }: { areas: ResultArea[] }) {
+  return <div className="relative h-[300px] overflow-hidden rounded-3xl border border-white/10 bg-slate-950/40 p-5" aria-label="Mapa de afinidad y claridad"><div className="absolute inset-x-5 bottom-5 top-5 border-b border-l border-white/20"><span className="absolute -bottom-7 left-1/2 text-xs text-purple-100/50">Afinidad →</span><span className="absolute -left-4 top-1/2 -rotate-90 text-xs text-purple-100/50">Claridad →</span></div>{areas.map((area, index) => <div key={area.area} className="absolute -translate-x-1/2 translate-y-1/2" style={{ left: `${12 + area.percentage * 0.75}%`, bottom: `${12 + area.clarity * 0.7}%` }}><div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-900/90 px-2 py-1 text-[11px] text-white shadow-xl"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />{area.name}</div></div>)}</div>;
+}
+
+function ResultContent({ model }: { model: VocationalResultViewModel }) {
+  const [selectedArea, setSelectedArea] = useState<ResultArea | null>(null);
+  return <main className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 md:pt-14"><motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative mb-14 overflow-hidden rounded-[2rem] border border-cyan-300/20 bg-gradient-to-br from-cyan-400/15 via-purple-500/15 to-transparent p-7 md:p-12"><div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-cyan-300/15 blur-3xl" /><p className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200"><Compass className="h-4 w-4" /> Tu mapa vocacional</p><div className="max-w-3xl"><p className="text-lg text-purple-100/70">Tu perfil se mueve hacia...</p><h1 className="mt-2 text-4xl font-black tracking-tight text-white md:text-6xl">{model.primaryArea.name}</h1><p className="mt-5 text-lg leading-relaxed text-purple-100/75">{model.primaryArea.summary} {model.primaryArea.traits.length ? `Aparecen con fuerza ${model.primaryArea.traits.slice(0, 3).join(", ").toLowerCase()}.` : ""}</p><div className="mt-7 flex flex-wrap gap-2">{model.primaryArea.traits.slice(0, 3).map(trait => <span key={trait} className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm text-white">{trait}</span>)}</div></div><div className="mt-8 flex items-center gap-4 md:absolute md:bottom-10 md:right-12 md:mt-0"><div className="text-6xl font-black text-cyan-200">{model.primaryArea.percentage}%</div><div><p className="font-semibold text-white">{model.primaryArea.percentage >= 75 ? "Muy alta afinidad" : model.primaryArea.percentage >= 55 ? "Alta afinidad" : "Afinidad emergente"}</p><p className="text-sm text-purple-100/60">Una dirección para explorar</p></div></div></motion.section>
+  <Section eyebrow="01 · Tus posibilidades" title="Mapa de afinidades"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{model.topAreas.map((area, index) => <AreaCard key={area.area} area={area} index={index} onSelect={setSelectedArea} />)}</div>{selectedArea && <Card className="mt-4 border-cyan-300/30 bg-cyan-300/10 p-5"><div className="flex items-start justify-between gap-4"><div><p className="text-xl font-bold text-white">{selectedArea.name}</p><p className="mt-1 text-purple-100/75">{selectedArea.summary}</p><p className="mt-3 text-sm text-cyan-100">{selectedArea.traits.join(" · ") || "Puedes conocer más sobre esta dirección."}</p></div><button type="button" onClick={() => setSelectedArea(null)} className="text-sm text-purple-100/60 hover:text-white">Cerrar</button></div></Card>}</Section>
+  <div className="grid gap-10 lg:grid-cols-2"><Section eyebrow="02 · Lo que se repite" title="Tu combinación"><Card className="border-white/10 bg-white/[0.06] p-7"><div className="flex flex-wrap items-center gap-2">{model.combination.traits.map((trait, index) => <span key={trait} className="flex items-center gap-2 rounded-2xl bg-purple-400/15 px-4 py-3 font-semibold text-white">{index > 0 && <span className="text-cyan-300">+</span>}{trait}</span>)}</div><p className="mt-6 text-lg leading-relaxed text-purple-100/80">{model.combination.sentence}</p></Card></Section><Section eyebrow="03 · En movimiento" title="Tu perfil en acción"><Card className="border-white/10 bg-white/[0.06] p-7"><div className="space-y-4">{model.dimensions.map(item => <div key={item.label}><div className="mb-1 flex justify-between text-sm"><span className="text-white">{item.label}</span><span className="text-cyan-200">{item.value}%</span></div><div className="h-2 rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-purple-400" style={{ width: `${item.value}%` }} /></div></div>)}</div></Card></Section></div>
+  <Section eyebrow="04 · Lectura del mapa" title="Afinidad × claridad"><div className="grid gap-5 lg:grid-cols-[1.3fr_0.7fr]"><AffinityClarity areas={model.topAreas} /><Card className="border-white/10 bg-white/[0.06] p-6"><Target className="mb-4 h-8 w-8 text-cyan-300" /><h3 className="text-lg font-bold text-white">¿Qué significa?</h3><p className="mt-3 text-sm leading-relaxed text-purple-100/70">La afinidad muestra qué áreas conectan más con tus respuestas. La claridad resume qué tan respaldada está cada dirección por la evidencia disponible.</p><div className="mt-5 space-y-3 text-sm text-purple-100/75"><p>● <strong className="text-white">Arriba y a la derecha:</strong> direcciones principales.</p><p>● <strong className="text-white">Derecha pero más abajo:</strong> posibilidades interesantes para explorar.</p></div></Card></div></Section>
+  {model.surprise && <Section eyebrow="05 · Algo interesante" title="También apareció esto"><Card className="border-amber-300/20 bg-amber-300/10 p-6"><div className="flex gap-4"><Lightbulb className="h-7 w-7 shrink-0 text-amber-300" /><p className="leading-relaxed text-amber-50/85">{model.surprise.sentence}</p></div></Card></Section>}
+  <div className="grid gap-10 lg:grid-cols-2"><Section eyebrow="06 · Tu contexto ideal" title="Entornos que podrían encajar contigo"><Card className="border-white/10 bg-white/[0.06] p-6"><div className="mb-5 flex flex-wrap gap-2">{model.environmentFit.traits.map(trait => <span key={trait} className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-2 text-sm text-emerald-100">{trait}</span>)}</div><p className="leading-relaxed text-purple-100/75">{model.environmentFit.sentence}</p><p className="mt-4 text-xs text-purple-100/45">Es una pista para probar, no una predicción definitiva.</p></Card></Section><Section eyebrow="07 · Una lectura honesta" title="¿Qué tan definido está tu perfil?"><Card className="border-white/10 bg-white/[0.06] p-6"><div className="flex items-center gap-3"><span className={`h-3 w-3 rounded-full ${model.clarity.tone === "high" ? "bg-emerald-300" : model.clarity.tone === "medium" ? "bg-amber-300" : "bg-sky-300"}`} /><h3 className="text-xl font-bold text-white">{model.clarity.label}</h3></div><p className="mt-4 leading-relaxed text-purple-100/75">{model.clarity.sentence}</p></Card></Section></div>
+  <Section eyebrow="08 · Para seguir mirando" title="También podrías explorar"><div className="grid gap-4 md:grid-cols-3">{model.secondaryAreas.map((area, index) => <AreaCard key={area.area} area={area} index={index + 1} onSelect={setSelectedArea} />)}</div></Section>
+  <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-[2rem] border border-purple-300/20 bg-gradient-to-r from-purple-400/20 to-cyan-400/10 p-7 text-center md:p-10"><Sparkles className="mx-auto mb-4 h-8 w-8 text-cyan-200" /><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200/80">09 · Tu siguiente paso</p><h2 className="mt-3 text-3xl font-black text-white">Explora antes de decidir</h2><p className="mx-auto mt-3 max-w-xl text-purple-100/70">No tienes que elegir una carrera ahora. Empieza por conocer mejor las áreas que conectan contigo y prueba experiencias pequeñas.</p><div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"><Button onClick={() => setSelectedArea(model.primaryArea)} className="bg-cyan-300 text-slate-950 hover:bg-cyan-200">Explorar mi área principal <ArrowRight className="h-4 w-4" /></Button><Button onClick={() => window.location.assign("/platform/onboarding")} variant="outline" className="border-white/20 text-white hover:bg-white/10">Volver a evaluar</Button></div></motion.section></main>;
+}
 
 export function Results() {
   const navigate = useNavigate();
-  const [assessment, setAssessment] = useState<AssessmentRecord | null>(null);
-  const [analysis, setAnalysis] = useState<AssessmentAnalysis | null>(null);
+  const [model, setModel] = useState<VocationalResultViewModel | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const loadAssessment = async () => {
-      try {
-        const stored = getStoredLastAssessment();
-        if (stored) {
-          setAssessment(stored);
-          const parsed = parseAssessmentAnalysis(stored);
-          if (parsed) {
-            setAnalysis(parsed);
-          } else {
-            const remoteAnalysis = await getAssessmentAnalysis(stored.id);
-            setAnalysis(remoteAnalysis);
-          }
-          return;
-        }
-
-        const assessments = await getMyAssessments();
-        const latest = assessments[0] ?? null;
-        setAssessment(latest);
-
-        if (latest) {
-          const parsed = parseAssessmentAnalysis(latest);
-          if (parsed) {
-            setAnalysis(parsed);
-          } else {
-            const remoteAnalysis = await getAssessmentAnalysis(latest.id);
-            setAnalysis(remoteAnalysis);
-          }
-        }
-      } catch {
-        setError("No pudimos cargar tu último resultado vocacional.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadAssessment();
-  }, []);
-
-  const topCareers = analysis?.topCareers ?? [];
-  const strengthsData = analysis?.strengths ?? [];
-  const compatibility = analysis?.compatibility ?? [];
-
-  const barChartData = useMemo(
-    () =>
-      topCareers.map((career) => ({
-        name: career.name,
-        score: career.score,
-      })),
-    [topCareers],
-  );
-
-  const topCareer = topCareers[0];
-
-  return (
-    <div className="min-h-screen">
-      <AppShellHeader active="results" />
-
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        {loading ? (
-          <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-8 rounded-3xl text-center text-purple-200/70">
-            Cargando tu último análisis...
-          </Card>
-        ) : error ? (
-          <Card className="bg-slate-900/50 backdrop-blur-xl border-red-500/20 p-8 rounded-3xl text-center text-red-200">
-            {error}
-          </Card>
-        ) : !analysis ? (
-          <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-10 rounded-3xl text-center">
-            <Sparkles className="w-12 h-12 text-purple-400 mx-auto mb-4" />
-            <h1 className="text-3xl font-bold text-white mb-3">Todavía no hay resultados disponibles</h1>
-            <p className="text-purple-200/70 mb-6">
-              Completa tu primera evaluación para generar recomendaciones reales.
-            </p>
-            <Button
-              onClick={() => navigate("/onboarding")}
-              className="bg-gradient-to-r from-purple-500 to-blue-500 text-white"
-            >
-              Empezar evaluación
-            </Button>
-          </Card>
-        ) : (
-          <>
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center mb-16"
-            >
-              <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-purple-500 to-blue-500 mb-6">
-                <Award className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
-                Tu perfil vocacional
-              </h1>
-              <p className="text-xl text-purple-200/70 max-w-3xl mx-auto">
-                Última actualización: {formatDate(assessment?.createdAt)}. Tu motor heurístico priorizó {topCareer?.name || "tus carreras principales"}.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="mb-12"
-            >
-              <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-2">
-                <Target className="w-8 h-8 text-purple-400" />
-                Compatibilidad por carrera
-              </h2>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="space-y-4">
-                  {topCareers.map((career, index) => (
-                    <motion.div
-                      key={career.name}
-                      initial={{ opacity: 0, x: -30 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3 + index * 0.1 }}
-                    >
-                      <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-6 rounded-2xl hover:border-purple-500/40 transition-all group">
-                        <div className="flex items-center justify-between mb-3">
-                          <div>
-                            <h3 className="text-lg font-semibold text-white">{career.name}</h3>
-                            <div className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                              {career.score}%
-                            </div>
-                          </div>
-                          <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${career.color} opacity-20 group-hover:opacity-30 transition-all`} />
-                        </div>
-                        <Progress value={career.score} className="h-3" />
-                        <p className="mt-3 text-sm text-purple-200/70">{career.description}</p>
-                      </Card>
-                    </motion.div>
-                  ))}
-                </div>
-
-                <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-6 rounded-2xl h-full">
-                    <h3 className="text-lg font-semibold text-white mb-6">Comparativa visual</h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={barChartData}>
-                        <XAxis
-                          dataKey="name"
-                          stroke="#a78bfa"
-                          fontSize={12}
-                          angle={-45}
-                          textAnchor="end"
-                          height={80}
-                        />
-                        <YAxis stroke="#a78bfa" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#1e293b",
-                            border: "1px solid #a78bfa40",
-                            borderRadius: "12px",
-                          }}
-                          labelStyle={{ color: "#e9d5ff" }}
-                        />
-                        <Bar dataKey="score" fill="url(#colorGradient)" radius={[8, 8, 0, 0]} />
-                        <defs>
-                          <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#a855f7" />
-                            <stop offset="100%" stopColor="#3b82f6" />
-                          </linearGradient>
-                        </defs>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </Card>
-                </motion.div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="mb-12"
-            >
-              <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-2">
-                <Brain className="w-8 h-8 text-purple-400" />
-                Fortalezas detectadas
-              </h2>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-6 rounded-2xl">
-                  <ResponsiveContainer width="100%" height={350}>
-                    <RadarChart data={strengthsData}>
-                      <PolarGrid stroke="#a78bfa40" />
-                      <PolarAngleAxis dataKey="subject" stroke="#a78bfa" fontSize={12} />
-                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#a78bfa40" />
-                      <Radar
-                        name="Fortalezas"
-                        dataKey="value"
-                        stroke="#a855f7"
-                        fill="#a855f7"
-                        fillOpacity={0.5}
-                      />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </Card>
-
-                <div className="space-y-3">
-                  {strengthsData.map((strength, index) => (
-                    <motion.div
-                      key={strength.subject}
-                      initial={{ opacity: 0, x: 30 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.7 + index * 0.1 }}
-                    >
-                      <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-4 rounded-2xl">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-white font-semibold">{strength.subject}</span>
-                          <span className="text-purple-400 font-bold">{strength.value}%</span>
-                        </div>
-                        <Progress value={strength.value} className="h-2" />
-                      </Card>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
-              className="mb-12"
-            >
-              <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-2">
-                <Lightbulb className="w-8 h-8 text-purple-400" />
-                Recomendaciones personalizadas
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {compatibility.slice(0, 4).map((item, index) => (
-                  <motion.div
-                    key={item.career}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.9 + index * 0.1 }}
-                  >
-                    <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-6 rounded-2xl h-full hover:border-purple-500/40 transition-all">
-                      <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-lg font-semibold text-white">{item.career}</h3>
-                        <span className="text-2xl font-bold text-purple-400">{item.score}%</span>
-                      </div>
-                      <Progress value={item.score} className="h-2 mb-4" />
-                      <ul className="space-y-2">
-                        {item.reasons.map((reason) => (
-                          <li key={reason} className="flex items-start gap-2 text-purple-200/70">
-                            <span className="text-purple-400 mt-1">•</span>
-                            <span>{reason}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1 }}
-              className="mb-12"
-            >
-              <Card className="bg-slate-900/50 backdrop-blur-xl border-purple-500/20 p-8 rounded-2xl">
-                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                  <TrendingUp className="w-7 h-7 text-purple-400" />
-                  Análisis narrativo
-                </h2>
-                <p className="text-purple-200/80 leading-relaxed">{analysis.analysis}</p>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.1 }}
-            >
-              <Card className="bg-gradient-to-br from-purple-500/20 to-blue-500/20 backdrop-blur-xl border-purple-500/20 p-10 rounded-3xl text-center">
-                <h2 className="text-3xl font-bold text-white mb-4">¿Quieres volver a evaluar tu perfil?</h2>
-                <p className="text-lg text-purple-200/70 mb-6">
-                  Cada nueva respuesta puede cambiar tus resultados, así que el perfil ya no está quemado.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button
-                    onClick={() => navigate("/dashboard")}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-8 py-6 text-lg rounded-2xl"
-                  >
-                    Ir al Dashboard
-                    <ArrowRight className="w-5 h-5 ml-2" />
-                  </Button>
-                  <Button
-                    onClick={() => navigate("/onboarding")}
-                    variant="outline"
-                    className="border-purple-500/30 text-purple-300 hover:bg-purple-500/10 px-8 py-6 text-lg rounded-2xl"
-                  >
-                    Hacer nueva evaluación
-                  </Button>
-                </div>
-              </Card>
-            </motion.div>
-          </>
-        )}
-      </div>
-    </div>
-  );
+  useEffect(() => { let active = true; const load = async () => { try { const sessionResults = sessionStorage.getItem("vocationalResults"); const sessionProfile = sessionStorage.getItem("vocationalProfile"); if (sessionResults && sessionProfile) { if (active) setModel(buildVocationalResultViewModel(JSON.parse(sessionProfile) as ProfileState, JSON.parse(sessionResults) as VocationalResult[])); return; } const stored = getStoredLastAssessment(); const latest = stored ?? (await getMyAssessments())[0] ?? null; if (!latest) return; const remote = latest.vocationalResults && latest.vocationalProfile ? { results: latest.vocationalResults, profile: latest.vocationalProfile } : await getVocationalResults(latest.id); if (active && remote.profile && remote.results) setModel(buildVocationalResultViewModel(remote.profile, remote.results)); } catch { if (active) setError("No pudimos cargar tu mapa vocacional."); } finally { if (active) setLoading(false); } }; load(); return () => { active = false; }; }, []);
+  return <div className="min-h-screen"><AppShellHeader active="results" />{loading ? <div className="mx-auto max-w-3xl px-6 py-24 text-center text-purple-100/70">Preparando tu mapa vocacional...</div> : error ? <div className="mx-auto max-w-3xl px-6 py-24 text-center text-red-200">{error}</div> : model ? <ResultContent model={model} /> : <div className="mx-auto max-w-2xl px-6 py-24 text-center"><MapPin className="mx-auto mb-5 h-12 w-12 text-cyan-300" /><h1 className="text-3xl font-bold text-white">Todavía no hay un mapa guardado</h1><p className="mt-3 text-purple-100/65">Completa una evaluación para descubrir tus áreas vocacionales.</p><Button onClick={() => navigate("/onboarding")} className="mt-7 bg-cyan-300 text-slate-950">Empezar evaluación <ArrowRight className="h-4 w-4" /></Button></div>}</div>;
 }

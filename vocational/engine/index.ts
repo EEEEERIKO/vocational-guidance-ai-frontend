@@ -1011,7 +1011,15 @@ if (question.phase === "Confirmación") {
     discriminationEnough: confirmation.confirmationDiscrimination >= 0.25,
     consistencyEnough: confirmation.confirmationConsistency >= 0.7,
     independence: Number(confirmation.confirmationIndependence.toFixed(3)),
+    winnerScore: confirmation.winner ? Number((nextProfile.areas[confirmation.winner]?.score ?? 0).toFixed(3)) : null,
+    runnerUpScore: confirmation.runnerUp ? Number((nextProfile.areas[confirmation.runnerUp]?.score ?? 0).toFixed(3)) : null,
+    winnerMargin: confirmation.winner && confirmation.runnerUp
+      ? Number(((nextProfile.areas[confirmation.winner].score - nextProfile.areas[confirmation.runnerUp].score) / Math.max(Math.abs(nextProfile.areas[confirmation.winner].score), 1)).toFixed(3))
+      : null,
+    areaConfidence: confirmation.winner ? Number((nextProfile.areas[confirmation.winner]?.confidence ?? 0).toFixed(3)) : null,
+    winnerStable: confirmation.winner === Object.values(nextProfile.areas).sort((left, right) => right.score - left.score)[0]?.area,
     supportDominatesConflict: confirmation.confirmationSupport > confirmation.confirmationConflict,
+    expectedValueOfContinuing: Number((confirmation.bestRemainingExpectedImpact ?? 0).toFixed(3)),
     status: confirmation.status,
     shouldTerminate: confirmation.shouldTerminate,
     reason: confirmation.reason,

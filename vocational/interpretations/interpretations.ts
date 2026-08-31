@@ -1602,10 +1602,17 @@ export function processAnswer(
 
 
     if (!interpretation) {
-
-      console.warn(
-        `⚠️ La selección ${position + 1} no tiene interpretación`
-      );
+      const isContextOnlyQuestion = ["base_01", "base_02"].includes(interpretationQuestionId);
+      if (isContextOnlyQuestion) {
+        console.log("ℹ️ Pregunta contextual sin evidencia vocacional", {
+          questionId: interpretationQuestionId,
+          phase: question?.phase,
+        });
+      } else {
+        console.warn(
+          `⚠️ La selección ${position + 1} no tiene interpretación`
+        );
+      }
 
       continue;
     }

@@ -1,4 +1,6 @@
 import { api } from "./api";
+import type { ProfileState } from "@/vocational/types";
+import type { VocationalResult } from "@/vocational/engine/scoring";
 
 export type CareerRecommendation = {
   name: string;
@@ -25,6 +27,14 @@ export type AssessmentAnalysis = {
   analysis: string;
 };
 
+export type VocationalAssessmentPayload = {
+  assessmentId: string;
+  createdAt: string;
+  assessmentType: string;
+  profile: ProfileState | null;
+  results: VocationalResult[] | null;
+};
+
 export type AssessmentRecord = {
   id: string;
   userId: string;
@@ -34,6 +44,9 @@ export type AssessmentRecord = {
   status: string;
   createdAt: string;
   updatedAt: string;
+  vocationalProfile?: ProfileState | null;
+  vocationalResults?: VocationalResult[] | null;
+  assessmentType?: string;
 };
 
 const LAST_ASSESSMENT_KEY = "orientaai-last-assessment";
@@ -68,12 +81,15 @@ export function parseAssessmentAnalysis(
 }
 
 export async function createAssessment(
-  rawAnswers: Record<number, unknown>,
-  dimensionScores: Record<string, number>,
+  rawAnswers: Record<string, unknown>,
+  vocationalResults: VocationalResult[],
+  vocationalProfile: ProfileState,
 ): Promise<AssessmentRecord> {
   return api.post<AssessmentRecord>("/assessments", {
     rawAnswers,
-    dimensionScores,
+    vocationalResults,
+    vocationalProfile,
+    assessmentType: "VOCATIONAL_AREAS",
   });
 }
 
@@ -83,4 +99,8 @@ export async function getMyAssessments(): Promise<AssessmentRecord[]> {
 
 export async function getAssessmentAnalysis(id: string): Promise<AssessmentAnalysis> {
   return api.get<AssessmentAnalysis>(`/assessments/${id}/analysis`);
+}
+
+export async function getVocationalResults(id: string): Promise<VocationalAssessmentPayload> {
+  return api.get<VocationalAssessmentPayload>(`/assessments/${id}/results`);
 }
