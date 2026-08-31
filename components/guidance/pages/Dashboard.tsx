@@ -21,13 +21,18 @@ function Section({ title, children }: { title: string; children: ReactNode }) { 
 function Source({ label, available }: { label: string; available: boolean }) { return <span className="flex items-center gap-2 text-sm text-purple-100/70"><span className={available ? "text-emerald-300" : "text-purple-100/30"}>{available ? <Check className="h-4 w-4" /> : <Circle className="h-4 w-4" />}</span>{label}</span>; }
 function ErrorNotice({ message, onRetry }: { message: string; onRetry: () => void }) { return <div className="rounded-2xl border border-amber-300/20 bg-amber-300/10 p-4 text-sm text-amber-100"><p>{message}</p><Button variant="ghost" onClick={onRetry} className="mt-2 px-0 text-amber-100 hover:bg-transparent hover:text-white">Reintentar <ArrowRight className="ml-2 h-4 w-4" /></Button></div>; }
 
+const DASHBOARD_CACHE_KEY = "orientaai-dashboard-cache-v1";
+type DashboardCache = { assessments: AssessmentRecord[]; chaside: ChasideAssessmentSummary | null; icfes: IcfesAnalysisRecord | null; vocational: VocationalResultViewModel | null; savedAt: number };
+function readDashboardCache(): DashboardCache | null { if (typeof window === "undefined") return null; try { const value = JSON.parse(sessionStorage.getItem(DASHBOARD_CACHE_KEY) ?? "null") as DashboardCache | null; return value?.savedAt ? value : null; } catch { return null; } }
+function writeDashboardCache(value: Omit<DashboardCache, "savedAt">) { try { sessionStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify({ ...value, savedAt: Date.now() })); } catch { /* La caché es opcional. */ } }
+
 export function Dashboard() {
   const navigate = useNavigate();
-  const [assessments, setAssessments] = useState<AssessmentRecord[]>([]);
-  const [chaside, setChaside] = useState<ChasideAssessmentSummary | null>(null);
-  const [icfes, setIcfes] = useState<IcfesAnalysisRecord | null>(null);
-  const [vocational, setVocational] = useState<VocationalResultViewModel | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [assessments, setAssessments] = useState<AssessmentRecord[]>(() => readDashboardCache()?.assessments ?? []);
+  const [chaside, setChaside] = useState<ChasideAssessmentSummary | null>(() => readDashboardCache()?.chaside ?? null);
+  const [icfes, setIcfes] = useState<IcfesAnalysisRecord | null>(() => readDashboardCache()?.icfes ?? null);
+  const [vocational, setVocational] = useState<VocationalResultViewModel | null>(() => readDashboardCache()?.vocational ?? null);
+  const [loading, setLoading] = useState(() => !readDashboardCache());
   const [sourceErrors, setSourceErrors] = useState({ adaptive: false, icfes: false, chaside: false });
   const [reload, setReload] = useState(0);
   const [icfesFile, setIcfesFile] = useState<File | null>(null);
@@ -36,21 +41,26 @@ export function Dashboard() {
 
   useEffect(() => {
     let active = true;
+    const cached = readDashboardCache();
     (async () => {
       const responses = await Promise.allSettled([getMyAssessments(), getLatestIcfesReport(), getMyChasideAssessments()]);
       if (!active) return;
-      const adaptive = responses[0].status === "fulfilled" ? responses[0].value : [];
-      const latestIcfes = responses[1].status === "fulfilled" ? responses[1].value : null;
-      const legacy = responses[2].status === "fulfilled" ? responses[2].value : [];
-      setAssessments(adaptive); setIcfes(latestIcfes); setChaside(legacy[0] ?? null);
+      const adaptive = responses[0].status === "fulfilled" ? responses[0].value : cached?.assessments ?? [];
+      const latestIcfes = responses[1].status === "fulfilled" ? responses[1].value : cached?.icfes ?? null;
+      const legacy = responses[2].status === "fulfilled" ? responses[2].value : cached?.chaside ? [cached.chaside] : [];
+      const latestChaside = legacy.find(item => item.status === "PROCESSED") ?? legacy[0] ?? null;
+      setAssessments(adaptive); setIcfes(latestIcfes); setChaside(latestChaside);
       setSourceErrors({ adaptive: responses[0].status === "rejected", icfes: responses[1].status === "rejected", chaside: responses[2].status === "rejected" });
       const completed = adaptive.find(item => item.status.toUpperCase() === "COMPLETED" && (item.vocationalProfile || item.vocationalResults));
+      let resolvedVocational: VocationalResultViewModel | null = null;
       if (completed) {
         try {
           const persisted = completed.vocationalProfile && completed.vocationalResults?.length ? { profile: completed.vocationalProfile, results: completed.vocationalResults } : await getVocationalResults(completed.id);
-          if (persisted.profile) setVocational(buildVocationalResultViewModel(persisted.profile, persisted.results));
-        } catch { setSourceErrors(current => ({ ...current, adaptive: true })); }
-      } else setVocational(null);
+          if (persisted.profile) resolvedVocational = buildVocationalResultViewModel(persisted.profile, persisted.results);
+        } catch { resolvedVocational = cached?.vocational ?? null; setSourceErrors(current => ({ ...current, adaptive: true })); }
+      } else resolvedVocational = cached?.vocational ?? null;
+      setVocational(resolvedVocational);
+      writeDashboardCache({ assessments: adaptive, chaside: latestChaside, icfes: latestIcfes, vocational: resolvedVocational });
       if (shouldShowFeedback("PLATFORM_GENERAL", undefined, true)) {
         markFeedbackPromptShown("PLATFORM_GENERAL");
         window.dispatchEvent(new CustomEvent("app:feedback-invitation", { detail: { context: "PLATFORM_GENERAL", title: "¿Cómo te está resultando OrientaAI?", description: "Tu experiencia nos ayuda a entender qué funciona y qué podemos mejorar." } }));
@@ -64,10 +74,10 @@ export function Dashboard() {
   const latestDate = useMemo(() => [assessments[0]?.updatedAt, icfes?.createdAt, chaside?.createdAt].filter(Boolean).sort().at(-1), [assessments, icfes, chaside]);
   const model = useMemo(() => buildDashboardViewModel({ vocational, icfes, chaside, inProgress, latestDate }), [vocational, icfes, chaside, inProgress, latestDate]);
   const go = (action: DashboardViewModel["primaryCTA"]["action"]) => navigate(action === "assessment" ? "/onboarding" : action === "chaside" ? "/chaside" : "/results");
-  const retry = useCallback(() => { setLoading(true); setReload(value => value + 1); }, []);
+  const retry = useCallback(() => { setLoading(!assessments.length && !vocational && !chaside && !icfes); setReload(value => value + 1); }, [assessments.length, vocational, chaside, icfes]);
   const upload = async () => {
     if (!icfesFile) { setIcfesError("Selecciona un PDF de ICFES antes de analizarlo."); return; }
-    try { setIcfesLoading(true); setIcfesError(""); setIcfes(await analyzeIcfesReport(icfesFile)); recordUserActivity("ICFES_ANALYZED"); setIcfesFile(null); } catch (e) { setIcfesError(e instanceof Error ? e.message : "No pudimos analizar tu PDF."); } finally { setIcfesLoading(false); }
+    try { setIcfesLoading(true); setIcfesError(""); const analyzed = await analyzeIcfesReport(icfesFile); setIcfes(analyzed); writeDashboardCache({ assessments, chaside, icfes: analyzed, vocational }); recordUserActivity("ICFES_ANALYZED"); setIcfesFile(null); } catch (e) { setIcfesError(e instanceof Error ? e.message : "No pudimos analizar tu PDF."); } finally { setIcfesLoading(false); }
   };
 
   return <div className="min-h-screen overflow-x-hidden"><AppShellHeader active="dashboard" /><main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 md:pt-12">
