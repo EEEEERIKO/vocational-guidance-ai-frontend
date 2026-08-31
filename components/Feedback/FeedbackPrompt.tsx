@@ -1,83 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "@/components/guidance/react-router-shim";
+import { ArrowRight, MessageSquare } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
-import { Textarea } from "@/components/guidance/ui/textarea";
-import { api } from "@/lib/api";
+import { dismissFeedbackPrompt } from "@/lib/feedbackEligibility";
 
+type Invitation = { context: "ADAPTIVE_ASSESSMENT" | "ICFES" | "CHASIDE" | "PLATFORM_GENERAL"; assessmentId?: string; title?: string; description?: string };
 export function FeedbackPrompt() {
-  const [open, setOpen] = useState(false);
-  const [rating, setRating] = useState<number | null>(null);
-  const [message, setMessage] = useState("");
-  const [sending, setSending] = useState(false);
-  const storageKey = "appFeedbackPromptShown";
-
-  useEffect(() => {
-    function handler(e: any) {
-      const already = window.localStorage.getItem(storageKey);
-      if (already) return;
-      setOpen(true);
-      // mark as shown once
-      window.localStorage.setItem(storageKey, "1");
-    }
-
-    function openDirect() {
-      setOpen(true);
-    }
-
-    window.addEventListener("app:show-feedback-prompt", handler as EventListener);
-    window.addEventListener("app:open-feedback", openDirect as EventListener);
-
-    return () => {
-      window.removeEventListener("app:show-feedback-prompt", handler as EventListener);
-      window.removeEventListener("app:open-feedback", openDirect as EventListener);
-    };
-  }, []);
-
-  async function submit() {
-    if (sending) return;
-    setSending(true);
-    try {
-      await api.post("/feedback", { source: "APP_PROMPT", rating, message });
-      setOpen(false);
-      setRating(null);
-      setMessage("");
-    } catch (e) {
-      // ignore for now
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return open ? (
-    <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-      <div className="relative z-10 w-full max-w-md rounded-2xl bg-slate-900 p-6 shadow-xl">
-        <h3 className="text-lg font-semibold text-white">¿Nos ayudas a mejorar la app?</h3>
-        <p className="mt-2 text-sm text-slate-300">Tu opinión es valiosa. Responde rápido o deja un comentario.</p>
-
-        <div className="mt-4 flex gap-2">
-          {[5,4,3,2,1].map((n) => (
-            <button
-              key={n}
-              onClick={() => setRating(n)}
-              className={`rounded-full px-3 py-1 text-sm ${rating===n? 'bg-primary text-white':'bg-surface-container-high text-white/80'}`}>
-              {n}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4">
-          <Textarea value={message} onChange={(e:any) => setMessage(e.target.value)} placeholder="¿Qué podríamos mejorar? (opcional)" />
-        </div>
-
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setOpen(false)}>Cerrar</Button>
-          <Button onClick={submit} disabled={sending}>
-            {sending ? 'Enviando...' : 'Enviar feedback'}
-          </Button>
-        </div>
-      </div>
-    </div>
-  ) : null;
+  const navigate = useNavigate();
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
+  useEffect(() => { const open = (event: Event) => setInvitation((event as CustomEvent<Invitation>).detail); const manual = () => setInvitation({ context: "PLATFORM_GENERAL" }); window.addEventListener("app:feedback-invitation", open); window.addEventListener("app:open-feedback", manual); return () => { window.removeEventListener("app:feedback-invitation", open); window.removeEventListener("app:open-feedback", manual); }; }, []);
+  if (!invitation) return null;
+  return <div className="fixed inset-x-4 bottom-4 z-[100] mx-auto max-w-md"><div className="rounded-3xl border border-cyan-300/20 bg-slate-900/95 p-5 shadow-2xl shadow-cyan-950/30 backdrop-blur-xl"><MessageSquare className="h-7 w-7 text-cyan-200" /><h2 className="mt-3 text-lg font-bold text-white">{invitation.title ?? "¿Qué te llevas de esta experiencia?"}</h2><p className="mt-1 text-sm text-purple-100/70">{invitation.description ?? "Tu experiencia nos ayuda a entender qué funciona y qué podemos mejorar."}</p><div className="mt-4 flex flex-wrap gap-3"><Button onClick={() => { setInvitation(null); navigate("/feedback"); }} className="bg-cyan-300 text-slate-950">Evaluar ahora <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" onClick={() => { dismissFeedbackPrompt(invitation.context, invitation.assessmentId); setInvitation(null); }} className="text-purple-100/70 hover:bg-white/10 hover:text-white">Ahora no</Button></div></div></div>;
 }

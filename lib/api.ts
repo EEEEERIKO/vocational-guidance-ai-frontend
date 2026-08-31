@@ -94,6 +94,11 @@ class ApiClient {
     });
   }
 
+  async patch<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    const requestBody = body instanceof FormData ? body : body ? JSON.stringify(body) : undefined;
+    return this.request<T>(endpoint, { ...options, method: "PATCH", body: requestBody });
+  }
+
   async postFormData<T>(
     endpoint: string,
     body: FormData,

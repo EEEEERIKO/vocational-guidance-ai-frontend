@@ -13,6 +13,8 @@ import { getMyChasideAssessments, type ChasideAssessmentSummary } from "@/lib/ch
 import { analyzeIcfesReport, getLatestIcfesReport, type IcfesAnalysisRecord } from "@/lib/icfesApi";
 import { buildVocationalResultViewModel, type VocationalResultViewModel } from "@/vocational/results/viewModel";
 import { buildDashboardViewModel, type DashboardViewModel } from "@/vocational/dashboard/viewModel";
+import { recordUserActivity } from "@/lib/feedbackEligibility";
+import { markFeedbackPromptShown, shouldShowFeedback } from "@/lib/feedbackEligibility";
 
 const displayName = () => authService.getUser()?.name?.trim() || authService.getUser()?.email?.split("@")[0] || "estudiante";
 function Section({ title, children }: { title: string; children: ReactNode }) { return <section className="mt-10"><h2 className="mb-4 text-xl font-bold text-white md:text-2xl">{title}</h2>{children}</section>; }
@@ -49,6 +51,10 @@ export function Dashboard() {
           if (persisted.profile) setVocational(buildVocationalResultViewModel(persisted.profile, persisted.results));
         } catch { setSourceErrors(current => ({ ...current, adaptive: true })); }
       } else setVocational(null);
+      if (shouldShowFeedback("PLATFORM_GENERAL", undefined, true)) {
+        markFeedbackPromptShown("PLATFORM_GENERAL");
+        window.dispatchEvent(new CustomEvent("app:feedback-invitation", { detail: { context: "PLATFORM_GENERAL", title: "¿Cómo te está resultando OrientaAI?", description: "Tu experiencia nos ayuda a entender qué funciona y qué podemos mejorar." } }));
+      }
       setLoading(false);
     })();
     return () => { active = false; };
@@ -61,7 +67,7 @@ export function Dashboard() {
   const retry = useCallback(() => { setLoading(true); setReload(value => value + 1); }, []);
   const upload = async () => {
     if (!icfesFile) { setIcfesError("Selecciona un PDF de ICFES antes de analizarlo."); return; }
-    try { setIcfesLoading(true); setIcfesError(""); setIcfes(await analyzeIcfesReport(icfesFile)); setIcfesFile(null); } catch (e) { setIcfesError(e instanceof Error ? e.message : "No pudimos analizar tu PDF."); } finally { setIcfesLoading(false); }
+    try { setIcfesLoading(true); setIcfesError(""); setIcfes(await analyzeIcfesReport(icfesFile)); recordUserActivity("ICFES_ANALYZED"); setIcfesFile(null); } catch (e) { setIcfesError(e instanceof Error ? e.message : "No pudimos analizar tu PDF."); } finally { setIcfesLoading(false); }
   };
 
   return <div className="min-h-screen overflow-x-hidden"><AppShellHeader active="dashboard" /><main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 md:pt-12">

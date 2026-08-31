@@ -8,7 +8,7 @@ import { Button } from "@/components/guidance/ui/button";
 import { LogOut, Menu, X } from "lucide-react";
 
 type AppShellHeaderProps = {
-  active: "dashboard" | "results" | "risk" | "chaside";
+  active: "dashboard" | "results" | "risk" | "chaside" | "feedback";
   minimal?: boolean;
 };
 
@@ -18,7 +18,9 @@ export function AppShellHeader({ active, minimal = false }: AppShellHeaderProps)
   const [user] = useState<AuthUser | null>(() => authService.getUser());
   const [showDropdown, setShowDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isMinimal = minimal || active === "results";
+  // La pantalla de resultados usa la navegación completa igual que el resto
+  // de la plataforma. Solo las vistas que solicitan `minimal` deben ocultarla.
+  const isMinimal = minimal;
 
   const handleLogout = () => {
     authService.logout();
@@ -75,6 +77,13 @@ export function AppShellHeader({ active, minimal = false }: AppShellHeaderProps)
               className={active === "risk" ? activeClass : inactiveClass}
             >
               Riesgo
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => navigate("/feedback")}
+              className={active === "feedback" ? activeClass : inactiveClass}
+            >
+              Tu opinión
             </Button>
           </div>}
 
@@ -142,6 +151,9 @@ export function AppShellHeader({ active, minimal = false }: AppShellHeaderProps)
               </Button>
               <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/dropout-risk"); }} className={active === "risk" ? activeClass : inactiveClass}>
                 Riesgo
+              </Button>
+              <Button variant="ghost" onClick={() => { setMobileMenuOpen(false); navigate("/feedback"); }} className={active === "feedback" ? activeClass : inactiveClass}>
+                Tu opinión
               </Button>
             </div>
 

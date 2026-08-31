@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
+import { recordUserActivity } from "@/lib/feedbackEligibility";
 import { motion, AnimatePresence } from "@/components/guidance/motion";
 import {
   Brain,
@@ -516,6 +517,7 @@ export function Questionnaire() {
         sessionStorage.removeItem(IN_PROGRESS_TEST_KEY);
 
 
+        recordUserActivity("ADAPTIVE_ASSESSMENT_COMPLETED");
         navigate("/results");
 
         return;
