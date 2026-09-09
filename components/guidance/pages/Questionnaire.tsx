@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@/components/guidance/react-router-shim";
 import { recordUserActivity } from "@/lib/feedbackEligibility";
 import { motion, AnimatePresence } from "@/components/guidance/motion";
@@ -649,7 +649,37 @@ export function Questionnaire() {
   const canContinueInput =
     inputValue.trim().length > 0;
 
-  const multiSelectOptions = currentQuestion?.options
+  const multiSelectDisplayOptions = useMemo(() => {
+    const options = currentQuestion?.options ?? [];
+    const shouldRandomize =
+      currentQuestion?.phase === "Perfil inicial" &&
+      currentQuestion.type === "multi-select" &&
+      !currentQuestion.ordered;
+
+    if (!shouldRandomize) return options;
+
+    // El orden se aleatoriza únicamente en la UI. Las respuestas siguen
+    // viajando como textos y el motor las resuelve contra question.options.
+    // Usamos una semilla estable para que la lista no cambie al seleccionar.
+    let seed = Array.from(currentQuestion.id).reduce(
+      (value, character) => value + character.charCodeAt(0),
+      0
+    );
+    const shuffled = [...options];
+
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const swapIndex = Math.floor((seed / 233280) * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [
+        shuffled[swapIndex],
+        shuffled[index],
+      ];
+    }
+
+    return shuffled;
+  }, [currentQuestion]);
+
+  const multiSelectOptions = multiSelectDisplayOptions
     ?.map((option, index) => ({ option, index }))
     .sort((left, right) => {
       if (!currentQuestion?.ordered) return left.index - right.index;
@@ -1355,28 +1385,30 @@ export function Questionnaire() {
                                 >
 
                                   <div className="flex items-center gap-3">
-                                    <span
-                                      aria-hidden={!isSelected}
-                                      className={`
-                                        flex
-                                        h-7
-                                        w-7
-                                        shrink-0
-                                        items-center
-                                        justify-center
-                                        rounded-full
-                                        text-sm
-                                        font-bold
-                                        transition-colors
-                                        ${
-                                          isSelected
-                                            ? "bg-purple-400 text-slate-950"
-                                            : "border border-transparent text-transparent"
-                                        }
-                                      `}
-                                    >
-                                      {isSelected ? selectionIndex + 1 : ""}
-                                    </span>
+                                    {currentQuestion.ordered && (
+                                      <span
+                                        aria-hidden={!isSelected}
+                                        className={`
+                                          flex
+                                          h-7
+                                          w-7
+                                          shrink-0
+                                          items-center
+                                          justify-center
+                                          rounded-full
+                                          text-sm
+                                          font-bold
+                                          transition-colors
+                                          ${
+                                            isSelected
+                                              ? "bg-purple-400 text-slate-950"
+                                              : "border border-transparent text-transparent"
+                                          }
+                                        `}
+                                      >
+                                        {isSelected ? selectionIndex + 1 : ""}
+                                      </span>
+                                    )}
 
                                     <span className="text-base">
                                       {option}
