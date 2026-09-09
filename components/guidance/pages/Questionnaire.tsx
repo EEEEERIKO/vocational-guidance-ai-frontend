@@ -649,6 +649,27 @@ export function Questionnaire() {
   const canContinueInput =
     inputValue.trim().length > 0;
 
+  const multiSelectOptions = currentQuestion?.options
+    ?.map((option, index) => ({ option, index }))
+    .sort((left, right) => {
+      if (!currentQuestion?.ordered) return left.index - right.index;
+
+      const leftSelectionIndex = multiSelectValue.indexOf(left.option);
+      const rightSelectionIndex = multiSelectValue.indexOf(right.option);
+      const leftSelected = leftSelectionIndex !== -1;
+      const rightSelected = rightSelectionIndex !== -1;
+
+      if (leftSelected && rightSelected) {
+        return leftSelectionIndex - rightSelectionIndex;
+      }
+
+      if (leftSelected !== rightSelected) {
+        return leftSelected ? -1 : 1;
+      }
+
+      return left.index - right.index;
+    });
+
 
   // ==========================================================
   // SIN PREGUNTA
@@ -814,7 +835,7 @@ export function Questionnaire() {
                 PROCESANDO
             ================================================== */}
 
-            {isAiThinking ? (
+            {isAiThinking || isFinalizing ? (
 
               <motion.div
                 key="thinking"
@@ -881,15 +902,18 @@ export function Questionnaire() {
                     text-white
                     mb-3
                   ">
-                    Analizando tu respuesta...
+                    {isFinalizing
+                      ? "Preparando tus resultados..."
+                      : "Analizando tu respuesta..."}
                   </h2>
 
 
                   <p className="
                     text-purple-200/70
                   ">
-                    Estamos identificando qué información
-                    necesitamos conocer a continuación.
+                    {isFinalizing
+                      ? "Estamos organizando tu perfil vocacional."
+                      : "Estamos identificando qué información necesitamos conocer a continuación."}
                   </p>
 
 
@@ -1216,6 +1240,45 @@ export function Questionnaire() {
                         className="space-y-5"
                       >
 
+                        {currentQuestion.ordered && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="rounded-2xl border-2 border-purple-300/50 bg-purple-500/15 p-5 shadow-lg shadow-purple-950/20"
+                            role="note"
+                          >
+                            <div className="flex items-start gap-3">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-purple-300 text-lg font-black text-slate-950">
+                                !
+                              </span>
+
+                              <div className="space-y-1">
+                                <p className="text-lg font-bold text-white">
+                                  Selecciona {currentQuestion.maxSelections ?? 3} opciones en orden de importancia
+                                </p>
+                                <p className="text-base leading-relaxed text-purple-100/90">
+                                  La primera que elijas será la número 1, la segunda la número 2 y la tercera la número 3.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold text-purple-100">
+                              {[1, 2, 3].map((number) => (
+                                <span
+                                  key={number}
+                                  className={`rounded-full border px-3 py-1.5 ${
+                                    multiSelectValue[number - 1]
+                                      ? "border-purple-200 bg-purple-200 text-slate-950"
+                                      : "border-purple-300/30 bg-slate-950/30 text-purple-200/70"
+                                  }`}
+                                >
+                                  {number}. {multiSelectValue[number - 1] ? "Elegida" : "Pendiente"}
+                                </span>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+
                         <div className="
                           grid
                           grid-cols-1
@@ -1223,10 +1286,9 @@ export function Questionnaire() {
                           gap-3
                         ">
 
-                          {currentQuestion.options?.map(
+                          {multiSelectOptions?.map(
                             (
-                              option,
-                              index
+                            { option, index }
                             ) => {
 
                               const selectionIndex =
@@ -1252,10 +1314,16 @@ export function Questionnaire() {
                                   }}
 
                                   transition={{
-                                    delay:
-                                      0.35 +
-                                      index * 0.05,
+                                    layout: {
+                                      duration: 0.28,
+                                      ease: [0.22, 1, 0.36, 1],
+                                    },
+                                    default: {
+                                      duration: 0.18,
+                                    },
                                   }}
+
+                                  layout="position"
 
                                   onClick={() =>
                                     toggleMultiSelect(
@@ -1277,35 +1345,38 @@ export function Questionnaire() {
                                     border
                                     p-4
                                     text-left
-                                    transition-all
+                                    transition-colors
                                     ${
                                       isSelected
-                                        ? "border-purple-400 bg-purple-500/20 text-white"
+                                    ? "border-purple-300 bg-purple-500/30 text-white shadow-lg shadow-purple-950/20"
                                         : "border-purple-500/20 bg-slate-800/50 text-purple-100 hover:border-purple-500/50 hover:bg-slate-800/70"
                                     }
                                   `}
                                 >
 
                                   <div className="flex items-center gap-3">
-                                    {isSelected && (
-                                      <span
-                                        className="
-                                          flex
-                                          h-7
-                                          w-7
-                                          shrink-0
-                                          items-center
-                                          justify-center
-                                          rounded-full
-                                          bg-purple-400
-                                          text-sm
-                                          font-bold
-                                          text-slate-950
-                                        "
-                                      >
-                                        {selectionIndex + 1}
-                                      </span>
-                                    )}
+                                    <span
+                                      aria-hidden={!isSelected}
+                                      className={`
+                                        flex
+                                        h-7
+                                        w-7
+                                        shrink-0
+                                        items-center
+                                        justify-center
+                                        rounded-full
+                                        text-sm
+                                        font-bold
+                                        transition-colors
+                                        ${
+                                          isSelected
+                                            ? "bg-purple-400 text-slate-950"
+                                            : "border border-transparent text-transparent"
+                                        }
+                                      `}
+                                    >
+                                      {isSelected ? selectionIndex + 1 : ""}
+                                    </span>
 
                                     <span className="text-base">
                                       {option}
@@ -1318,6 +1389,8 @@ export function Questionnaire() {
                                     flex
                                     h-6
                                     w-6
+                                    min-w-6
+                                    shrink-0
                                     items-center
                                     justify-center
                                     rounded-full

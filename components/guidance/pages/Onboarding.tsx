@@ -101,7 +101,7 @@ export function Onboarding() {
                   },
                   {
                     icon: Clock,
-                    title: "15-20 minutos",
+                    title: "10-15 minutos",
                     description: "Tómate tu tiempo. La calidad de tus respuestas es más importante que la velocidad.",
                   },
                 ].map((item, index) => (
