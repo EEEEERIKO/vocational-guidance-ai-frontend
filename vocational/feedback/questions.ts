@@ -22,7 +22,6 @@ export const respondentProfileQuestion = (evaluatorType: "STUDENT_USER" | "EVALU
         "Estudiante universitario/a",
         "Profesional con experiencia laboral",
         "Investigador/a o evaluador/a",
-        "Familiar o acompañante",
         "Otra relación",
       ],
 });
