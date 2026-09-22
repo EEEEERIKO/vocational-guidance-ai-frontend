@@ -10,7 +10,7 @@ import { Textarea } from "@/components/guidance/ui/textarea";
 import { getStoredLastAssessment } from "@/lib/assessmentApi";
 import { createAssessmentFeedback, recordFeedbackEvent, updateAssessmentFeedback, type AssessmentFeedbackPayload, type FeedbackEvaluatorType } from "@/lib/assessmentFeedbackApi";
 import { markFeedbackCompleted } from "@/lib/feedbackEligibility";
-import { commonQuestions, disagreementQuestion, evaluatorQuestions, finalQuestion, studentQuestions, type FeedbackQuestion } from "@/vocational/feedback/questions";
+import { commonQuestions, disagreementQuestion, evaluatorQuestions, finalQuestion, respondentProfileQuestion, studentQuestions, type FeedbackQuestion } from "@/vocational/feedback/questions";
 
 const VERSION = "FEEDBACK_V1";
 const DRAFT_KEY = "orientaai-assessment-feedback-draft";
@@ -32,7 +32,7 @@ export function AssessmentFeedback() {
   useEffect(() => { if (evaluatorType) localStorage.setItem(DRAFT_KEY, JSON.stringify({ evaluatorType, answers, position, feedbackId, idempotencyKey, startedAt })); }, [evaluatorType, answers, position, feedbackId, idempotencyKey, startedAt]);
   useEffect(() => { const abandon = () => { if (feedbackId && !completed) void recordFeedbackEvent(feedbackId, "feedback_abandoned", position); }; window.addEventListener("beforeunload", abandon); return () => window.removeEventListener("beforeunload", abandon); }, [feedbackId, completed, position]);
 
-  const questions = useMemo<FeedbackQuestion[]>(() => { if (!evaluatorType) return []; const specific = evaluatorType === "STUDENT_USER" ? studentQuestions : evaluatorQuestions; const alignment = String(answers.selfPerceivedAlignment ?? ""); const conditional = alignment.startsWith("A.") || alignment.startsWith("B.") ? [disagreementQuestion] : []; return [...commonQuestions, ...specific, ...conditional, finalQuestion(evaluatorType === "STUDENT_USER")]; }, [evaluatorType, answers.selfPerceivedAlignment]);
+  const questions = useMemo<FeedbackQuestion[]>(() => { if (!evaluatorType) return []; const specific = evaluatorType === "STUDENT_USER" ? studentQuestions : evaluatorQuestions; const alignment = String(answers.selfPerceivedAlignment ?? ""); const conditional = alignment.startsWith("A.") || alignment.startsWith("B.") ? [disagreementQuestion] : []; return [respondentProfileQuestion(evaluatorType), ...commonQuestions, ...specific, ...conditional, finalQuestion(evaluatorType === "STUDENT_USER")]; }, [evaluatorType, answers.selfPerceivedAlignment]);
   const current = questions[position];
   const answer = answers[current?.id];
   const exitFeedback = () => navigate("/dashboard");

@@ -1,8 +1,34 @@
 export type FeedbackQuestion = { id: string; type: "LIKERT" | "SINGLE_SELECT" | "MULTI_SELECT" | "TEXTAREA"; title: string; options?: string[]; maxSelections?: number; field?: string };
 const scale = ["1 — Nada", "2 — Poco", "3 — Algo", "4 — Bastante", "5 — Mucho"];
+export const respondentProfileQuestion = (evaluatorType: "STUDENT_USER" | "EVALUATOR"): FeedbackQuestion => ({
+  id: "respondentProfile",
+  field: "respondentProfile",
+  type: "SINGLE_SELECT",
+  title: evaluatorType === "STUDENT_USER"
+    ? "¿Cuál de estas opciones describe mejor tu situación vocacional actual?"
+    : "¿Cuál es tu principal relación con la orientación vocacional o con el sistema?",
+  options: evaluatorType === "STUDENT_USER"
+    ? [
+        "Estoy estudiando secundaria o bachillerato y todavía no he elegido una carrera.",
+        "Estoy estudiando secundaria o bachillerato y ya tengo una carrera en mente.",
+        "Estoy en la universidad y sigo explorando opciones.",
+        "Estoy en la universidad y tengo una carrera definida.",
+        "Estoy considerando cambiar de carrera.",
+        "Otra situación",
+      ]
+    : [
+        "Orientador/a vocacional",
+        "Docente",
+        "Estudiante universitario/a",
+        "Profesional con experiencia laboral",
+        "Investigador/a o evaluador/a",
+        "Familiar o acompañante",
+        "Otra relación",
+      ],
+});
 export const commonQuestions: FeedbackQuestion[] = [
-  { id: "clarityGain", field: "clarityGain", type: "LIKERT", title: "Después de completar la evaluación, ¿qué tan claro tienes ahora qué áreas vocacionales podrían encajar contigo?", options: ["1 — Nada claro", "2 — Poco claro", "3 — Algo más claro", "4 — Bastante claro", "5 — Mucho más claro"] },
-  { id: "perceivedUtility", field: "perceivedUtility", type: "LIKERT", title: "¿Qué tan útil te resultó el resultado para pensar en tu orientación vocacional?", options: ["1 — Nada útil", "2 — Poco útil", "3 — Moderadamente útil", "4 — Bastante útil", "5 — Muy útil"] },
+  { id: "clarityGain", field: "clarityGain", type: "LIKERT", title: "Después de completar la evaluación, ¿qué tan claro tienes qué áreas vocacionales podrían encajar contigo?", options: ["1 — Nada claro", "2 — Poco claro", "3 — Moderadamente claro", "4 — Bastante claro", "5 — Muy claro"] },
+  { id: "perceivedUtility", field: "perceivedUtility", type: "LIKERT", title: "¿Qué tan útil te pareció el resultado para pensar en tu orientación vocacional?", options: ["1 — Nada útil", "2 — Poco útil", "3 — Moderadamente útil", "4 — Bastante útil", "5 — Muy útil"] },
   { id: "selfPerceivedAlignment", field: "selfPerceivedAlignment", type: "SINGLE_SELECT", title: "¿Qué tan bien representa el resultado lo que tú sabes sobre tus propios intereses y capacidades?", options: ["A. No me representa", "B. Me representa poco", "C. Me representa parcialmente", "D. Me representa bastante", "E. Me representa mucho"] },
   { id: "discoveryEffect", field: "discoveryEffect", type: "SINGLE_SELECT", title: "Después de ver tu resultado, ¿qué ocurrió principalmente?", options: ["A. Confirmó exactamente lo que ya pensaba.", "B. Confirmó algunas ideas, pero también me hizo pensar en otras posibilidades.", "C. Me mostró posibilidades que no había considerado.", "D. El resultado no coincidió mucho con lo que pensaba.", "E. No estoy seguro/a."] },
   { id: "recommendationRelevance", field: "recommendationRelevance", type: "LIKERT", title: "¿Qué tan pertinentes te parecieron las áreas que aparecieron como principales en tu resultado?", options: ["1 — Nada pertinentes", "2 — Poco pertinentes", "3 — Parcialmente pertinentes", "4 — Bastante pertinentes", "5 — Muy pertinentes"] },
