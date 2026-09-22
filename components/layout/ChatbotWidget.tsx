@@ -440,6 +440,12 @@ export function ChatbotWidget() {
                 <textarea
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
                   placeholder={
                     canChat
                       ? "Pregúntame sobre carreras, fortalezas o tu resultado..."

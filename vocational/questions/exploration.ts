@@ -24,13 +24,13 @@ export const EXPLORATION_QUESTIONS: Question[] = [
       "Investigar una pregunta para la que todavía no existe una respuesta clara.", // A2
       "Entender qué factores pueden influir en cómo se siente una persona.", // A3
       "Descubrir qué hay detrás de la forma en que las personas piensan y actúan.", // A4
-      "Imaginar una idea y descubrir si podría convertirse en algo que funcione.", // A5
+      "Imaginar una idea y descubrir si podría convertirse en una solucón.", // A5
       "Entender cómo cambian los resultados cuando cambian los números o las decisiones.", // A6
       "Descubrir qué hace que una idea resulte interesante para otras personas.", // A7
       "Probar distintas formas de expresar una misma idea.", // A8
       "Descubrir qué puede ayudar a una persona a comprender algo nuevo.", // A9
       "Entender cómo las reglas influyen en la forma en que vivimos juntos.", // A10
-      "Descubrir cómo transformar una idea en una estructura, máquina o solución que funcione.", // A11
+      "Descubrir cómo convertir una idea en un objeto, mecanismo o solución física que funcione.", // A11
       "Observar cómo cambian los seres vivos según las condiciones que los rodean.", // A12
     ],
   },

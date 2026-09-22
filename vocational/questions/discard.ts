@@ -14,8 +14,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que pasar varios meses profundizando en un tema que no elegiste tú, ¿cuál tipo de tema te costaría más mantener tu curiosidad?",
-
+      "Si durante varios meses tuvieras que seguir profundizando en un mismo tema, ¿cuál te costaría más mantener como algo que realmente quieres seguir descubriendo?",
     targetDimension: "Intereses",
 
     dimension: "Intereses",
@@ -23,18 +22,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Pasar meses intentando entender cómo funciona algo digital hasta conocerlo realmente bien.", // A1
-      "Seguir una pregunta durante mucho tiempo para descubrir qué hay detrás de ella.", // A2
-      "Profundizar en temas relacionados con el cuerpo, la salud y el bienestar.", // A3
-      "Intentar comprender por qué las personas piensan, sienten o actúan como lo hacen.", // A4
-      "Explorar cómo una idea podría convertirse en algo que otras personas quieran utilizar.", // A5
-      "Intentar descubrir qué cuentan los números sobre una situación.", // A6
-      "Entender qué hace que una idea consiga llamar la atención de otras personas.", // A7
-      "Explorar diferentes formas de expresar una idea y crear algo con personalidad propia.", // A8
-      "Descubrir nuevas formas de ayudar a alguien a aprender o mejorar.", // A9
-      "Intentar comprender por qué ocurren determinados problemas dentro de la sociedad.", // A10
-      "Entender cómo funcionan y se pueden mejorar objetos, estructuras o máquinas.", // A11
-      "Observar animales, plantas y lugares naturales para entender qué ocurre en ellos.", // A12
+      "Seguir intentando comprender cómo funciona algo digital hasta conocerlo a fondo.", // A1
+      "Seguir investigando una pregunta sin tener claro desde el principio cuál será la respuesta.", // A2
+      "Seguir profundizando en temas relacionados con el cuerpo, la salud y el bienestar.", // A3
+      "Seguir intentando comprender por qué las personas piensan, sienten o actúan de determinada manera.", // A4
+      "Seguir explorando cómo una idea podría convertirse en algo que otras personas utilicen.", // A5
+      "Seguir buscando qué información puede explicar los resultados de una situación.", // A6
+      "Seguir intentando comprender qué hace que una idea consiga llamar la atención de otras personas.", // A7
+      "Seguir explorando diferentes formas de expresar una idea y darle una identidad propia.", // A8
+      "Seguir buscando formas de ayudar a alguien a comprender o desarrollar algo.", // A9
+      "Seguir intentando comprender por qué determinados problemas aparecen dentro de una sociedad.", // A10
+      "Seguir comprendiendo cómo funcionan objetos, estructuras o máquinas y cómo podrían mejorarse.", // A11
+      "Seguir observando cómo cambian los seres vivos y los lugares donde se encuentran.", // A12
     ],
   },
 
@@ -49,8 +48,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      " En un proyecto donde todas las tareas son importantes, ¿qué tipo de tarea preferirías que otra persona se encargara de hacer?",
-
+      "En un proyecto donde todas las tareas son importantes, ¿qué tipo de tarea te resultaría más difícil asumir personalmente?",
     targetDimension: "Habilidades",
 
     dimension: "Habilidades",
@@ -58,18 +56,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Ser la persona que tiene que encontrar qué está fallando y conseguir que vuelva a funcionar.", // A1
-      "Ser quien busca información, compara lo encontrado y decide qué explicación tiene más sentido.", // A2
-      "Ser quien tiene que actuar correctamente cuando está en juego el bienestar de otra persona.", // A3
-      "Ser quien tiene que comprender a las personas y saber cómo responder cuando están pasando por algo difícil.", // A4
-      "Ser quien toma la iniciativa cuando nadie sabe todavía si una idea va a funcionar.", // A5
-      "Ser quien revisa la información disponible y la utiliza para decidir qué conviene hacer.", // A6
-      "Ser quien tiene que conseguir que otras personas entiendan, recuerden o se interesen por una idea.", // A7
-      "Ser quien transforma una idea en algo original y consigue que tenga una forma propia.", // A8
-      "Ser quien consigue explicar algo de manera que otra persona realmente pueda aprenderlo.", // A9
-      "Ser quien analiza diferentes posiciones y construye una explicación para defender una decisión.", // A10
-      "Ser quien se encarga de que algo quede bien hecho y funcione correctamente en la práctica.", // A11
-      "Ser quien observa lo que ocurre en un lugar y encuentra una manera de actuar sin dañarlo.", // A12
+      "Detectar qué está fallando y encontrar una forma de hacer que vuelva a funcionar.", // A1
+      "Buscar información, comparar evidencias y decidir qué explicación tiene más sentido.", // A2
+      "Identificar qué necesita una persona y encontrar una forma adecuada de responder.", // A3
+      "Comprender cómo están reaccionando las personas y decidir cómo responder ante ello.", // A4
+      "Tomar la iniciativa cuando todavía no está claro si una idea puede funcionar.", // A5
+      "Analizar información y resultados para decidir qué alternativa conviene seguir.", // A6
+      "Encontrar la manera de presentar una idea para que otras personas la comprendan o le presten atención.", // A7
+      "Transformar una idea en algo original y encontrar una forma propia de expresarla.", // A8
+      "Explicar algo de manera que otra persona pueda comprenderlo y avanzar por sí misma.", // A9
+      "Analizar distintas posiciones y construir una explicación que permita sostener una decisión.", // A10
+      "Diseñar, construir o ajustar algo hasta conseguir que funcione correctamente en la práctica.", // A11
+      "Observar lo que ocurre en un lugar y encontrar una forma adecuada de actuar en esas condiciones.", // A12
     ],
   },
 
@@ -84,8 +82,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si tuvieras que resolver un problema utilizando solo una forma de abordarlo durante todo el proyecto, ¿cuál te resultaría menos natural?",
-
+      "Si durante un proyecto tuvieras que resolver los problemas usando siempre la misma forma de pensar, ¿cuál te resultaría más difícil de mantener?",
     targetDimension: "Pensamiento",
 
     dimension: "Pensamiento",
@@ -93,18 +90,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Tener que dividir un problema en partes pequeñas y seguir un orden hasta encontrar una solución.", // A1
-      "Tener que suspender una conclusión hasta reunir suficiente información para estar seguro.", // A2
-      "Tener que pensar primero en las consecuencias que una decisión puede tener sobre el bienestar de alguien.", // A3
-      "Tener que interpretar constantemente lo que otras personas piensan, sienten o necesitan.", // A4
-      "Tener que pensar en posibilidades futuras y decidir cuál merece la pena intentar.", // A5
-      "Tener que comparar diferentes opciones utilizando números, probabilidades y resultados.", // A6
-      "Tener que pensar primero en cómo conseguir que otras personas entiendan o apoyen una idea.", // A7
-      "Tener que abandonar una solución conocida y buscar una posibilidad completamente diferente.", // A8
-      "Tener que convertir ideas complicadas en explicaciones sencillas para otras personas.", // A9
-      "Tener que considerar argumentos enfrentados y decidir qué posición tiene más sentido.", // A10
-      "Tener que imaginar cómo funcionaría una solución en la realidad antes de llevarla a cabo.", // A11
-      "Tener que pensar en cómo una decisión puede cambiar las relaciones entre diferentes elementos de un entorno.", // A12
+      "Dividir un problema en partes pequeñas y seguir un orden hasta encontrar una solución.", // A1
+      "Esperar a tener suficiente información antes de aceptar una explicación.", // A2
+      "Pensar primero en cómo una decisión puede afectar al bienestar de alguien.", // A3
+      "Interpretar constantemente lo que otras personas piensan, sienten o necesitan.", // A4
+      "Buscar posibilidades futuras y decidir cuál merece la pena intentar.", // A5
+      "Comparar opciones utilizando datos, probabilidades y posibles resultados.", // A6
+      "Pensar primero en cómo presentar una idea para que otras personas la comprendan o la apoyen.", // A7
+      "Dejar de lado una solución conocida para buscar una posibilidad completamente diferente.", // A8
+      "Convertir información compleja en explicaciones sencillas para otras personas.", // A9
+      "Considerar argumentos y posiciones diferentes antes de decidir.", // A10
+      "Imaginar cómo funcionaría una solución en la práctica antes de llevarla a cabo.", // A11
+      "Pensar en cómo una decisión puede modificar las relaciones entre distintos elementos del entorno.", // A12
     ],
   },
 
@@ -119,8 +116,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Te asignan una parte del proyecto y puedes cambiarla por otra. ¿Qué tipo de actividad intentarías evitar?",
-
+      "Imagina que una parte del proyecto se convierte en una tarea habitual durante varias semanas. ¿Cuál te costaría más mantener?",
     targetDimension: "Actividades",
 
     dimension: "Actividades",
@@ -128,18 +124,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Pasar buena parte del tiempo creando, probando y mejorando algo digital.", // A1
-      "Pasar buena parte del tiempo buscando información, haciendo pruebas y sacando conclusiones.", // A2
-      "Pasar buena parte del tiempo realizando actividades destinadas a mejorar el bienestar de otras personas.", // A3
-      "Pasar buena parte del tiempo hablando con personas y tratando de comprender sus situaciones.", // A4
+      "Pasar buena parte del tiempo creando, probando y mejorando una solución digital.", // A1
+      "Pasar buena parte del tiempo investigando, haciendo pruebas y buscando explicaciones.", // A2
+      "Pasar buena parte del tiempo trabajando sobre necesidades relacionadas con el bienestar de otras personas.", // A3
+      "Pasar buena parte del tiempo interactuando con personas para comprender sus situaciones.", // A4
       "Pasar buena parte del tiempo organizando recursos, tomando decisiones y haciendo avanzar una idea.", // A5
-      "Pasar buena parte del tiempo revisando información numérica para decidir qué hacer.", // A6
-      "Pasar buena parte del tiempo creando formas de comunicar una idea y conseguir que llegue a otras personas.", // A7
-      "Pasar buena parte del tiempo creando, diseñando y probando diferentes posibilidades.", // A8
+      "Pasar buena parte del tiempo revisando datos y resultados para decidir qué hacer.", // A6
+      "Pasar buena parte del tiempo buscando formas de comunicar una idea y conseguir que llegue a otras personas.", // A7
+      "Pasar buena parte del tiempo creando, diseñando y probando distintas posibilidades.", // A8
       "Pasar buena parte del tiempo explicando cosas y acompañando a otras personas mientras aprenden.", // A9
-      "Pasar buena parte del tiempo analizando problemas de la sociedad y diferentes maneras de afrontarlos.", // A10
-      "Pasar buena parte del tiempo construyendo, arreglando o mejorando cosas que puedas ver y utilizar.", // A11
-      "Pasar buena parte del tiempo fuera de espacios cerrados, observando o trabajando con la naturaleza.", // A12
+      "Pasar buena parte del tiempo analizando situaciones que afectan a varias personas y buscando distintas formas de abordarlas.", // A10
+      "Pasar buena parte del tiempo construyendo, ajustando o mejorando soluciones concretas.", // A11
+      "Pasar buena parte del tiempo observando o trabajando directamente en espacios naturales.", // A12
     ],
   },
 
@@ -154,8 +150,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Tienes que trabajar durante varias semanas en uno de tres entornos diferentes. ¿En cuál crees que te costaría más sentirte cómodo?",
-
+      "Tienes que trabajar durante varias semanas en uno de varios entornos diferentes. ¿En cuál crees que te costaría más sentirte cómodo de forma habitual?",
     targetDimension: "Entorno",
 
     dimension: "Entorno",
@@ -163,18 +158,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Un entorno donde pasarías gran parte del día frente a una pantalla y concentrado en resolver problemas.", // A1
-      "Un entorno tranquilo donde necesitarías mucha concentración y paciencia para investigar.", // A2
-      "Un entorno donde tus decisiones pueden afectar directamente al bienestar de otras personas.", // A3
-      "Un entorno donde tendrías contacto constante con personas y sus situaciones personales.", // A4
-      "Un entorno cambiante donde tendrías que asumir riesgos y adaptarte a resultados inciertos.", // A5
-      "Un entorno donde se espera que las decisiones estén respaldadas por información y resultados concretos.", // A6
-      "Un entorno muy social donde tendrías que hablar, presentar ideas y conseguir la atención de otras personas.", // A7
-      "Un entorno donde recibirías opiniones y críticas frecuentes sobre lo que creas.", // A8
-      "Un entorno donde trabajarías constantemente con personas que necesitan orientación o acompañamiento.", // A9
-      "Un entorno donde serían frecuentes los debates, desacuerdos y situaciones sociales complejas.", // A10
-      "Un entorno práctico donde tendrías que trabajar directamente con objetos, herramientas o espacios físicos.", // A11
-      "Un entorno donde gran parte de tu trabajo dependería de lugares abiertos y condiciones naturales cambiantes.", // A12
+      "Un entorno donde pasarías gran parte del día trabajando con pantallas y herramientas digitales.", // A1
+      "Un entorno tranquilo donde necesitarías concentrarte durante bastante tiempo.", // A2
+      "Un entorno donde tus decisiones tendrían relación directa con el bienestar de otras personas.", // A3
+      "Un entorno con interacción frecuente y cercana con diferentes personas.", // A4
+      "Un entorno donde tendrías que adaptarte con frecuencia a cambios y nuevas posibilidades.", // A5
+      "Un entorno donde las decisiones estuvieran guiadas habitualmente por datos y resultados.", // A6
+      "Un entorno con contacto frecuente con otras personas para compartir ideas y recibir respuestas.", // A7
+      "Un entorno donde recibirías opiniones y comentarios frecuentes sobre lo que haces.", // A8
+      "Un entorno donde fuera habitual orientar, explicar o acompañar a otras personas.", // A9
+      "Un entorno donde fueran frecuentes las conversaciones sobre distintas posiciones y situaciones sociales.", // A10
+      "Un entorno práctico donde trabajarías directamente con objetos, herramientas o espacios físicos.", // A11
+      "Un entorno donde buena parte del trabajo dependiera de espacios abiertos y condiciones naturales.", // A12
     ],
   },
 
@@ -189,8 +184,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Terminas un proyecto con buenos resultados, pero solo uno de estos logros puede ser tu recompensa principal. ¿Cuál te dejaría más indiferente?",
-
+      "Terminas un proyecto con buenos resultados, pero solo uno de estos aspectos podría ser el principal motivo para sentir que valió la pena. ¿Cuál tendría menos importancia para ti?",
     targetDimension: "Motivaciones",
 
     dimension: "Motivaciones",
@@ -198,18 +192,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Sentir que conseguí hacer funcionar algo que al principio parecía difícil.", // A1
-      "Saber que descubrí algo que antes no entendía.", // A2
-      "Saber que mi trabajo hizo que alguien estuviera mejor.", // A3
-      "Sentir que llegué a comprender realmente a una persona o situación.", // A4
-      "Ver que una idea mía consiguió convertirse en algo con posibilidades de crecer.", // A5
-      "Tener resultados claros que demuestren que tomé buenas decisiones.", // A6
-      "Ver que mi trabajo consiguió llamar la atención y generar interés en otras personas.", // A7
-      "Sentir orgullo por haber creado algo original que refleja mi propia visión.", // A8
-      "Ver que alguien aprendió o mejoró gracias a lo que hice.", // A9
-      "Saber que mi trabajo ayudó a solucionar un problema que afecta a otras personas.", // A10
-      "Poder mostrar algo terminado y decir que funciona realmente bien.", // A11
-      "Saber que mi trabajo ayudó a cuidar o mejorar un espacio natural.", // A12
+      "Haber conseguido que algo difícil terminara funcionando.", // A1
+      "Haber descubierto algo que antes no comprendía.", // A2
+      "Haber producido una mejora concreta en la experiencia de alguien.", // A3
+      "Haber comprendido mejor a una persona o una situación.", // A4
+      "Haber convertido una idea en algo con posibilidades de continuar.", // A5
+      "Haber obtenido resultados claros que permitieran evaluar las decisiones tomadas.", // A6
+      "Haber conseguido que una idea llegara a otras personas y generara interés.", // A7
+      "Haber desarrollado algo con una forma y una identidad propias.", // A8
+      "Haber contribuido a que otra persona aprendiera o avanzara.", // A9
+      "Haber contribuido a resolver una situación que afecta a varias personas.", // A10
+      "Haber terminado con una solución concreta que funcionara correctamente.", // A11
+      "Haber contribuido a conservar o mejorar un espacio natural.", // A12
     ],
 
   },
@@ -225,8 +219,8 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Varias formas de hacer un proyecto consiguen resultados similares, pero una exige priorizar algo que para ti no es especialmente importante. ¿Qué principio te costaría más defender?",
-
+      "En un proyecto importante, tienes que priorizar una forma de trabajar y dejar otra en segundo plano. ¿Cuál de estas prioridades te costaría más mantener durante todo el proyecto?",
+    
     targetDimension: "Valores",
 
     dimension: "Valores",
@@ -234,19 +228,18 @@ export const DISCARD_QUESTIONS: Question[] = [
     adaptive: true,
 
     options: [
-      "Que el proyecto permita buscar nuevas formas de hacer las cosas.", // A1
-      "Que las decisiones se tomen con honestidad y con suficiente información para estar seguros.", // A2
-      "Que el bienestar de las personas tenga prioridad cuando haya que elegir.", // A3
-      "Que se respeten las necesidades y perspectivas de las personas involucradas.", // A4
-      "Que exista libertad para tomar decisiones propias y asumir sus consecuencias.", // A5
-      "Que las decisiones se basen en hechos y resultados, no solo en opiniones.", // A6
-      "Que las ideas puedan llegar a otras personas y generar influencia.", // A7
-      "Que cada persona pueda expresar su propia forma de pensar y crear.", // A8
-      "Que el proyecto contribuya al crecimiento y aprendizaje de otras personas.", // A9
-      "Que las decisiones tengan en cuenta lo que es justo para las personas afectadas.", // A10
-      "Que el resultado final cumpla un nivel alto de calidad, aunque requiera más esfuerzo.", // A11
-      "Que las decisiones tengan en cuenta el impacto que tendrán en el entorno a largo plazo.", // A12
+      "Buscar nuevas formas de hacer las cosas aunque todavía no estén probadas.", // A1
+      "Tener tiempo para comprender bien una situación antes de llegar a una conclusión.", // A2
+      "Priorizar que el resultado responda a una necesidad concreta de alguien.", // A3
+      "Tener en cuenta cómo una decisión afecta a las personas involucradas.", // A4
+      "Tener libertad para tomar mis propias decisiones y asumir sus consecuencias.", // A5
+      "Basar las decisiones principalmente en información comprobable y resultados.", // A6
+      "Dar importancia a que una idea pueda llegar a otras personas y generar una respuesta.", // A7
+      "Mantener la posibilidad de expresar una perspectiva propia.", // A8
+      "Dar prioridad a que otras personas puedan aprender o desarrollarse.", // A9
+      "Considerar diferentes posiciones antes de decidir sobre una situación colectiva.", // A10
+      "Mantener un nivel alto de precisión y calidad aunque requiera más tiempo.", // A11
+      "Considerar las consecuencias que una decisión puede tener sobre el entorno a largo plazo.", // A12
     ],
   },
-
 ];

@@ -5,7 +5,7 @@ import { Question } from "../types";
 export const BASE_QUESTIONS: Question[] = [
 
   // ============================================================
-  // 1. CONTEXTO PERSONAL
+  // 1 y 2. CONTEXTO PERSONAL
   // ============================================================
 
   {
@@ -42,7 +42,7 @@ export const BASE_QUESTIONS: Question[] = [
     type: "multi-select",
 
     question:
-        "¿Cuál de estos temas te gustaría conocer o explorar más?",
+        "¿Cuál de estos temas te gustaría explorar más?",
 
     options: [
         "Tecnología, programación y sistemas",
@@ -74,8 +74,7 @@ export const BASE_QUESTIONS: Question[] = [
   type: "multi-select",
 
   question:
-    "¿En cuál de estas cosas sientes que tienes mayor facilidad?",
-
+    "¿En cuál de estas actividades sientes que tienes mayor facilidad?",
   options: [
     "Entender cómo funcionan los sistemas",
     "Analizar información y encontrar patrones",
@@ -83,11 +82,11 @@ export const BASE_QUESTIONS: Question[] = [
     "Comprender a las personas y sus emociones",
     "Organizar proyectos y tomar decisiones",
     "Trabajar con números y datos",
-    "Explicar ideas y comunicarme",
-    "Crear ideas, diseños o soluciones originales",
+    "Comunicar ideas y captar la atención",
+    "Crear diseños y propuestas visuales originales",
     "Explicar, enseñar o ayudar a otros a aprender",
     "Argumentar y analizar situaciones sociales",
-    "Construir, manipular o resolver problemas técnicos",
+    "Construir, ajustar o resolver problemas técnicos",
     "Comprender fenómenos de la naturaleza",
   ],
 
@@ -108,26 +107,22 @@ export const BASE_QUESTIONS: Question[] = [
       "Cuando tienes que resolver algo difícil, ¿qué tipo de enfoque te resulta más natural?",
 
     options: [
-      "Ordenar el problema y encontrar una lógica",
+      "Dividir el problema en partes y seguir un orden para resolverlo",
       "Investigar datos y buscar evidencias",
       "Analizar síntomas y encontrar posibles causas",
-      "Comprender las causas y perspectivas de las personas",
-      "Buscar estrategias y oportunidades",
+      "Comprender cómo piensan y reaccionan las personas",
+      "Buscar oportunidades y pensar cómo aprovecharlas",
       "Comparar números, costos y resultados",
-      "Buscar la mejor forma de comunicar o persuadir",
+      "Pensar cómo presentar una idea para que genere interés",
       "Imaginar alternativas diferentes",
-      "Pensar cómo ayudar a alguien a desarrollarse",
+      "Pensar cómo ayudar a alguien a aprender una habilidad",
       "Cuestionar argumentos y evaluar distintas posiciones",
-      "Pensar cómo convertir una idea en algo funcional",
+      "Pensar cómo construir una solución que funcione en la práctica",
       "Comprender cómo interactúan los elementos de un sistema natural",
     ],
 
     adaptive: false,
 
-    // El usuario puede seleccionar hasta 3 enfoques
-
-
-    // El orden representa qué enfoque le resulta más natural
     
   },
 
@@ -147,24 +142,18 @@ export const BASE_QUESTIONS: Question[] = [
       "Resolver problemas tecnológicos",
       "Investigar y descubrir información",
       "Cuidar y mejorar el bienestar",
-      "Comprender y acompañar personas",
+      "Comprender y acompañar a las personas",
       "Crear y gestionar proyectos",
-      "Analizar recursos y tomar decisiones",
-      "Comunicar ideas e influir",
-      "Diseñar y crear",
+      "Analizar datos económicos y tomar decisiones",
+      "Comunicar ideas e influir en decisiones",
+      "Diseñar y crear propuestas visuales",
       "Enseñar y desarrollar personas",
       "Argumentar y analizar problemas sociales",
-      "Construir y transformar",
+      "Diseñar y construir soluciones físicas",
       "Explorar y trabajar con la naturaleza",
     ],
 
     adaptive: false,
-
-    // El usuario puede seleccionar hasta 3 actividades
-
-
-    // El orden representa qué actividad prefiere realizar con mayor frecuencia
-    
   },
 
     // ============================================================
@@ -182,24 +171,20 @@ export const BASE_QUESTIONS: Question[] = [
     options: [
       "Con tecnología, sistemas y herramientas digitales",
       "En investigación, análisis o experimentación",
-      "En un entorno orientado al bienestar",
+      "En un entorno orientado al bienestar y salud",
       "Con contacto cercano con personas",
       "En empresas y proyectos de negocio",
       "En entornos financieros y analíticos",
       "En comunicación, medios o marketing",
       "En espacios creativos y de diseño",
-      "En educación y desarrollo de personas",
-      "En instituciones, sociedad o ámbito jurídico",
+      "En un entorno de educación y aprendizaje",
+      "En instituciones y ámbitos relacionados con leyes y sociedad",
       "En entornos técnicos, constructivos o de ingeniería",
       "En contacto con naturaleza y espacios al aire libre",
     ],
 
     adaptive: false,
 
-    // El usuario puede seleccionar hasta 3 entornos
-
-
-    // El orden representa qué entorno prefiere
     
   },
 
@@ -219,24 +204,20 @@ export const BASE_QUESTIONS: Question[] = [
       "Superar desafíos tecnológicos",
       "Descubrir y comprender cosas nuevas",
       "Mejorar el bienestar de las personas",
-      "Comprender y transformar positivamente a las personas",
+      "Comprender cómo piensan y actúan las personas",
       "Crear oportunidades y hacer crecer proyectos",
-      "Alcanzar seguridad y éxito económico",
-      "Influir y generar impacto",
+      "Lograr resultados económicos medibles",
+      "Conseguir que mi idea llegue a otras personas y genere interés",
       "Expresar ideas y crear algo propio",
       "Ayudar y desarrollar personas",
-      "Generar cambios en la sociedad",
-      "Construir y dejar resultados concretos",
+      "Contribuir a resolver problemas de la sociedad",
+      "Construir soluciones y ver resultados concretos",
       "Proteger y preservar la naturaleza",
     ],
 
     adaptive: false,
 
-    // El usuario puede seleccionar hasta 3 motivaciones
-    
-
-    // El orden representa qué motivación considera más importante
-    
+  
   },
 
     // ============================================================
@@ -258,19 +239,14 @@ export const BASE_QUESTIONS: Question[] = [
       "Comprensión de las personas",
       "Autonomía y emprendimiento",
       "Seguridad y estabilidad",
-      "Expresión e influencia",
+      "Comunicación e influencia",
       "Creatividad y expresión",
-      "Desarrollo de las personas",
-      "Justicia y responsabilidad social",
-      "Precisión y excelencia técnica",
+      "Desarrollo de las personas visual",
+      "Justicia y compromiso social",
+      "Precisión y calidad técnica",
       "Sostenibilidad",
     ],
 
     adaptive: false,
-
-    // El usuario puede seleccionar hasta 3 valores
-
-    // El orden representa qué valor considera más importante
-    
   },
 ];
