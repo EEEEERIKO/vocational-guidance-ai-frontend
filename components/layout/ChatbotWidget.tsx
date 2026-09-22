@@ -151,7 +151,6 @@ export function ChatbotWidget() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const historyLoadAttemptedRef = useRef(false);
   const pathname = usePathname();
   const [canChat, setCanChat] = useState(false);
   const authUser = authService.getUser();
@@ -187,24 +186,28 @@ export function ChatbotWidget() {
   }, [pathname, isOpen]);
 
   useEffect(() => {
-    if (!isOpen || !canChat || historyLoadAttemptedRef.current || loadingHistory) return;
-    historyLoadAttemptedRef.current = true;
+    if (!isOpen || !canChat) return;
+
     let cancelled = false;
     const loadHist = async () => {
+      setLoadingHistory(true);
       try {
-        setLoadingHistory(true);
         const history = await getVocationalChatHistory();
         if (cancelled) return;
         setConversationHistory(history.conversations);
       } catch {
-        //
+        if (!cancelled) {
+          setError("No pudimos cargar el historial del chat.");
+        }
       } finally {
         if (!cancelled) setLoadingHistory(false);
       }
     };
     void loadHist();
-    return () => { cancelled = true; };
-  }, [canChat, isOpen, loadingHistory]);
+    return () => {
+      cancelled = true;
+    };
+  }, [canChat, isOpen]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
