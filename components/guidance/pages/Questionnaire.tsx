@@ -20,9 +20,10 @@ import { Progress } from "@/components/guidance/ui/progress";
 
 import {
   getInitialQuestion,
+  getNextQuestion,
   submitAnswer,
 } from "@/vocational/engine";
-import { createAssessment, finalizeVocationalAssessment, saveAssessmentAnswer, saveAssessmentEvent, startVocationalAssessment, storeLastAssessment } from "@/lib/assessmentApi";
+import { createAssessment, finalizeVocationalAssessment, getMyAssessments, saveAssessmentAnswer, saveAssessmentEvent, startVocationalAssessment, storeLastAssessment, updateAssessmentProgress } from "@/lib/assessmentApi";
 
 import {
   createInitialProfile
@@ -170,9 +171,12 @@ export function Questionnaire() {
   const [isHydrated, setIsHydrated] = useState(false);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const pendingWrites = useRef<Promise<unknown>[]>([]);
+  const progressWriteChain = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
-    const restore = () => {
+    const restore = async () => {
+      let restored = false;
+
       try {
         const raw = sessionStorage.getItem(IN_PROGRESS_TEST_KEY);
         if (raw) {
@@ -189,15 +193,49 @@ export function Questionnaire() {
             setProfile(profile);
             setCurrentQuestion(persisted.currentQuestion);
             setAssessmentId(persisted.assessmentId ?? null);
+            restored = Boolean(persisted.assessmentId);
           }
         }
       } catch {
         sessionStorage.removeItem(IN_PROGRESS_TEST_KEY);
-      } finally {
-        setIsHydrated(true);
       }
+
+      if (!restored) {
+        try {
+          const assessments = await getMyAssessments();
+          const persisted = assessments.find(
+            assessment => assessment.assessmentType === "VOCATIONAL_AREAS" &&
+              assessment.status.toUpperCase() === "IN_PROGRESS" &&
+              assessment.vocationalProfile,
+          );
+
+          if (persisted?.vocationalProfile) {
+            const restoredProfile: ProfileState = {
+              ...persisted.vocationalProfile,
+              evidence: persisted.vocationalProfile.evidence.map(evidence => ({
+                ...evidence,
+                phase: evidence.phase ?? inferEvidencePhase(evidence.questionId),
+              })),
+              rankingHistory: persisted.vocationalProfile.rankingHistory ?? [],
+            };
+
+            setProfile(restoredProfile);
+            setCurrentQuestion(
+              restoredProfile.answeredQuestionIds.length > 0
+                ? getNextQuestion(restoredProfile)
+                : getInitialQuestion(),
+            );
+            setAssessmentId(persisted.id);
+            restored = true;
+          }
+        } catch (error) {
+          console.error("No se pudo recuperar la evaluación en progreso", error);
+        }
+      }
+
+      setIsHydrated(true);
     };
-    queueMicrotask(restore);
+    void restore();
   }, []);
 
   useEffect(() => {
@@ -423,6 +461,13 @@ export function Questionnaire() {
           metadata: { position: result.profile.questionCount },
         }).catch(error => console.error("No se pudo persistir el evento", error));
         pendingWrites.current.push(eventWrite);
+        const progressWrite = progressWriteChain.current
+          .catch(() => undefined)
+          .then(() => updateAssessmentProgress(assessmentId, result.profile));
+        progressWriteChain.current = progressWrite.catch(error => {
+          console.error("No se pudo guardar el progreso del perfil", error);
+        });
+        pendingWrites.current.push(progressWrite);
 
         if (result.nextQuestion) {
           const nextPhase = result.nextQuestion.phase;

@@ -149,6 +149,19 @@ export async function saveAssessmentEvent(
   await withRetry(() => api.post(`/assessments/${assessmentId}/events`, event));
 }
 
+export async function updateAssessmentProgress(
+  assessmentId: string,
+  profile: ProfileState,
+): Promise<void> {
+  await withRetry(() => api.patch(`/assessments/${assessmentId}`, {
+    rawAnswers: Object.fromEntries(
+      profile.answers.map(answer => [answer.questionId, answer.value]),
+    ),
+    vocationalProfile: profile,
+    currentPhase: profile.phase,
+  }));
+}
+
 export async function finalizeVocationalAssessment(
   assessmentId: string,
   rawAnswers: Record<string, unknown>,
