@@ -5,7 +5,11 @@ import { ProfileState, Question, VocationalArea } from "../types";
 import { evaluateConfirmation } from "./confirmationValue";
 
 export const MAX_DISCARD_QUESTIONS = 3;
-export const DISCARD_INFORMATION_THRESHOLD = 0.3;
+// The value is normalized over the still-competitive hypotheses, not over all
+// 12 areas. A value of 0.05 represents a small but actionable opportunity to
+// eliminate or separate a live candidate; MAX_DISCARD_QUESTIONS remains the
+// hard safety limit.
+export const DISCARD_INFORMATION_THRESHOLD = 0.05;
 
 export type DiscardStatus = "not_started" | "active" | "resolved" | "inconclusive" | "conflicted";
 
@@ -92,7 +96,9 @@ export function calculateDiscardQuestionValue(question: Question, state: Profile
   const eliminationPotential = Math.min(Math.max(...spreads.map(item => item.elimination), 0), 1);
   const discriminationPotential = Math.min(Math.max(...spreads.map(item => item.discrimination), 0), 1);
   const uncertainty = competitive.reduce((sum, candidate) => sum + candidate.uncertainty, 0) / competitive.length;
-  const candidateRelevance = competitive.length / Math.max(ranked.length, 1);
+  // Areas that are already far behind should not dilute the value of a
+  // discard question. Two or three live hypotheses are the relevant frame.
+  const candidateRelevance = Math.min(competitive.length / 3, 1);
   const value = candidateRelevance * uncertainty * eliminationPotential * discriminationPotential * independence;
   return { value, eliminationPotential, discriminationPotential, independence };
 }
@@ -123,7 +129,7 @@ export function shouldEnterDiscard(state: ProfileState): boolean {
   const relativeGap = (winner.score - runnerUp.score) / Math.max(Math.abs(winner.score), 1);
   const confirmation = evaluateConfirmation(state);
   const ambiguous = competitive.length >= 3 || relativeGap < 0.15 || winner.uncertainty > 0.4 || confirmation.status === "conflicting" || confirmation.status === "rejected" || confirmation.status === "confirming";
-  return ambiguous && confirmation.status !== "confirmed";
+  return ambiguous;
 }
 
 export function evaluateDiscard(state: ProfileState): DiscardAnalysis {
