@@ -9,7 +9,6 @@ import { Onboarding } from "@/components/guidance/pages/Onboarding";
 import { Questionnaire } from "@/components/guidance/pages/Questionnaire";
 import { Results } from "@/components/guidance/pages/Results";
 import { AssessmentFeedback } from "@/components/guidance/pages/AssessmentFeedback";
-import { FeedbackPrompt } from "@/components/Feedback/FeedbackPrompt";
 
 type GuidanceAppProps = { slug?: string[] };
 
@@ -26,6 +25,5 @@ export function GuidanceApp({ slug }: GuidanceAppProps) {
     {route === "dropout-risk" && <DropoutRisk />}
     {route === "dashboard" && <Dashboard />}
     {!routes.includes(route) && <NotFound />}
-    <FeedbackPrompt />
   </div>;
 }

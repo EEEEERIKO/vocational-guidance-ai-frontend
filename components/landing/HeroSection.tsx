@@ -21,6 +21,10 @@ export function HeroSection() {
     );
   }
 
+  function handleShowDemo() {
+    router.push("/how-it-works");
+  }
+
   return (
     <section className="relative flex min-h-[880px] items-center overflow-hidden pt-16 md:pt-20">
       <Parallax className="absolute inset-0 -z-10" speed={0.2}>
@@ -64,6 +68,8 @@ export function HeroSection() {
                 Comenzar evaluacion
               </motion.button>
               <motion.button
+                type="button"
+                onClick={handleShowDemo}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 className="flex items-center justify-center gap-2 rounded-full border border-outline-variant/30 px-8 py-4 font-semibold text-on-background transition-all hover:bg-surface-variant/40"
