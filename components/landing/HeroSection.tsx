@@ -3,12 +3,24 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { BrainCircuit, PlayCircle, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { FadeIn } from "@/components/animations/FadeIn";
 import { Parallax } from "@/components/animations/Parallax";
 import { StaggerContainer, StaggerItem } from "@/components/animations/StaggerContainer";
+import { authService } from "@/lib/auth/authService";
 import { students } from "@/lib/content/landing";
 
 export function HeroSection() {
+  const router = useRouter();
+
+  function handleStartAssessment() {
+    router.push(
+      authService.isAuthenticated()
+        ? "/platform/dashboard"
+        : "/login/register",
+    );
+  }
+
   return (
     <section className="relative flex min-h-[880px] items-center overflow-hidden pt-16 md:pt-20">
       <Parallax className="absolute inset-0 -z-10" speed={0.2}>
@@ -43,6 +55,8 @@ export function HeroSection() {
           <FadeIn delay={0.2}>
             <div className="flex flex-col gap-4 pt-2 sm:flex-row">
               <motion.button
+                type="button"
+                onClick={handleStartAssessment}
                 whileHover={{ scale: 1.02, boxShadow: "0 0 40px rgba(105,156,255,0.30)" }}
                 whileTap={{ scale: 0.97 }}
                 className="rounded-full bg-gradient-to-r from-primary to-primary-container px-8 py-4 text-lg font-bold text-on-primary-container"
