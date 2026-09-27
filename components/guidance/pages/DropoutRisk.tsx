@@ -437,12 +437,7 @@ export function DropoutRisk() {
                 Ver Dashboard completo
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
-              <Button
-                variant="outline"
-                className="border-purple-500/30 text-purple-300 hover:bg-purple-500/10 px-8 py-6 text-lg rounded-2xl"
-              >
-                Contactar asesor
-              </Button>
+              
             </div>
           </Card>
         </motion.div>
