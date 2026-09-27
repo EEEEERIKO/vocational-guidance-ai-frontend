@@ -29,6 +29,11 @@ type ChatBubbleProps = {
   onAnimationEnd?: () => void;
 };
 
+const CHATBOT_HIDDEN_PATHS = [
+  "/platform/questionnaire",
+  "/platform/chaside",
+];
+
 
 function ChatBubble({
   message,
@@ -152,6 +157,9 @@ export function ChatbotWidget() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname();
+  const isHidden = CHATBOT_HIDDEN_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
   const [canChat, setCanChat] = useState(false);
   const authUser = authService.getUser();
   const authKey = authUser?.id ? String(authUser.id) : authUser?.email || "anonymous";
@@ -275,6 +283,10 @@ export function ChatbotWidget() {
     } finally {
       setIsSending(false);
     }
+  }
+
+  if (isHidden) {
+    return null;
   }
 
   return (
