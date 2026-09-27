@@ -29,6 +29,12 @@ import {
   createInitialProfile
 } from "@/vocational/profile";
 
+import { BASE_QUESTIONS } from "@/vocational/questions/base";
+import { EXPLORATION_QUESTIONS } from "@/vocational/questions/exploration";
+import { CONTRAST_QUESTIONS } from "@/vocational/questions/contrast";
+import { CONFIRMATION_QUESTIONS } from "@/vocational/questions/confirmation";
+import { DISCARD_QUESTIONS } from "@/vocational/questions/discard";
+
 import type {
   ProfileState,
   Question,
@@ -93,6 +99,29 @@ const PHASE_ORDER = [
   "Confirmación",
   "Descarte",
 ];
+
+const PHASE_QUESTION_COUNTS = {
+  Base: BASE_QUESTIONS.length,
+  Exploración: EXPLORATION_QUESTIONS.length,
+  Contraste: CONTRAST_QUESTIONS.length,
+  Confirmación: CONFIRMATION_QUESTIONS.length,
+  Descarte: DISCARD_QUESTIONS.length,
+} as const;
+
+type ProgressPhase = keyof typeof PHASE_QUESTION_COUNTS;
+
+function toProgressPhase(phase: QuestionPhase): ProgressPhase {
+  return phase === "Perfil inicial" ? "Base" : phase;
+}
+
+function questionProgressPhase(questionId: string): ProgressPhase | null {
+  if (questionId.startsWith("base_")) return "Base";
+  if (questionId.startsWith("exploration_")) return "Exploración";
+  if (questionId.startsWith("contrast_")) return "Contraste";
+  if (questionId.startsWith("confirmation_")) return "Confirmación";
+  if (questionId.startsWith("discard_")) return "Descarte";
+  return null;
+}
 
 const IN_PROGRESS_TEST_KEY = "vocationalTestInProgress";
 
@@ -315,8 +344,10 @@ export function Questionnaire() {
     currentQuestion?.phase ??
     profile.phase;
 
+  const progressPhase = toProgressPhase(phase);
+
   const phaseIndex =
-    PHASE_ORDER.indexOf(phase);
+    PHASE_ORDER.indexOf(progressPhase);
 
   const phaseInfo =
     PHASE_COPY[phase] ??
@@ -332,21 +363,27 @@ export function Questionnaire() {
   // ==========================================================
 
   /*
-   * No usamos:
+   * El test no tiene una longitud fija: el motor puede cerrar cada fase
+   * antes de utilizar todo su banco de preguntas. Por eso el progreso se
+   * calcula con la fase actual y la capacidad real de esa fase, en lugar
+   * de dividir por un número fijo de preguntas.
    *
-   * currentQuestionId / 12
-   *
-   * porque el motor ya no sigue una secuencia fija.
-   *
-   * La cantidad de preguntas depende de las decisiones
-   * adaptativas del engine.
+   * Mientras haya una pregunta activa nunca mostramos 100%; ese valor queda
+   * reservado para el estado terminado, que navega a la pantalla de resultados.
    */
-
-  const progress =
-    Math.min(
-      (profile.questionCount / 20) * 100,
-      100
-    );
+  const answeredInPhase = profile.answeredQuestionIds.filter(
+    questionId => questionProgressPhase(questionId) === progressPhase
+  ).length;
+  const phaseCapacity = PHASE_QUESTION_COUNTS[progressPhase];
+  const phaseFraction = Math.min(
+    (answeredInPhase + (currentQuestion ? 1 : 0)) / phaseCapacity,
+    1
+  );
+  const estimatedProgress =
+    ((Math.max(phaseIndex, 0) + phaseFraction) / PHASE_ORDER.length) * 100;
+  const progress = currentQuestion
+    ? Math.min(99, estimatedProgress)
+    : 0;
 
 
   // ==========================================================
