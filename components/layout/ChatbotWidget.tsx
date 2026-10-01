@@ -5,7 +5,7 @@ import { Link2, Loader2, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
 import { authService } from "@/lib/auth/authService";
 import { getVocationalChatHistory, sendVocationalChatMessage } from "@/lib/chasideApi";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -157,6 +157,7 @@ export function ChatbotWidget() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
   const isHidden = CHATBOT_HIDDEN_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
@@ -176,6 +177,17 @@ export function ChatbotWidget() {
   };
 
   const userGender = detectGender(authUser?.name);
+
+  function handleLoginNavigation() {
+    // Si la sesión ya existe, el chatbot no debe enviar al usuario otra vez
+    // al formulario de login. Si no existe, guardamos el destino esperado.
+    if (authService.isAuthenticated()) {
+      router.push("/platform/dashboard");
+      return;
+    }
+
+    router.push("/login?redirect=%2Fplatform%2Fdashboard");
+  }
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -395,13 +407,16 @@ export function ChatbotWidget() {
                     Necesitas iniciar sesión para que este chat use tu
                     historial vocacional y tus resultados.
 
-                    <a
-                      href="/login"
+                    <button
+                      type="button"
+                      onClick={handleLoginNavigation}
                       className="mt-2 flex items-center gap-2 font-semibold text-amber-200 underline underline-offset-4"
                     >
                       <Link2 className="h-4 w-4" />
-                      Ir al login
-                    </a>
+                      {authService.isAuthenticated()
+                        ? "Ir al dashboard"
+                        : "Ir al login"}
+                    </button>
                   </div>
                 ) : null}
 

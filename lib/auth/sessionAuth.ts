@@ -23,12 +23,24 @@ export function getStoredSession(): AuthSession | null {
   }
 
   const rawSession = window.localStorage.getItem(AUTH_SESSION_KEY);
-  if (!rawSession) {
-    return null;
-  }
 
   try {
-    return JSON.parse(rawSession) as AuthSession;
+    if (rawSession) {
+      const session = JSON.parse(rawSession) as AuthSession;
+      if (session?.accessToken) {
+        return session;
+      }
+    }
+
+    // Compatibilidad con sesiones guardadas por versiones anteriores.
+    const accessToken = window.localStorage.getItem("accessToken");
+    if (!accessToken) {
+      return null;
+    }
+
+    const rawUser = window.localStorage.getItem("authUser");
+    const user = rawUser ? (JSON.parse(rawUser) as AuthUser) : undefined;
+    return { accessToken, user };
   } catch {
     return null;
   }
