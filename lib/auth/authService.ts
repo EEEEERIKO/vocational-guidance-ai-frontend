@@ -7,6 +7,7 @@ export type { AuthUser, AuthSession };
 export interface LoginCredentials {
   email: string;
   password: string;
+  remember?: boolean;
 }
 
 export interface RegisterCredentials {
@@ -23,8 +24,9 @@ class AuthService {
    * Hacer login con email y password
    */
   async login(credentials: LoginCredentials): Promise<AuthSession> {
-    const session = await loginWithBackend(credentials);
-    this.setAuthData(session);
+    const { remember, ...loginPayload } = credentials;
+    const session = await loginWithBackend(loginPayload);
+    this.setAuthData(session, remember ?? true);
     return session;
   }
 
@@ -50,6 +52,8 @@ class AuthService {
     if (typeof window !== "undefined") {
       localStorage.removeItem(AUTH_TOKEN_KEY);
       localStorage.removeItem(AUTH_USER_KEY);
+      sessionStorage.removeItem(AUTH_TOKEN_KEY);
+      sessionStorage.removeItem(AUTH_USER_KEY);
     }
     clearSession();
   }
@@ -59,7 +63,7 @@ class AuthService {
    */
   getToken(): string | null {
     if (typeof window === "undefined") return null;
-    return localStorage.getItem(AUTH_TOKEN_KEY) || getStoredSession()?.accessToken || null;
+    return localStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(AUTH_TOKEN_KEY) || getStoredSession()?.accessToken || null;
   }
 
   /**
@@ -67,7 +71,7 @@ class AuthService {
    */
   getUser(): AuthUser | null {
     if (typeof window === "undefined") return null;
-    const userStr = localStorage.getItem(AUTH_USER_KEY);
+    const userStr = localStorage.getItem(AUTH_USER_KEY) || sessionStorage.getItem(AUTH_USER_KEY);
     if (!userStr) {
       return getStoredSession()?.user || null;
     }
@@ -88,14 +92,18 @@ class AuthService {
   /**
    * Guardar datos de autenticación en localStorage
    */
-  private setAuthData(session: AuthSession): void {
+  private setAuthData(session: AuthSession, remember = true): void {
     if (typeof window === "undefined") return;
-    setSession(session);
+    const target = remember ? localStorage : sessionStorage;
+    const other = remember ? sessionStorage : localStorage;
+    other.removeItem(AUTH_TOKEN_KEY);
+    other.removeItem(AUTH_USER_KEY);
+    setSession(session, remember);
     if (session.accessToken) {
-      localStorage.setItem(AUTH_TOKEN_KEY, session.accessToken);
+      target.setItem(AUTH_TOKEN_KEY, session.accessToken);
     }
     if (session.user) {
-      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(session.user));
+      target.setItem(AUTH_USER_KEY, JSON.stringify(session.user));
     }
   }
 }

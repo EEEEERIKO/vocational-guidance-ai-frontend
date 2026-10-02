@@ -22,23 +22,24 @@ export function getStoredSession(): AuthSession | null {
     return null;
   }
 
-  const rawSession = window.localStorage.getItem(AUTH_SESSION_KEY);
+  const storageAreas = [window.localStorage, window.sessionStorage];
 
   try {
-    if (rawSession) {
-      const session = JSON.parse(rawSession) as AuthSession;
-      if (session?.accessToken) {
-        return session;
+    for (const storage of storageAreas) {
+      const rawSession = storage.getItem(AUTH_SESSION_KEY);
+      if (rawSession) {
+        const session = JSON.parse(rawSession) as AuthSession;
+        if (session?.accessToken) return session;
       }
     }
 
     // Compatibilidad con sesiones guardadas por versiones anteriores.
-    const accessToken = window.localStorage.getItem("accessToken");
+    const accessToken = storageAreas.map((storage) => storage.getItem("accessToken")).find(Boolean);
     if (!accessToken) {
       return null;
     }
 
-    const rawUser = window.localStorage.getItem("authUser");
+    const rawUser = storageAreas.map((storage) => storage.getItem("authUser")).find(Boolean);
     const user = rawUser ? (JSON.parse(rawUser) as AuthUser) : undefined;
     return { accessToken, user };
   } catch {
@@ -46,15 +47,19 @@ export function getStoredSession(): AuthSession | null {
   }
 }
 
-export function setSession(session: AuthSession): void {
+export function setSession(session: AuthSession, remember = true): void {
   if (typeof window !== "undefined") {
-    window.localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+    const target = remember ? window.localStorage : window.sessionStorage;
+    const other = remember ? window.sessionStorage : window.localStorage;
+    other.removeItem(AUTH_SESSION_KEY);
+    target.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
   }
 }
 
 export function clearSession(): void {
   if (typeof window !== "undefined") {
     window.localStorage.removeItem(AUTH_SESSION_KEY);
+    window.sessionStorage.removeItem(AUTH_SESSION_KEY);
   }
 }
 

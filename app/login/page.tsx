@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AuthBrand, AuthLandscape } from "@/components/auth/AuthVisual";
 import { authService } from "@/lib/auth/authService";
 
 type AuthMode = "login" | "register";
@@ -12,163 +13,65 @@ export default function LoginPage() {
   const [mode, setMode] = useState<AuthMode>("login");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Shared fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  // Register only
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (authService.isAuthenticated()) {
-      router.replace("/platform/dashboard");
-    }
+    if (authService.isAuthenticated()) router.replace("/platform/dashboard");
   }, [router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  setError(null);
-  setLoading(true);
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      if (mode === "login") await authService.login({ email, password, remember: rememberMe });
+      else {
+        if (password !== confirmPassword) {
+          setError("Las contraseñas no coinciden.");
+          setLoading(false);
+          return;
+        }
+        await authService.register({ name, email, password });
+      }
 
-  try {
-    if (mode === "login") {
-      await authService.login({ email, password });
-    } else {
-      await authService.register({ name, email, password });
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      if (redirect?.startsWith("/platform")) {
+        router.push(redirect === "/platform" || redirect === "/platform/" ? "/platform/dashboard" : redirect);
+        return;
+      }
+      router.push(mode === "register" ? "/platform/onboarding" : "/platform/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error desconocido");
+    } finally {
+      setLoading(false);
     }
-
-    const redirect = new URLSearchParams(window.location.search).get(
-      "redirect"
-    );
-
-    // Si existe un redirect válido, respetarlo
-    if (redirect && redirect.startsWith("/platform")) {
-      router.push(
-        redirect === "/platform" || redirect === "/platform/"
-          ? "/platform/dashboard"
-          : redirect
-      );
-      return;
-    }
-
-    // Registro nuevo → onboarding del test principal
-    if (mode === "register") {
-      router.push("/platform/onboarding");
-      return;
-    }
-
-    // Usuario que inicia sesión → dashboard
-    router.push("/platform/dashboard");
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Error desconocido";
-    setError(message);
-  } finally {
-    setLoading(false);
   }
-}
 
+  const isLogin = mode === "login";
   return (
-    <main className="min-h-screen bg-background text-on-background flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-primary/20 bg-surface-container p-8 shadow-2xl shadow-primary/10">
-        <h1 className="text-3xl font-headline font-bold text-white mb-2">
-          {mode === "login" ? "Iniciar sesion" : "Registrarse"}
-        </h1>
-        <p className="text-on-surface-variant mb-8">
-          {mode === "login"
-            ? "Accede a tu cuenta y continúa con tu evaluación vocacional."
-            : "Crea una cuenta para comenzar tu evaluación vocacional."}
-        </p>
-
-        {error && (
-          <div className="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/30">
-            <p className="text-red-400 text-sm">{error}</p>
-          </div>
-        )}
-
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          {mode === "register" && (
-            <label className="block">
-              <span className="mb-2 block text-sm text-on-surface-variant">
-                Nombre completo
-              </span>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Juan Pérez"
-                className="w-full rounded-xl border border-outline-variant bg-surface-container-high px-4 py-3 text-white placeholder:text-on-surface-variant/70 outline-none focus:border-primary disabled:opacity-50"
-                disabled={loading}
-              />
-            </label>
-          )}
-
-          <label className="block">
-            <span className="mb-2 block text-sm text-on-surface-variant">
-              Correo
-            </span>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="tu@email.com"
-              className="w-full rounded-xl border border-outline-variant bg-surface-container-high px-4 py-3 text-white placeholder:text-on-surface-variant/70 outline-none focus:border-primary disabled:opacity-50"
-              disabled={loading}
-            />
-          </label>
-
-          <label className="block">
-            <span className="mb-2 block text-sm text-on-surface-variant">
-              Contraseña
-            </span>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mínimo 8 caracteres"
-              className="w-full rounded-xl border border-outline-variant bg-surface-container-high px-4 py-3 text-white placeholder:text-on-surface-variant/70 outline-none focus:border-primary disabled:opacity-50"
-              disabled={loading}
-              minLength={mode === "register" ? 8 : 1}
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-2 w-full rounded-xl bg-gradient-to-r from-primary to-primary-container px-4 py-3 font-semibold text-on-primary-container hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-          >
-            {loading ? "Procesando..." : mode === "login" ? "Entrar" : "Crear cuenta"}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <p className="text-sm text-on-surface-variant">
-            {mode === "login"
-              ? "¿No tienes cuenta? "
-              : "¿Ya tienes cuenta? "}
-            <button
-              type="button"
-              onClick={() => {
-                setMode(mode === "login" ? "register" : "login");
-                setError(null);
-              }}
-              className="text-primary underline hover:opacity-80"
-            >
-              {mode === "login" ? "Registrarse" : "Iniciar sesión"}
-            </button>
-          </p>
-        </div>
-
-        <p className="mt-6 text-sm text-on-surface-variant text-center">
-          Volver al inicio: {" "}
-          <Link href="/" className="text-primary underline">
-            Landing principal
-          </Link>
-        </p>
+    <main className="auth-screen">
+      <nav className="auth-topbar"><AuthBrand /><Link className="auth-back-home" href="/">Volver al inicio</Link></nav>
+      <div className="auth-layout">
+        <AuthLandscape mode={mode} />
+        <section className="auth-form-panel">
+          <div className="auth-form-copy"><span className="overline">{isLogin ? "Bienvenido de nuevo" : "Tu punto de partida"}</span><h1>{isLogin ? <>Continúa tu<br /><em>recorrido.</em></> : <>Crea tu<br /><em>propio camino.</em></>}</h1><p>{isLogin ? "Entra para retomar tus exploraciones y consultar tu mapa vocacional." : "Guarda tus exploraciones y descubre cómo evoluciona tu mapa con el tiempo."}</p></div>
+          {error && <div className="auth-message auth-message-error" role="alert">{error}</div>}
+          <form className="auth-form" onSubmit={handleSubmit}>
+            {!isLogin && <label><span>Nombre</span><input type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="¿Cómo quieres que te llamemos?" required disabled={loading} /></label>}
+            <label><span>Correo electrónico</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nombre@universidad.edu" required disabled={loading} /></label>
+            <label><span>Contraseña</span><div className="auth-password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Mínimo 8 caracteres" minLength={isLogin ? 1 : 8} required disabled={loading} /><button className="auth-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword}>{showPassword ? "Ocultar" : "Mostrar"}</button></div></label>
+            {!isLogin && <label><span>Repetir contraseña</span><input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repite tu contraseña" minLength={8} required disabled={loading} /></label>}
+            {isLogin && <div className="auth-form-options"><label><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} /> <span>Recordarme</span></label><button type="button">Olvidé mi contraseña</button></div>}
+            <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Procesando..." : isLogin ? "Entrar a mi mapa" : "Crear mi punto de partida"}<span aria-hidden="true">→</span></button>
+          </form>
+          <div className="auth-switch"><span>{isLogin ? "¿Aún no tienes una cuenta?" : "¿Ya comenzaste tu recorrido?"}</span><button type="button" onClick={() => { setMode(isLogin ? "register" : "login"); setError(null); }}>{isLogin ? "Crear cuenta" : "Iniciar sesión"}</button></div>
+          <div className="auth-trust"><span>✓</span><span>Tus respuestas son privadas y puedes eliminarlas cuando quieras.</span></div>
+        </section>
       </div>
     </main>
   );

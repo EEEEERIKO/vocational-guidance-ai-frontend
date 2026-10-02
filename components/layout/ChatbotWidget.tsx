@@ -30,6 +30,7 @@ type ChatBubbleProps = {
 };
 
 const CHATBOT_HIDDEN_PATHS = [
+  "/",
   "/platform/questionnaire",
   "/platform/chaside",
 ];

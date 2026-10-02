@@ -49,20 +49,26 @@ function buildUrl(path: string): string {
 }
 
 async function requestAuth<T extends AuthResponse>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(buildUrl(path), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-
-  const payload = (await response.json().catch(() => ({}))) as T;
-
-  if (!response.ok) {
-    throw new Error(payload.error || payload.message || "No se pudo completar la autenticación");
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("No pudimos conectarnos con el servidor. Verifica que el backend esté activo e intenta nuevamente.");
   }
 
+  const payload = (await response.json().catch(() => ({}))) as T;
+  if (!response.ok) {
+    const backendMessage = Array.isArray(payload.message) ? payload.message.join(" ") : payload.error || payload.message;
+    if (response.status === 401) throw new Error("El correo o la contraseña son incorrectos.");
+    if (response.status === 409) throw new Error("El correo ya está registrado.");
+    if (response.status === 503) throw new Error(backendMessage || "El servicio no está disponible en este momento. Intenta nuevamente.");
+    if (response.status >= 500) throw new Error("Ocurrió un error en el servidor. Intenta nuevamente más tarde.");
+    throw new Error(backendMessage || "No se pudo completar la autenticación.");
+  }
   return payload;
 }
 
