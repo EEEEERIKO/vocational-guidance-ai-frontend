@@ -1,10 +1,13 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Link2, Loader2, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { ArrowRight, Compass, Link2, Loader2, Send, X } from "lucide-react";
 import { Button } from "@/components/guidance/ui/button";
 import { authService } from "@/lib/auth/authService";
 import { getVocationalChatHistory, sendVocationalChatMessage } from "@/lib/chasideApi";
+import { getStoredLastAssessment } from "@/lib/assessmentApi";
+import { getChatSuggestions } from "@/vocational/chat/suggestions";
+import type { VocationalArea } from "@/vocational/types";
 import { usePathname, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -34,6 +37,19 @@ const CHATBOT_HIDDEN_PATHS = [
   "/platform/questionnaire",
   "/platform/chaside",
 ];
+
+function GuideCharacter({ compact = false }: { compact?: boolean }) {
+  return <svg className={`guide-character ${compact ? "is-compact" : ""}`} viewBox="0 0 96 96" aria-hidden="true">
+    <circle cx="48" cy="48" r="44" fill="#dfe8d8" />
+    <path d="M19 75c13-14 24-13 31-24 7 10 17 11 28 24H19Z" fill="#315e51" opacity=".25" />
+    <path d="M28 44c0-16 9-27 22-27s23 11 23 27v17c0 13-10 23-23 23S28 74 28 61V44Z" fill="#fffaf0" stroke="#7453a6" strokeWidth="3" />
+    <path d="M29 46c1-18 10-29 23-29 10 0 18 7 21 18-10 2-18-1-24-8-4 9-11 15-20 19Z" fill="#7453a6" />
+    <circle cx="40" cy="53" r="2.5" fill="#173f37" /><circle cx="59" cy="53" r="2.5" fill="#173f37" />
+    <path d="M43 65c4 3 9 3 13 0" fill="none" stroke="#173f37" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M66 68c8-8 14-8 19-4v20H66V68Z" fill="#d7a565" />
+    <circle cx="76" cy="72" r="7" fill="#fffaf0" stroke="#7453a6" strokeWidth="2" /><path d="m76 67 2 5-2 5-2-5 2-5Z" fill="#7453a6" />
+  </svg>;
+}
 
 
 function ChatBubble({
@@ -70,11 +86,13 @@ function ChatBubble({
   }, [message.content, message.role, onAnimationEnd, shouldAnimate]);
 
   return (
-    <div
-      className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-        message.role === "assistant"
-          ? "mr-auto border border-outline-variant/60 bg-surface-container-low text-on-background"
-          : "ml-auto bg-gradient-to-r from-primary to-tertiary text-[#021026]"
+    <div className={`guide-message ${message.role}`}>
+      {message.role === "assistant" && <GuideCharacter compact />}
+      <div
+        className={`platform-chat-bubble max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+          message.role === "assistant"
+          ? "platform-chat-bubble-assistant mr-auto"
+          : "platform-chat-bubble-user ml-auto"
       }`}
     >
       {message.role === "assistant" ? (
@@ -134,6 +152,7 @@ function ChatBubble({
       ) : (
         <div className="whitespace-pre-wrap">{displayedContent}</div>
       )}
+      </div>
     </div>
   );
 }
@@ -145,7 +164,7 @@ export function ChatbotWidget() {
       id: "assistant-welcome",
       role: "assistant",
       content:
-        "Hola. Soy tu asistente vocacional. Puedo ayudarte a interpretar tus resultados, comparar carreras y aterrizar tu perfil a opciones de estudio.",
+        "Hola. Soy Mira. Puedo ayudarte a interpretar tus resultados, comparar carreras y aterrizar tu perfil a opciones de estudio.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -156,6 +175,7 @@ export function ChatbotWidget() {
   const [conversationHistory, setConversationHistory] = useState<ChatConversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [chatSuggestions, setChatSuggestions] = useState<string[]>(() => getChatSuggestions());
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -203,8 +223,27 @@ export function ChatbotWidget() {
   }, []);
 
   useEffect(() => {
+    const openChat = () => {
+      setShowHistory(false);
+      setIsOpen(true);
+    };
+    window.addEventListener("app:open-vocational-chat", openChat);
+    return () => window.removeEventListener("app:open-vocational-chat", openChat);
+  }, []);
+
+  useEffect(() => {
     setCanChat(authService.isAuthenticated());
   }, [pathname, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const stored = getStoredLastAssessment();
+    const results = (stored?.vocationalResults ?? []) as Array<{ area?: string; score?: number }>;
+    const ranked = results
+      .filter((result): result is { area: VocationalArea; score?: number } => Boolean(result.area && /^A(?:[1-9]|1[0-2])$/.test(result.area)))
+      .sort((left, right) => (right.score ?? 0) - (left.score ?? 0));
+    setChatSuggestions(getChatSuggestions(ranked[0]?.area, ranked[1]?.area));
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || !canChat) return;
@@ -234,9 +273,8 @@ export function ChatbotWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isOpen]);
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmedMessage = input.trim();
+  async function sendMessage(rawMessage: string) {
+    const trimmedMessage = rawMessage.trim();
 
     if (!trimmedMessage || isSending) {
       return;
@@ -298,28 +336,34 @@ export function ChatbotWidget() {
     }
   }
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await sendMessage(input);
+  }
+
   if (isHidden) {
     return null;
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="platform-chat-widget fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       {isOpen ? (
-        <div className="w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden rounded-3xl border border-primary/20 bg-surface-container/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <div className="guide-chat platform-chat-panel w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden">
 
           {/* HEADER */}
-          <div className="flex items-start justify-between gap-4 border-b border-outline-variant/50 px-5 py-4">
+          <header className="platform-chat-header flex items-start justify-between gap-4">
+            <GuideCharacter />
             <div>
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Sparkles className="h-4 w-4 text-tertiary" />
-                Chat vocacional
+              <div className="platform-chat-title flex items-center gap-2">
+                Mira
               </div>
 
-              <p className="mt-1 text-xs text-on-surface-variant">
+              <small className="platform-chat-subtitle mt-1 text-xs">
+                <i />
                 {canChat
-                  ? "Usa tus resultados reales para responder"
+                  ? "Orientación para explorar tu mapa"
                   : "Inicia sesión para usar tus resultados"}
-              </p>
+              </small>
             </div>
 
             <div className="flex items-center gap-1">
@@ -327,7 +371,7 @@ export function ChatbotWidget() {
                 <button
                   type="button"
                   onClick={() => setShowHistory(!showHistory)}
-                  className="rounded-full p-1 text-xs text-on-surface-variant transition-colors hover:text-tertiary"
+                  className="platform-chat-history rounded-full p-1 text-xs"
                   title="Ver historial"
                 >
                   Ver Historial
@@ -341,19 +385,19 @@ export function ChatbotWidget() {
                   setIsOpen(false);
                   setShowHistory(false);
                 }}
-                className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-white"
+                className="platform-chat-close rounded-full p-2"
                 aria-label="Cerrar chat"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-          </div>
+          </header>
 
           {/* CONTENIDO */}
-          <div className="flex max-h-[70vh] flex-col">
+          <div className="platform-chat-content flex max-h-[70vh] flex-col">
             {showHistory ? (
               <div className="overflow-y-auto px-5 py-4 no-scrollbar">
-                <h3 className="mb-3 text-sm font-semibold text-white">
+                <h3 className="platform-chat-section-title mb-3 text-sm font-semibold">
                   Tus conversaciones ({conversationHistory.length})
                 </h3>
 
@@ -373,9 +417,9 @@ export function ChatbotWidget() {
                           );
                           setShowHistory(false);
                         }}
-                        className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-high/30 px-3 py-2 text-left text-xs transition-colors hover:border-primary/20 hover:bg-surface-container-high/50"
+                        className="platform-chat-history-item w-full rounded-lg px-3 py-2 text-left text-xs"
                       >
-                        <p className="line-clamp-1 font-semibold text-white">
+                        <p className="line-clamp-1 font-semibold">
                           {(conv.summary ||
                             conv.messages[0]?.content ||
                             "Chat"
@@ -383,7 +427,7 @@ export function ChatbotWidget() {
                           ...
                         </p>
 
-                        <p className="text-on-surface-variant">
+                        <p className="platform-chat-muted">
                           {new Date(
                             conv.updatedAt || "",
                           ).toLocaleDateString("es-ES", {
@@ -395,23 +439,23 @@ export function ChatbotWidget() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-on-surface-variant">
+                  <p className="platform-chat-muted text-xs">
                     Sin conversaciones aún
                   </p>
                 )}
               </div>
             ) : (
-              <div className="space-y-3 overflow-y-auto px-5 py-5 no-scrollbar">
+              <div className="platform-chat-scroll space-y-3 overflow-y-auto px-5 py-5 no-scrollbar">
 
                 {!canChat ? (
-                  <div className="rounded-2xl border border-amber-400/20 bg-amber-500/10 p-4 text-sm text-amber-100">
+                  <div className="platform-chat-login rounded-2xl p-4 text-sm">
                     Necesitas iniciar sesión para que este chat use tu
                     historial vocacional y tus resultados.
 
                     <button
                       type="button"
                       onClick={handleLoginNavigation}
-                      className="mt-2 flex items-center gap-2 font-semibold text-amber-200 underline underline-offset-4"
+                        className="platform-chat-login-link mt-2 flex items-center gap-2 font-semibold underline underline-offset-4"
                     >
                       <Link2 className="h-4 w-4" />
                       {authService.isAuthenticated()
@@ -421,20 +465,13 @@ export function ChatbotWidget() {
                   </div>
                 ) : null}
 
-                <div className="rounded-2xl border border-primary/15 bg-surface-container-high/70 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">
-                    Enfoque
-                  </p>
-
-                  <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
-                    Solo respondo sobre orientación vocacional y uso el
-                    contexto de tus resultados para darte recomendaciones y
-                    comparaciones útiles.
-                  </p>
+                <div className="guide-context platform-chat-context rounded-2xl p-4">
+                  <Compass size={16} />
+                  <span>Conoce tu mapa, tus rutas y tus superhabilidades.</span>
                 </div>
 
                 {/* MENSAJES */}
-                <div className="space-y-3">
+                <div className="guide-messages space-y-3">
                   {messages.map((message) => (
                     <ChatBubble
                       key={message.id}
@@ -451,15 +488,27 @@ export function ChatbotWidget() {
                     />
                   ))}
 
+                  {isSending && <div className="guide-message assistant"><GuideCharacter compact /><p className="typing-dots"><i /><i /><i /></p></div>}
+
                   <div ref={messagesEndRef} />
                 </div>
+
               </div>
             )}
 
             {/* INPUT */}
-            <div className="border-t border-outline-variant/50 px-4 py-4">
+            <div className="platform-chat-composer px-4 py-4">
+              {messages.length === 1 && !showHistory && (
+                <div className="guide-suggestions">
+                  {chatSuggestions.map((suggestion) => (
+                    <button type="button" key={suggestion} onClick={() => void sendMessage(suggestion)} disabled={isSending}>
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              )}
               {error ? (
-                <p className="mb-3 text-xs text-red-300">
+                <p className="platform-chat-error mb-3 text-xs">
                   {error}
                 </p>
               ) : null}
@@ -482,15 +531,15 @@ export function ChatbotWidget() {
                       ? "Pregúntame sobre carreras, fortalezas o tu resultado..."
                       : "Inicia sesión para consultar tu perfil vocacional"
                   }
-                  className="min-h-12 max-h-32 flex-1 resize-none rounded-2xl border border-outline-variant bg-surface-container-high px-4 py-3 text-sm text-white outline-none placeholder:text-on-surface-variant/70 focus:border-primary disabled:opacity-50"
-                  disabled={!canChat || isSending}
+                  className="platform-chat-input min-h-12 max-h-32 flex-1 resize-none rounded-2xl px-4 py-3 text-sm outline-none disabled:opacity-50"
+                  disabled={isSending}
                   rows={2}
                 />
 
                 <Button
                   type="submit"
-                  disabled={!canChat || isSending || !input.trim()}
-                  className="h-12 rounded-2xl bg-gradient-to-r from-primary to-tertiary px-4 text-[#021026] disabled:opacity-50"
+                  disabled={isSending || !input.trim()}
+                  className="platform-chat-send h-12 rounded-2xl px-4 disabled:opacity-50"
                 >
                   {isSending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -500,24 +549,26 @@ export function ChatbotWidget() {
                 </Button>
               </form>
             </div>
+            <div className="guide-disclaimer">Mira te orienta; la decisión siempre es tuya.</div>
           </div>
         </div>
       ) : null}
 
       {/* BOTÓN FLOTANTE */}
       {!isOpen && (
-        <Button
+        <button
           type="button"
           onClick={() => {
             setTypingMessageId(null);
             setShowHistory(false);
             setIsOpen((value) => !value);
           }}
-          className="h-14 rounded-full border border-primary/25 bg-gradient-to-r from-primary to-tertiary px-5 text-sm font-semibold text-[#021026] shadow-xl shadow-primary/25 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-primary/30"
+          className="guide-launcher platform-chat-launcher text-sm font-semibold transition-all hover:scale-105"
         >
-          <MessageCircle className="h-5 w-5" />
-          Chat vocacional
-        </Button>
+          <GuideCharacter compact />
+          <span><small>¿Dudas sobre tu mapa?</small><strong>Pregúntale a Mira</strong></span>
+          <ArrowRight size={18} />
+        </button>
       )}
     </div>
   );

@@ -191,6 +191,12 @@ export function Dashboard() {
     if (!icfesFile) { setIcfesError("Selecciona un PDF de ICFES antes de analizarlo."); return; }
     try { setIcfesLoading(true); setIcfesError(""); const analyzed = await analyzeIcfesReport(icfesFile); setIcfes(analyzed); writeDashboardCache({ assessments, chaside, icfes: analyzed, vocational }); recordUserActivity("ICFES_ANALYZED"); setIcfesFile(null); } catch (error) { setIcfesError(error instanceof Error ? error.message : "No pudimos analizar tu PDF."); } finally { setIcfesLoading(false); }
   };
+  const openMira = () => window.dispatchEvent(new CustomEvent("app:open-vocational-chat"));
+  useEffect(() => {
+    if (!dashboardGuideOpen) return;
+    openMira();
+    setDashboardGuideOpen(false);
+  }, [dashboardGuideOpen]);
   const sendDashboardMessage = (message: string) => {
     const clean = message.trim();
     if (!clean) return;
