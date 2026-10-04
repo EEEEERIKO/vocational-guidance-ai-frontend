@@ -400,10 +400,10 @@ html {
 .guide-messages { min-height: 210px; max-height: 300px; padding: 17px 15px 8px; display: flex; flex-direction: column; gap: 12px; }
 .guide-message { align-items: flex-end; }.guide-message p { padding: 11px 13px; border-radius: 13px 13px 13px 3px; color: rgba(23,63,55,.82); background: #edf0df; font-size: 11px; }.guide-message.user p { border-radius: 13px 13px 3px 13px; }
 .guide-chat form { margin: 5px 14px 0; padding: 5px 5px 5px 13px; display: grid; grid-template-columns: 1fr 38px; align-items: center; gap: 7px; border-radius: 23px; background: white; }.guide-chat form button { width: 38px; height: 38px; border-radius: 50%; }
-@keyframes dashboardRouteGlow { 50% { opacity: .7; } }
+@keyframes dashboardRouteGlow { 0%, 100% { opacity: .28; } 50% { opacity: .72; } }
 @keyframes dashboardRouteFlow { to { stroke-dashoffset: -76; } }
 @keyframes dashboardDestination { 50% { transform: scale(1.08); } }
-@media (prefers-reduced-motion: reduce) { .dashboard-main-route-glow, .dashboard-main-route, .dashboard-destination-node, .personal-destination-node { animation: none; }.signal-card, .surprise-slide, .dashboard-surprise, .guide-chat { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dashboard-main-route-glow, .dashboard-main-route, .dashboard-destination-node, .personal-destination-node, .personal-destination-halo { animation: none; }.signal-card, .surprise-slide, .dashboard-surprise, .guide-chat { transition: none; } }
 @media (max-width: 900px) { .surprise-slide { grid-template-columns: 1fr; gap: 28px; padding: 78px 6vw 45px; overflow-y: auto; align-content: center; }.engineering-discovery { padding-top: 78px; }.engineering-back { left: 6vw; }.engineering-visual { max-width: 650px; }.engineering-discovery-content { max-width: 650px; } }
 @media (max-width: 620px) { .signal-card.is-active { transform: none; }.dashboard-surprise { height: 900px; min-height: 900px; }.surprise-slide { padding: 78px 22px 35px; align-content: start; }.engineering-back { left: 22px; top: 25px; }.engineering-visual > svg { border-radius: 15px; }.engineering-discovery-content h2 { font-size: 36px; }.visual-recommendations { grid-template-columns: 1fr; }.results-guide { right: 12px; bottom: 12px; left: 12px; }.guide-chat { width: 100%; max-height: 94vh; } }
 .dashboard-destination-node { animation: dashboardDestinationGlow 2.8s ease-in-out infinite; transform-origin: initial; }
@@ -414,12 +414,14 @@ html {
 .dashboard-compass circle:first-child { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.25); stroke-width: 2; }
 .dashboard-compass path { fill: #a98bd0; }.dashboard-compass circle:nth-of-type(2) { fill: #fffaf0; }.dashboard-compass text { fill: rgba(255,255,255,.6); font: 700 8px "DM Sans"; }
 @keyframes dashboardDestinationGlow { 0%, 100% { filter: drop-shadow(0 0 7px rgba(233,189,112,.35)); } 50% { filter: drop-shadow(0 0 22px rgba(233,189,112,.88)); } }
-.personal-destination-node { filter: drop-shadow(0 0 12px rgba(233,189,112,.5)); animation: personalDestination 2.8s ease-in-out infinite; transform-origin: 528px 137px; }
+.personal-destination-node { filter: drop-shadow(0 0 24px rgba(233,189,112,.7)); animation: personalDestination 2.8s ease-in-out infinite; transform-origin: 528px 137px; }
 .personal-destination-node > circle:first-child { fill: #f0d69f; stroke: #fff3cf; stroke-width: 3; }.personal-destination-node > circle:nth-child(2) { fill: #173f37; }
 .personal-destination-node path { fill: none; stroke: #f0d69f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }.personal-destination-node text { fill: #f7e5bb; font: 700 8px "DM Sans"; letter-spacing: 1px; }
-@keyframes personalDestination { 0%, 100% { filter: drop-shadow(0 0 8px rgba(233,189,112,.35)); opacity: .92; } 50% { filter: drop-shadow(0 0 18px rgba(233,189,112,.8)); opacity: 1; } }
+.personal-destination-halo { fill: none; stroke: #e9bd70; stroke-width: 6; opacity: .5; filter: url(#dashboard-destination-halo); animation: personalDestinationHalo 2.8s ease-in-out infinite; }
+@keyframes personalDestination { 0%, 100% { filter: drop-shadow(0 0 22px rgba(233,189,112,.58)); opacity: .92; } 50% { filter: drop-shadow(0 0 38px rgba(233,189,112,1)); opacity: 1; } }
+@keyframes personalDestinationHalo { 0%, 100% { opacity: .3; stroke-width: 4; } 50% { opacity: .95; stroke-width: 8; } }
 .dashboard-map { width: 100%; min-width: 0; align-self: center; }
-.dashboard-map > svg { aspect-ratio: 700 / 520; height: auto; }
+.dashboard-map > svg { aspect-ratio: 700 / 520; height: auto; overflow: visible; }
 .dashboard-grid { stroke-width: 1; }
 .dashboard-secondary-routes { stroke: rgba(184,153,210,.45); stroke-width: 4; stroke-dasharray: 7 10; animation: dashboardSecondaryRoutes 9s linear infinite; }
 .dashboard-waypoint circle { fill: #fffaf0; stroke: var(--dash-purple); stroke-width: 3; }.dashboard-waypoint path { fill: none; stroke: var(--dash-purple); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
