@@ -23,6 +23,13 @@ function SectionTitle({ overline, title, description }: { overline: string; titl
 function ErrorNotice({ message, onRetry }: { message: string; onRetry: () => void }) { return <div className="dashboard-error"><p>{message}</p><button type="button" onClick={onRetry}>Reintentar <ArrowRight size={15} /></button></div>; }
 function SourceStatus({ label, available }: { label: string; available: boolean }) { return <div className="source-status"><i className={available ? "complete" : ""}>{available ? <Check size={13} /> : <Circle size={13} />}</i><span><strong>{label}</strong><small>{available ? "Disponible en tu mapa" : "Todavía no añadido"}</small></span></div>; }
 function ProfileSignalArt({ type }: { type: "technology" | "research" | "build" }) { return <svg viewBox="0 0 120 90" aria-hidden="true"><path className="signal-art-ground" d="M4 78c26-17 47-6 66-14 18-8 31-5 46 4v18H4V78Z" />{type === "technology" && <g className="signal-art-line"><rect x="30" y="19" width="59" height="42" rx="6" /><path d="M47 73h26M60 61v12M42 33l9 7-9 7M59 47h16" /><circle cx="91" cy="22" r="4" /><path d="M89 25 82 32" /></g>}{type === "research" && <g className="signal-art-line"><circle cx="52" cy="39" r="22" /><path d="m68 55 20 20M41 39h22M52 28v22" /><circle cx="91" cy="18" r="4" /><circle cx="99" cy="31" r="2" /></g>}{type === "build" && <g className="signal-art-line"><path d="M23 68h75M30 68V45h28v23M58 68V29h33v39M68 41h10M68 52h10M40 55h9" /><path d="m39 45 8-13 8 13" /></g>}</svg>; }
+function signalArtType(title: string, index: number): "technology" | "research" | "build" {
+  const value = title.toLowerCase();
+  if (/tecnolog|digital|lógic|sistema|resolver|técnic|numér|financier/.test(value)) return "technology";
+  if (/investig|analiz|cien|comprender|pensamiento|naturaleza|sociedad|argument/.test(value)) return "research";
+  if (/constru|crear|diseñ|comun|lider|enseñ|acompañ|cuidar|ayudar/.test(value)) return "build";
+  return index === 0 ? "technology" : index === 1 ? "research" : "build";
+}
 
 const SIGNAL_GUIDANCE: Record<string, { subtitle: string; detail: string }> = {
   "Explorar tecnología": { subtitle: "Lo que despierta tu curiosidad", detail: "Te atraen las herramientas digitales, los sistemas y los retos con posibilidades nuevas." },
@@ -137,7 +144,7 @@ export function Dashboard() {
       subtitle: `Una señal de tu forma de ${title.toLowerCase()}`,
       detail: model.hasVocational ? `Esta señal aparece en tu lectura vocacional y puede ayudarte a explorar cómo ${title.toLowerCase()} se relaciona con tus decisiones.` : `Completa tu evaluación para descubrir qué significa ${title.toLowerCase()} en tu mapa.`,
     });
-    return { no: `0${index + 1}`, title, type: index === 0 ? "technology" as const : index === 1 ? "research" as const : "build" as const, ...guidance };
+    return { no: `0${index + 1}`, title, type: signalArtType(title, index), ...guidance };
   }), [model]);
   const go = (action: DashboardViewModel["primaryCTA"]["action"]) => navigate(action === "assessment" ? (inProgress ? "/questionnaire" : "/onboarding") : action === "chaside" ? "/chaside" : "/results");
   const retry = useCallback(() => { setLoading(true); setReload((value) => value + 1); }, []);
