@@ -164,7 +164,7 @@ html {
 .reference-landing .scene-note small { font-size: 9px; text-transform: uppercase; letter-spacing: .13em; opacity: .55; }
 .reference-landing .scene-note strong { font-size: 13px; margin-top: 3px; }
 .reference-landing .cloud { animation: landing-drift 7s ease-in-out infinite alternate; }
-.reference-landing .destination { animation: landing-pulse 2.5s ease-in-out infinite; transform-origin: center; }
+.reference-landing .destination { animation: none; transform-origin: center; }
 .reference-landing .route-section { padding: 115px max(7vw, 40px); background: var(--paper); }
 .reference-landing .section-heading { max-width: 1250px; margin: auto; display: grid; grid-template-columns: 1fr .65fr; gap: 10vw; align-items: end; }
 .reference-landing .overline { color: var(--purple); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; }
@@ -624,3 +624,10 @@ html {
 .dashboard-bottom .resume-card-complete { grid-template-columns: 60px minmax(0, 1fr); grid-template-rows: 1fr; }
 .dashboard-bottom .resume-complete-mark { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--dash-purple); }
 .dashboard-bottom .resume-card-complete > div:nth-child(2) { grid-column: 2; grid-row: 1; }
+.reference-landing .auth-nav-actions { display: flex; align-items: center; gap: 8px; }
+.reference-landing .auth-nav-actions button { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
+.reference-landing .auth-nav-actions button:last-child { border-color: var(--purple); color: white; background: var(--purple); box-shadow: 0 8px 18px rgba(91,60,141,.16); }
+.reference-landing .auth-nav-actions button:hover { border-color: var(--purple); color: var(--purple); }
+.reference-landing .auth-nav-actions button:last-child:hover { color: white; background: var(--purple-dark); }
+.dashboard-nav { --dash-ink: #173f37; --dash-cream: #f8f5eb; --dash-line: rgba(23,63,55,.14); --dash-purple: #7453a6; }
+.dashboard-nav-links a.is-active { color: var(--dash-purple); }

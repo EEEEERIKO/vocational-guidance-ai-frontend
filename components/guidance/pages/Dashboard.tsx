@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
-import Link from "next/link";
 import { useNavigate } from "@/components/guidance/react-router-shim";
-import { ArrowRight, BookOpen, Check, Circle, Compass, LogOut, Menu, Route, Send, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Circle, Compass, Route, Send, X } from "lucide-react";
 import { authService } from "@/lib/auth/authService";
 import { getMyAssessments, getVocationalResults, type AssessmentRecord } from "@/lib/assessmentApi";
 import { getMyChasideAssessments, type ChasideAssessmentSummary } from "@/lib/chasideApi";
@@ -15,6 +14,7 @@ import { SIGNALS } from "@/vocational/signals";
 import { recordUserActivity, markFeedbackPromptShown, shouldShowFeedback } from "@/lib/feedbackEligibility";
 import { getAreaConnectionPhrase } from "@/vocational/dashboard/areaConnections";
 import { getAreaConnectionFlow } from "@/vocational/dashboard/areaConnectionFlows";
+import { AppShellHeader } from "@/components/guidance/AppShellHeader";
 
 const DASHBOARD_CACHE_KEY = "orientaai-dashboard-cache-v1";
 type DashboardCache = { assessments: AssessmentRecord[]; chaside: ChasideAssessmentSummary | null; icfes: IcfesAnalysisRecord | null; vocational: VocationalResultViewModel | null; savedAt: number };
@@ -125,7 +125,6 @@ export function Dashboard() {
   const [icfesFile, setIcfesFile] = useState<File | null>(null);
   const [icfesLoading, setIcfesLoading] = useState(false);
   const [icfesError, setIcfesError] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSignal, setActiveSignal] = useState<string | null>(null);
   const [engineeringOpen, setEngineeringOpen] = useState(false);
   const [dashboardGuideOpen, setDashboardGuideOpen] = useState(false);
@@ -184,7 +183,6 @@ export function Dashboard() {
   }), [model]);
   const go = (action: DashboardViewModel["primaryCTA"]["action"]) => navigate(action === "assessment" ? (inProgress ? "/questionnaire" : "/onboarding") : action === "chaside" ? "/chaside" : "/results");
   const retry = useCallback(() => { setLoading(true); setReload((value) => value + 1); }, []);
-  const logout = () => { authService.logout(); navigate("/login"); };
   const upload = async () => {
     if (!icfesFile) { setIcfesError("Selecciona un PDF de ICFES antes de analizarlo."); return; }
     try { setIcfesLoading(true); setIcfesError(""); const analyzed = await analyzeIcfesReport(icfesFile); setIcfes(analyzed); writeDashboardCache({ assessments, chaside, icfes: analyzed, vocational }); recordUserActivity("ICFES_ANALYZED"); setIcfesFile(null); } catch (error) { setIcfesError(error instanceof Error ? error.message : "No pudimos analizar tu PDF."); } finally { setIcfesLoading(false); }
@@ -218,7 +216,7 @@ export function Dashboard() {
   const chasidePeak = Math.max(...model.chasideScores.map((score) => score.score), 1);
 
   return <main className="dashboard">
-    <nav className="dashboard-nav"><Link className="dashboard-brand" href="/platform/dashboard"><span className="dashboard-brand-mark"><Compass size={20} /></span><strong>Brújula</strong><small>Orientación universitaria</small></Link><div className={`dashboard-nav-links ${mobileMenuOpen ? "is-open" : ""}`}><a href="#direccion">Mi dirección</a><a href="#perspectivas">Perspectivas</a><a href="#fuentes">Fuentes</a><button type="button" onClick={() => navigate("/results")}>Resultados</button></div><button className="dashboard-user" type="button" onClick={logout}><span>{userInitials}</span><div><strong>{name}</strong><small>Cerrar sesión</small></div><LogOut size={14} /></button><button className="dashboard-menu-toggle" type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}>{mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}</button></nav>
+    <AppShellHeader active="dashboard" />
     <section className="dashboard-welcome"><span className="overline">Tu espacio de orientación</span><h1>Hola, {name}.</h1><p>{loading ? "Estamos preparando tu mapa." : model.description}</p></section>
     {sourceErrors.adaptive && <div className="dashboard-alert-wrap"><ErrorNotice message="No pudimos cargar tu perfil vocacional ahora." onRetry={retry} /></div>}
 
