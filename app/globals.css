@@ -631,3 +631,4 @@ html {
 .reference-landing .auth-nav-actions button:last-child:hover { color: white; background: var(--purple-dark); }
 .dashboard-nav { --dash-ink: #173f37; --dash-cream: #f8f5eb; --dash-line: rgba(23,63,55,.14); --dash-purple: #7453a6; }
 .dashboard-nav-links a.is-active { color: var(--dash-purple); }
+.dashboard-area-node text:first-of-type { font-size: 18px; font-weight: 700; }

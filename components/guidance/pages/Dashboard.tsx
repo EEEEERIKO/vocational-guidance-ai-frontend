@@ -25,6 +25,12 @@ function initials(value: string) { return value.split("@")[0].split(/[._\s-]+/).
 function SectionTitle({ overline, title, description }: { overline: string; title: string; description: string }) { return <div className="dashboard-section-heading"><div><span className="overline">{overline}</span><h2>{title}</h2></div><p>{description}</p></div>; }
 function ErrorNotice({ message, onRetry }: { message: string; onRetry: () => void }) { return <div className="dashboard-error"><p>{message}</p><button type="button" onClick={onRetry}>Reintentar <ArrowRight size={15} /></button></div>; }
 function SourceStatus({ label, detail, available }: { label: string; detail: string; available: boolean }) { return <div className="source-status"><i className={available ? "complete" : ""}>{available ? <Check size={13} /> : <Circle size={13} />}</i><span><strong>{label}</strong><small>{available ? detail : "Incompleto"}</small></span></div>; }
+function shortAreaName(name: string) {
+  return name.trim().split(/[\s,]+/).find(Boolean)?.replace(/[.,]/g, "").slice(0, 18).toUpperCase() || "ÁREA";
+}
+function areaInitial(name: string) {
+  return shortAreaName(name).charAt(0);
+}
 const RESUME_PHASES = ["Perfil inicial", "Exploración", "Contraste", "Confirmación", "Descarte"] as const;
 type ResumePhase = (typeof RESUME_PHASES)[number];
 function getResumePhase(assessment: AssessmentRecord | null): ResumePhase {
@@ -90,8 +96,6 @@ const SIGNAL_GUIDANCE: Record<string, { subtitle: string; detail: string }> = {
 function PersonalMap({ model, userInitials }: { model: DashboardViewModel; userInitials: string }) {
   const destination = model.primaryArea?.name ?? "Tu próxima dirección";
   const secondaryAreas = model.secondaryAreas.slice(0, 2);
-  const areaLabel = (name: string) => name.split(/,|\s+y\s+/i)[0].trim().slice(0, 18).toUpperCase();
-  const areaCode = (name: string) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
   return <div className="dashboard-map">
     <svg viewBox="0 0 700 520" role="img" aria-label={`Mapa personal orientado hacia ${destination} y dos áreas consecuentes`}>
       <defs><radialGradient id="dashboard-ground"><stop stopColor="#285a4d" /><stop offset="1" stopColor="#102f2a" /></radialGradient><filter id="dashboard-route-glow"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter><filter id="dashboard-destination-halo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12" /></filter></defs>
@@ -104,8 +108,8 @@ function PersonalMap({ model, userInitials }: { model: DashboardViewModel; userI
       <g className="dashboard-start-node" transform="translate(75 350)"><circle cx="37" cy="37" r="35" /><circle cx="37" cy="37" r="21" /><text x="37" y="42" textAnchor="middle">{userInitials}</text><text x="37" y="84" textAnchor="middle">PUNTO DE PARTIDA</text></g>
       <g className="dashboard-waypoint" transform="translate(292 269)"><circle cx="26" cy="26" r="25" /><path d="m20 27 5 5 11-14" /></g>
       <circle className="personal-destination-halo" cx="528" cy="137" r="67" filter="url(#dashboard-destination-halo)" />
-      <g className="personal-destination-node" transform="translate(472 81)"><circle cx="56" cy="56" r="54" /><circle cx="56" cy="56" r="39" /><path d="M39 43h34v24H39zM47 75h18M56 67v8" /><text x="56" y="130" textAnchor="middle">{areaLabel(destination)}</text></g>
-      {secondaryAreas.map((area, index) => <g className="dashboard-area-node" transform={index === 0 ? "translate(125 190)" : "translate(467 326)"} key={area.area}><circle cx="30" cy="30" r="29" /><text x="30" y="35" textAnchor="middle">{areaCode(area.name)}</text><text x="30" y="75" textAnchor="middle">{areaLabel(area.name)}</text></g>)}
+      <g className="personal-destination-node" transform="translate(472 81)"><circle cx="56" cy="56" r="54" /><circle cx="56" cy="56" r="39" /><path d="M39 43h34v24H39zM47 75h18M56 67v8" /><text x="56" y="130" textAnchor="middle">{shortAreaName(destination)}</text></g>
+      {secondaryAreas.map((area, index) => <g className="dashboard-area-node" transform={index === 0 ? "translate(125 190)" : "translate(467 326)"} key={area.area}><circle cx="30" cy="30" r="29" /><text x="30" y="35" textAnchor="middle">{areaInitial(area.name)}</text><text x="30" y="75" textAnchor="middle">{shortAreaName(area.name)}</text></g>)}
       <g className="dashboard-compass" transform="translate(582 383)"><circle cx="44" cy="44" r="42" /><path d="m44 12 10 32-10 32-10-32 10-32Z" /><circle cx="44" cy="44" r="5" /><text x="44" y="8" textAnchor="middle">N</text></g>
     </svg>
     <div className="personal-map-status"><span><i /> {model.primaryArea ? "Rumbo encontrado" : "Primer punto"}</span><span><i /> {model.clarity?.label ?? "Mapa en construcción"}</span><span><i /> {model.patterns.length || 0} señales</span></div>
