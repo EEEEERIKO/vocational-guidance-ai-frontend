@@ -118,6 +118,41 @@ function QuestionnaireShell({ step, phaseProgress, onHome }: { step: number; pha
   return <nav className="experience-nav questionnaire-experience-nav"><button type="button" className="questionnaire-brand-button" onClick={onHome}><QuestionnaireBrand /></button><div className="questionnaire-nav-progress"><span>Tu recorrido</span><JourneyNav active={step} phaseProgress={phaseProgress} compact /></div><button type="button" className="close-button" onClick={onHome}>Salir</button></nav>;
 }
 
+function Processing({ onDone, ready }: { onDone: () => void; ready: boolean }) {
+  const [phase, setPhase] = useState(0);
+
+  useEffect(() => {
+    if (!ready) return;
+
+    const a = window.setTimeout(() => setPhase(1), 900);
+    const b = window.setTimeout(() => setPhase(2), 1800);
+    const c = window.setTimeout(onDone, 3000);
+
+    return () => [a, b, c].forEach(window.clearTimeout);
+  }, [onDone, ready]);
+
+  const status = ["Reconociendo tus preferencias…", "Descubriendo conexiones…", "Trazando posibles rutas…"];
+
+  return <section className="processing-screen">
+    <div className="lookout-animation">
+      <svg viewBox="0 0 620 430" aria-hidden="true">
+        <path d="M0 282 126 151l72 72 86-121 102 135 81-98 153 146v145H0V282Z" fill="#bfd0bd" />
+        <path d="M0 328 117 230l89 75 91-99 93 96 86-69 144 107v90H0V328Z" fill="#52796d" />
+        <path d="M0 385c110-63 205-13 289-45 94-36 175-7 331 27v63H0v-45Z" fill="#e6e3c6" />
+        <path className="processing-path" d="M201 430c-8-44 14-74 72-88 46-11 61-38 54-70" fill="none" stroke="#e5bb77" strokeWidth="28" strokeLinecap="round" />
+        <g className="route-dots" fill="#7352a3"><circle cx="328" cy="269" r="9" /><circle cx="375" cy="232" r="6" /><circle cx="415" cy="197" r="5" /></g>
+        <g transform="translate(300 239)"><circle cx="28" cy="28" r="27" fill="#fff" /><circle cx="28" cy="28" r="11" fill="#7352a3" /></g>
+      </svg>
+    </div>
+    <div className="processing-copy">
+      <span className="overline">Primera cima alcanzada</span>
+      <h1>Llegaste al<br /><em>primer mirador.</em></h1>
+      <p>Estamos organizando tus elecciones para ayudarte a observar tu recorrido con mayor claridad.</p>
+      <div className="status-line"><span><i style={{ width: `${ready ? (phase + 1) * 33.33 : 0}%` }} /></span><small>{ready ? status[phase] : "Preparando tu recorrido…"}</small></div>
+    </div>
+  </section>;
+}
+
 
 // ============================================================
 // ORDEN DE FASES
@@ -221,6 +256,9 @@ export function Questionnaire() {
     useState(false);
 
   const [isFinalizing, setIsFinalizing] =
+    useState(false);
+
+  const [resultsReady, setResultsReady] =
     useState(false);
 
   const [submissionError, setSubmissionError] =
@@ -581,6 +619,7 @@ export function Questionnaire() {
 
         setIsAiThinking(false);
 
+        setResultsReady(false);
         setIsFinalizing(true);
 
 
@@ -642,7 +681,7 @@ export function Questionnaire() {
 
 
         recordUserActivity("ADAPTIVE_ASSESSMENT_COMPLETED");
-        navigate("/results");
+        setResultsReady(true);
 
         return;
       }
@@ -687,9 +726,6 @@ export function Questionnaire() {
 
       setIsAiThinking(false);
 
-    } finally {
-
-      setIsFinalizing(false);
     }
   };
 
@@ -861,7 +897,7 @@ export function Questionnaire() {
 
     <main className={`questionnaire-reference experience questionnaire-options-${questionOptionCount} phase-${phaseIndex + 1} min-h-screen flex flex-col`}>
 
-      <QuestionnaireShell step={phaseIndex} phaseProgress={phaseProgress} onHome={() => navigate("/")} />
+      <QuestionnaireShell step={isFinalizing ? 4 : phaseIndex} phaseProgress={isFinalizing ? 1 : phaseProgress} onHome={() => navigate("/")} />
       <section className={`question-screen phase-${phaseIndex + 1}`}>
       <QuestionLandscape phase={phaseIndex} />
       {phaseIndex === 0 && <div className="question-clouds" aria-hidden="true"><span className="question-cloud cloud-one" /><span className="question-cloud cloud-two" /><span className="question-cloud cloud-three" /></div>}
@@ -1026,7 +1062,7 @@ export function Questionnaire() {
         py-12
       ">
 
-        <div className="max-w-3xl w-full">
+        <div className="question-main-container max-w-3xl w-full">
 
           <AnimatePresence mode="wait">
 
@@ -1035,7 +1071,17 @@ export function Questionnaire() {
                 PROCESANDO
             ================================================== */}
 
-            {isAiThinking || isFinalizing ? (
+            {isFinalizing ? (
+
+              <Processing
+                ready={resultsReady}
+                onDone={() => {
+                  setIsFinalizing(false);
+                  navigate("/results");
+                }}
+              />
+
+            ) : isAiThinking ? (
 
               <motion.div
                 key="thinking"
