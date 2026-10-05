@@ -109,12 +109,13 @@ function QuestionnaireBrand() {
   return <div className="questionnaire-brand"><span className="brand-mark"><Compass size={25} /></span><span><strong>OrientaAI</strong><small>Tu orientación vocacional</small></span></div>;
 }
 
-function JourneyNav({ active, compact = false }: { active: number; compact?: boolean }) {
-  return <div className={`questionnaire-journey ${compact ? "is-compact" : ""}`} aria-label="Progreso del recorrido"><span className="questionnaire-journey-line"><i style={{ width: `${Math.max(0, Math.min(100, (active / (PHASE_ORDER.length - 1)) * 100))}%` }} /></span>{PHASE_ORDER.map((item, index) => <span className={`questionnaire-journey-stop ${index <= active ? "is-active" : ""}`} key={item}><i>{index + 1}</i><small>{item}</small></span>)}</div>;
+function JourneyNav({ active, phaseProgress = 0, compact = false }: { active: number; phaseProgress?: number; compact?: boolean }) {
+  const labels = ["Partida", "Exploración", "Contraste", "Confirmación", "Claridad"];
+  return <div className={`questionnaire-journey ${compact ? "is-compact" : ""}`} aria-label="Progreso del recorrido"><div className="questionnaire-journey-line">{labels.slice(0, -1).map((_, index) => { const segmentProgress = index < active ? 100 : index === active ? phaseProgress * 100 : 0; return <span className="questionnaire-journey-segment" key={index}><i style={{ width: `${segmentProgress}%` }} /></span>; })}</div>{labels.map((label, index) => <span className={`questionnaire-journey-stop ${index <= active ? "is-active" : ""}`} key={label}><i>{index < active ? <Check size={13} /> : index + 1}</i><small>{label}</small></span>)}</div>;
 }
 
-function QuestionnaireShell({ step, onHome }: { step: number; onHome: () => void }) {
-  return <nav className="experience-nav questionnaire-experience-nav"><button type="button" className="questionnaire-brand-button" onClick={onHome}><QuestionnaireBrand /></button><div className="questionnaire-nav-progress"><span>Tu recorrido</span><JourneyNav active={step} compact /></div><button type="button" className="close-button" onClick={onHome}>Salir</button></nav>;
+function QuestionnaireShell({ step, phaseProgress, onHome }: { step: number; phaseProgress: number; onHome: () => void }) {
+  return <nav className="experience-nav questionnaire-experience-nav"><button type="button" className="questionnaire-brand-button" onClick={onHome}><QuestionnaireBrand /></button><div className="questionnaire-nav-progress"><span>Tu recorrido</span><JourneyNav active={step} phaseProgress={phaseProgress} compact /></div><button type="button" className="close-button" onClick={onHome}>Salir</button></nav>;
 }
 
 
@@ -137,6 +138,16 @@ const PHASE_QUESTION_COUNTS = {
   Confirmación: CONFIRMATION_QUESTIONS.length,
   Descarte: DISCARD_QUESTIONS.length,
 } as const;
+
+function getPhaseQuestionProgress(answered: number, capacity: number) {
+  if (answered <= 0 || capacity <= 0) return 0;
+  const decay = 0.72;
+  const totalWeight = Array.from({ length: capacity }, (_, index) => decay ** index)
+    .reduce((sum, weight) => sum + weight, 0);
+  const completedWeight = Array.from({ length: Math.min(answered, capacity) }, (_, index) => decay ** index)
+    .reduce((sum, weight) => sum + weight, 0);
+  return Math.min(1, completedWeight / totalWeight);
+}
 
 type ProgressPhase = keyof typeof PHASE_QUESTION_COUNTS;
 
@@ -405,9 +416,10 @@ export function Questionnaire() {
     questionId => questionProgressPhase(questionId) === progressPhase
   ).length;
   const phaseCapacity = PHASE_QUESTION_COUNTS[progressPhase];
-  const phaseFraction = Math.min(
-    (answeredInPhase + (currentQuestion ? 1 : 0)) / phaseCapacity,
-    1
+  const phaseProgress = getPhaseQuestionProgress(answeredInPhase, phaseCapacity);
+  const phaseFraction = getPhaseQuestionProgress(
+    answeredInPhase + (currentQuestion ? 1 : 0),
+    phaseCapacity,
   );
   const estimatedProgress =
     ((Math.max(phaseIndex, 0) + phaseFraction) / PHASE_ORDER.length) * 100;
@@ -849,10 +861,48 @@ export function Questionnaire() {
 
     <main className={`questionnaire-reference experience questionnaire-options-${questionOptionCount} phase-${phaseIndex + 1} min-h-screen flex flex-col`}>
 
-      <QuestionnaireShell step={phaseIndex} onHome={() => navigate("/")} />
+      <QuestionnaireShell step={phaseIndex} phaseProgress={phaseProgress} onHome={() => navigate("/")} />
       <section className={`question-screen phase-${phaseIndex + 1}`}>
       <QuestionLandscape phase={phaseIndex} />
-      <button className="back-button questionnaire-back-button" type="button" onClick={() => navigate("/")}>Volver</button>
+      {phaseIndex === 0 && <div className="question-clouds" aria-hidden="true"><span className="question-cloud cloud-one" /><span className="question-cloud cloud-two" /><span className="question-cloud cloud-three" /></div>}
+      <div className="question-lower-symbols" aria-hidden="true">
+        <span className="background-symbol lower-symbol-one">✦</span>
+        <span className="background-symbol lower-symbol-two">◌</span>
+        <span className="background-symbol lower-symbol-three">＋</span>
+        <span className="background-symbol lower-symbol-four">✧</span>
+        <span className="background-symbol lower-symbol-five">•</span>
+        <span className="background-symbol lower-symbol-six">⌁</span>
+        <span className="background-symbol lower-symbol-seven">✺</span>
+        <span className="background-symbol lower-symbol-eight">◇</span>
+        <span className="background-symbol lower-symbol-nine">·</span>
+        <span className="background-symbol lower-symbol-ten">✣</span>
+        <span className="background-symbol lower-symbol-eleven">○</span>
+        <span className="background-symbol lower-symbol-twelve">⋰</span>
+        <span className="background-symbol lower-symbol-thirteen">✧</span>
+        <span className="background-symbol lower-symbol-fourteen">△</span>
+        <span className="background-symbol lower-symbol-fifteen">⊹</span>
+        <span className="background-symbol lower-symbol-sixteen">✦</span>
+        <span className="background-symbol lower-symbol-seventeen">□</span>
+        <span className="background-symbol lower-symbol-eighteen">∿</span>
+        <span className="background-symbol lower-symbol-nineteen">✤</span>
+        <span className="background-symbol lower-symbol-twenty">∘</span>
+        <span className="background-symbol lower-symbol-twenty-one">⋆</span>
+        <span className="background-symbol lower-symbol-twenty-two">⌇</span>
+        <span className="background-symbol lower-symbol-twenty-three">◇</span>
+        <span className="background-symbol lower-symbol-twenty-four">·</span>
+        <span className="background-symbol lower-symbol-twenty-five">✳</span>
+        <span className="background-symbol lower-symbol-twenty-six">◐</span>
+        <span className="background-symbol lower-symbol-twenty-seven">⋄</span>
+        <span className="background-symbol lower-symbol-twenty-eight">✥</span>
+        <span className="background-symbol lower-symbol-twenty-nine">∴</span>
+        <span className="background-symbol lower-symbol-thirty">⊙</span>
+        <span className="background-symbol lower-symbol-thirty-one">✢</span>
+        <span className="background-symbol lower-symbol-thirty-two">△</span>
+        <span className="background-symbol lower-symbol-thirty-three">✻</span>
+        <span className="background-symbol lower-symbol-thirty-four">◇</span>
+        <span className="background-symbol lower-symbol-thirty-five">⊹</span>
+        <span className="background-symbol lower-symbol-thirty-six">·</span>
+      </div>
 
 
       {false && (<> {/* ======================================================

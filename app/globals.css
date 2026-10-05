@@ -1139,18 +1139,78 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference > .question-screen { width: 100%; min-height: calc(100vh - 86px); position: relative; overflow: hidden; }
 .questionnaire-reference > .question-screen > .question-landscape { position: absolute; top: 0; right: 0; left: 0; height: 440px; overflow: hidden; }
 .questionnaire-reference > .question-screen > .question-landscape svg { display: block; width: 100%; height: 100%; }
+.questionnaire-reference .question-background-symbols { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.questionnaire-reference .background-symbol { position: absolute; display: grid; place-items: center; color: rgba(116,83,166,.18); font-family: "Manrope", sans-serif; font-weight: 600; line-height: 1; transform-origin: center; animation-name: questionnaireSymbolDrift; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.questionnaire-reference .symbol-compass { top: 15%; left: 13%; font-size: 54px; animation-duration: 13s; animation-delay: -4s; }
+.questionnaire-reference .symbol-orbit { top: 26%; left: 31%; font-size: 76px; color: rgba(49,94,81,.14); animation-duration: 17s; animation-delay: -11s; }
+.questionnaire-reference .symbol-cross { top: 8%; right: 27%; font-size: 38px; color: rgba(215,165,101,.28); animation-duration: 10s; animation-delay: -2s; }
+.questionnaire-reference .symbol-star { top: 43%; right: 11%; font-size: 64px; animation-duration: 15s; animation-delay: -8s; }
+.questionnaire-reference .symbol-dot { top: 30%; left: 52%; font-size: 42px; color: rgba(215,165,101,.25); animation-duration: 8s; animation-delay: -5s; }
+.questionnaire-reference .symbol-route { top: 18%; right: 43%; font-size: 52px; color: rgba(49,94,81,.16); animation-duration: 19s; animation-delay: -14s; }
+@keyframes questionnaireSymbolDrift { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg) scale(1); } 35% { transform: translate3d(10px, -13px, 0) rotate(18deg) scale(1.06); } 70% { transform: translate3d(-8px, 7px, 0) rotate(42deg) scale(.94); } }
+.questionnaire-reference .question-landscape > svg { position: relative; z-index: 1; }
+.questionnaire-reference .question-clouds { position: absolute; top: 0; right: 0; left: 0; height: 300px; z-index: 2; pointer-events: none; }
+.questionnaire-reference .question-cloud { position: absolute; display: block; width: 145px; height: 42px; border-radius: 35px; background: rgba(255,253,247,.82); filter: blur(.2px); animation: questionnaireCloudDrift ease-in-out infinite alternate; }
+.questionnaire-reference .question-cloud::before, .questionnaire-reference .question-cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.questionnaire-reference .question-cloud::before { width: 58px; height: 58px; bottom: 12px; left: 25px; }
+.questionnaire-reference .question-cloud::after { width: 76px; height: 76px; right: 22px; bottom: 9px; }
+.questionnaire-reference .cloud-one { top: 66px; left: 9%; transform: scale(1.05); animation-duration: 25s; animation-delay: -8s; }
+.questionnaire-reference .cloud-two { top: 102px; left: 52%; transform: scale(.72); opacity: .7; animation-duration: 36s; animation-delay: -21s; }
+.questionnaire-reference .cloud-three { top: 138px; right: 8%; transform: scale(.48); opacity: .58; animation-duration: 19s; animation-delay: -12s; }
+@keyframes questionnaireCloudDrift { from { margin-left: -28px; } to { margin-left: 42px; } }
+.questionnaire-reference .question-lower-symbols { position: absolute; top: 410px; right: 0; bottom: 0; left: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.questionnaire-reference .question-lower-symbols .background-symbol { color: rgba(116,83,166,.11); }
+.questionnaire-reference .lower-symbol-one { top: 14%; left: 9%; font-size: 45px; animation-duration: 16s !important; animation-delay: -6s !important; }
+.questionnaire-reference .lower-symbol-two { top: 48%; left: 24%; font-size: 68px; color: rgba(49,94,81,.1) !important; animation-duration: 21s !important; animation-delay: -15s !important; }
+.questionnaire-reference .lower-symbol-three { top: 24%; right: 31%; font-size: 34px; color: rgba(215,165,101,.2) !important; animation-duration: 12s !important; animation-delay: -3s !important; }
+.questionnaire-reference .lower-symbol-four { top: 69%; right: 12%; font-size: 58px; animation-duration: 18s !important; animation-delay: -9s !important; }
+.questionnaire-reference .lower-symbol-five { top: 77%; left: 48%; font-size: 32px; color: rgba(215,165,101,.18) !important; animation-duration: 9s !important; animation-delay: -4s !important; }
+.questionnaire-reference .lower-symbol-six { top: 35%; right: 7%; font-size: 47px; color: rgba(49,94,81,.12) !important; animation-duration: 23s !important; animation-delay: -17s !important; }
+.questionnaire-reference .lower-symbol-seven { top: 9%; left: 37%; font-size: 29px; color: rgba(116,83,166,.13) !important; animation-duration: 11s !important; animation-delay: -7s !important; }
+.questionnaire-reference .lower-symbol-eight { top: 60%; left: 65%; font-size: 43px; color: rgba(49,94,81,.1) !important; animation-duration: 14s !important; animation-delay: -10s !important; }
+.questionnaire-reference .lower-symbol-nine { top: 31%; left: 15%; font-size: 28px; color: rgba(215,165,101,.2) !important; animation-duration: 7s !important; animation-delay: -2s !important; }
+.questionnaire-reference .lower-symbol-ten { top: 82%; right: 34%; font-size: 37px; color: rgba(116,83,166,.1) !important; animation-duration: 20s !important; animation-delay: -13s !important; }
+.questionnaire-reference .lower-symbol-eleven { top: 17%; right: 18%; font-size: 52px; color: rgba(49,94,81,.09) !important; animation-duration: 18s !important; animation-delay: -5s !important; }
+.questionnaire-reference .lower-symbol-twelve { top: 48%; right: 46%; font-size: 31px; color: rgba(215,165,101,.16) !important; animation-duration: 10s !important; animation-delay: -8s !important; }
+.questionnaire-reference .lower-symbol-thirteen { top: 5%; left: 56%; font-size: 25px; animation-duration: 13s !important; animation-delay: -5s !important; }
+.questionnaire-reference .lower-symbol-fourteen { top: 22%; left: 43%; font-size: 40px; color: rgba(49,94,81,.1) !important; animation-duration: 16s !important; animation-delay: -12s !important; }
+.questionnaire-reference .lower-symbol-fifteen { top: 41%; left: 5%; font-size: 35px; color: rgba(215,165,101,.17) !important; animation-duration: 9s !important; animation-delay: -4s !important; }
+.questionnaire-reference .lower-symbol-sixteen { top: 52%; left: 38%; font-size: 48px; animation-duration: 22s !important; animation-delay: -18s !important; }
+.questionnaire-reference .lower-symbol-seventeen { top: 88%; left: 18%; font-size: 30px; color: rgba(49,94,81,.1) !important; animation-duration: 15s !important; animation-delay: -6s !important; }
+.questionnaire-reference .lower-symbol-eighteen { top: 73%; left: 77%; font-size: 45px; color: rgba(215,165,101,.16) !important; animation-duration: 12s !important; animation-delay: -9s !important; }
+.questionnaire-reference .lower-symbol-nineteen { top: 35%; left: 73%; font-size: 38px; animation-duration: 19s !important; animation-delay: -14s !important; }
+.questionnaire-reference .lower-symbol-twenty { top: 92%; right: 8%; font-size: 26px; color: rgba(49,94,81,.12) !important; animation-duration: 8s !important; animation-delay: -3s !important; }
+.questionnaire-reference .lower-symbol-twenty-one { top: 12%; right: 48%; font-size: 33px; color: rgba(116,83,166,.1) !important; animation-duration: 17s !important; animation-delay: -11s !important; }
+.questionnaire-reference .lower-symbol-twenty-two { top: 64%; right: 52%; font-size: 41px; color: rgba(215,165,101,.14) !important; animation-duration: 24s !important; animation-delay: -20s !important; }
+.questionnaire-reference .lower-symbol-twenty-three { top: 82%; right: 22%; font-size: 36px; color: rgba(49,94,81,.1) !important; animation-duration: 11s !important; animation-delay: -7s !important; }
+.questionnaire-reference .lower-symbol-twenty-four { top: 27%; right: 5%; font-size: 22px; color: rgba(116,83,166,.12) !important; animation-duration: 7s !important; animation-delay: -2s !important; }
+.questionnaire-reference .lower-symbol-twenty-five { top: 38%; left: 31%; font-size: 27px; animation-duration: 14s !important; animation-delay: -9s !important; }
+.questionnaire-reference .lower-symbol-twenty-six { top: 7%; right: 36%; font-size: 46px; color: rgba(49,94,81,.09) !important; animation-duration: 20s !important; animation-delay: -16s !important; }
+.questionnaire-reference .lower-symbol-twenty-seven { top: 57%; left: 56%; font-size: 24px; color: rgba(215,165,101,.17) !important; animation-duration: 8s !important; animation-delay: -5s !important; }
+.questionnaire-reference .lower-symbol-twenty-eight { top: 70%; left: 4%; font-size: 50px; color: rgba(116,83,166,.08) !important; animation-duration: 18s !important; animation-delay: -13s !important; }
+.questionnaire-reference .lower-symbol-twenty-nine { top: 46%; right: 25%; font-size: 34px; color: rgba(49,94,81,.11) !important; animation-duration: 12s !important; animation-delay: -6s !important; }
+.questionnaire-reference .lower-symbol-thirty { top: 95%; left: 63%; font-size: 29px; color: rgba(215,165,101,.16) !important; animation-duration: 10s !important; animation-delay: -2s !important; }
+.questionnaire-reference .lower-symbol-thirty-one { top: 11%; left: 72%; font-size: 36px; animation-duration: 23s !important; animation-delay: -19s !important; }
+.questionnaire-reference .lower-symbol-thirty-two { top: 25%; left: 81%; font-size: 25px; color: rgba(49,94,81,.1) !important; animation-duration: 9s !important; animation-delay: -4s !important; }
+.questionnaire-reference .lower-symbol-thirty-three { top: 86%; left: 39%; font-size: 44px; color: rgba(116,83,166,.09) !important; animation-duration: 16s !important; animation-delay: -10s !important; }
+.questionnaire-reference .lower-symbol-thirty-four { top: 63%; right: 4%; font-size: 31px; color: rgba(215,165,101,.18) !important; animation-duration: 13s !important; animation-delay: -7s !important; }
+.questionnaire-reference .lower-symbol-thirty-five { top: 33%; right: 39%; font-size: 39px; color: rgba(49,94,81,.09) !important; animation-duration: 21s !important; animation-delay: -15s !important; }
+.questionnaire-reference .lower-symbol-thirty-six { top: 79%; right: 45%; font-size: 23px; color: rgba(116,83,166,.11) !important; animation-duration: 7s !important; animation-delay: -3s !important; }
+.questionnaire-reference .question-content { position: relative; z-index: 2; }
 .questionnaire-reference .questionnaire-header { display: none !important; }
-.questionnaire-experience-nav { min-height: 86px; position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; max-width: 1400px; margin: auto; padding: 0 4.5vw; color: var(--ink); }
+.questionnaire-experience-nav { width: 100%; min-height: 86px; position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 4.5vw; border-bottom: 1px solid rgba(23,63,55,.12); color: var(--ink); background: rgba(255,253,247,.96); box-shadow: 0 8px 24px rgba(23,63,55,.06); }
 .questionnaire-brand-button { padding: 0; border: 0; color: var(--ink); background: transparent; cursor: pointer; text-align: left; }
 .questionnaire-brand { display: flex; align-items: center; gap: 10px; }
 .questionnaire-brand .brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid rgba(116,83,166,.22); border-radius: 50%; color: var(--purple); }
 .questionnaire-brand strong, .questionnaire-brand small { display: block; }
 .questionnaire-brand strong { font: 700 17px/1.1 "Manrope"; letter-spacing: -.02em; }
 .questionnaire-brand small { margin-top: 3px; color: rgba(23,63,55,.6); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
-.questionnaire-nav-progress { display: flex; align-items: center; gap: 18px; margin-left: auto; margin-right: 42px; }
+.questionnaire-nav-progress { position: absolute; left: 50%; display: flex; align-items: center; gap: 18px; margin: 0; transform: translateX(-50%); }
 .questionnaire-nav-progress > span { color: rgba(23,63,55,.62); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .questionnaire-journey { position: relative; display: flex; align-items: flex-start; gap: 15px; }
-.questionnaire-journey-line { position: absolute; top: 12px; right: 12px; left: 12px; height: 2px; background: rgba(23,63,55,.13); }
+.questionnaire-journey-line { position: absolute; top: 12px; right: 12px; left: 12px; height: 2px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: transparent; }
+.questionnaire-journey-segment { display: block; height: 2px; overflow: hidden; border-radius: 999px; background: rgba(23,63,55,.13); }
+.questionnaire-journey-segment i { display: block; height: 100%; border-radius: inherit; background: var(--purple); transition: width .55s cubic-bezier(.22,.8,.32,1); }
 .questionnaire-journey-line i { display: block; height: 100%; background: var(--purple); transition: width .5s ease; }
 .questionnaire-journey-stop { position: relative; z-index: 1; display: flex; min-width: 24px; flex-direction: column; align-items: center; gap: 6px; }
 .questionnaire-journey-stop > i { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(23,63,55,.2); border-radius: 50%; color: var(--ink); background: var(--cream); font-size: 9px; font-style: normal; font-weight: 700; }
@@ -1204,14 +1264,20 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference .question-title { position: relative; z-index: 2; }
 .questionnaire-reference .question-title h1 { max-width: 980px; margin-right: auto; margin-left: auto; }
 .questionnaire-reference .fork-choices { position: relative; z-index: 3; margin-top: 48px; }
-.questionnaire-reference .path-card { min-height: 330px; padding: 31px; border: 1px solid rgba(23,63,55,.13); border-radius: 14px; color: var(--ink); background: rgba(255,253,247,.94); box-shadow: 0 18px 45px rgba(23,63,55,.09); }
-.questionnaire-reference .path-card::before { content: "✦"; position: absolute; top: 25px; right: 25px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: var(--green); background: var(--green-soft); font-size: 20px; }
+.questionnaire-reference .path-card { min-height: 112px; padding: 22px; border: 1px solid rgba(23,63,55,.13); border-radius: 14px; color: var(--ink); background: rgba(255,253,247,.94); box-shadow: 0 18px 45px rgba(23,63,55,.09); }
+.questionnaire-reference .path-card::before { display: none; }
 .questionnaire-reference .path-card > div { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .questionnaire-reference .path-card > div span { max-width: calc(100% - 30px); color: var(--ink); font: 600 21px/1.2 "Manrope"; }
 .questionnaire-reference .path-card > div svg { color: var(--purple); opacity: .85; }
 .questionnaire-reference .path-card:hover { transform: translateY(-5px); border-color: rgba(116,83,166,.42); box-shadow: 0 23px 55px rgba(23,63,55,.14); }
 .questionnaire-reference .path-card.selected { border-color: var(--purple); transform: translateY(-6px); }
 .questionnaire-reference .path-card.dimmed { opacity: .42; transform: scale(.98); }
+.questionnaire-reference .fork-choices .path-card { min-height: 112px; }
+.questionnaire-reference.questionnaire-options-2 .fork-choices .path-card { min-height: 170px; padding: 28px; }
+.questionnaire-reference.questionnaire-options-3 .fork-choices .path-card, .questionnaire-reference.questionnaire-options-4 .fork-choices .path-card { min-height: 125px; }
+.questionnaire-reference.questionnaire-options-12 .fork-choices .path-card { min-height: 82px; padding: 16px 18px; }
+.questionnaire-reference .fork-choices .path-card:after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 4px; background: var(--purple); transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
+.questionnaire-reference .fork-choices .path-card:hover:after, .questionnaire-reference .fork-choices .path-card.selected:after { transform: scaleX(1); }
 .questionnaire-reference .question-count { position: relative; z-index: 3; margin-top: 25px; }
 .questionnaire-reference .question-slider-panel { border-color: rgba(23,63,55,.13); background: rgba(255,253,247,.94); box-shadow: 0 14px 35px rgba(23,63,55,.08); }
 .questionnaire-reference .question-slider-panel [data-slot="slider-track"] { height: 10px; background: rgba(23,63,55,.13); }
@@ -1226,11 +1292,12 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference [class*="from-purple-500"] { color: white !important; background: var(--purple) !important; }
 .questionnaire-reference [class*="from-purple-500"]:hover { background: var(--purple-dark) !important; }
 @media (max-width: 900px) {
-  .questionnaire-nav-progress { margin-right: 0; }
+  .questionnaire-nav-progress { margin: 0; }
   .questionnaire-nav-progress > span { display: none; }
   .questionnaire-reference.questionnaire-options-12 .question-options.space-y-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .questionnaire-reference.questionnaire-options-12 .question-options.question-options.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .questionnaire-reference > .question-screen > .question-landscape { height: 330px; }
+  .questionnaire-reference .question-lower-symbols { top: 315px; }
   .questionnaire-reference .questionnaire-header + div { padding-top: 35px; }
 }
 @media (max-width: 620px) {
@@ -1239,16 +1306,21 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
   .questionnaire-brand strong { font-size: 15px; }
   .questionnaire-journey { gap: 8px; }
   .questionnaire-journey-stop > i { width: 21px; height: 21px; font-size: 8px; }
-  .questionnaire-journey-line { top: 10px; right: 10px; left: 10px; }
+  .questionnaire-journey-line { top: 10px; right: 10px; left: 10px; gap: 3px; }
   .questionnaire-reference .questionnaire-header { min-height: 76px; padding: 13px 18px; }
   .questionnaire-reference .questionnaire-header .text-xs { max-width: 220px; }
   .questionnaire-reference .questionnaire-header + div { padding-top: 28px; }
   .questionnaire-reference .question-title h2 { font-size: 34px; }
   .questionnaire-reference .questionnaire-back-button { top: 21px; left: 20px; }
   .questionnaire-reference > .question-screen > .question-landscape { height: 285px; }
+  .questionnaire-reference .question-lower-symbols { top: 270px; }
+  .questionnaire-reference .background-symbol { transform: scale(.72); }
   .questionnaire-reference .question-content { min-height: calc(100vh - 72px); padding: 72px 18px 40px; }
   .questionnaire-reference .fork-choices { margin-top: 32px; }
   .questionnaire-reference .path-card { min-height: 0; padding: 24px; }
   .questionnaire-reference.questionnaire-options-12 .question-options.space-y-3, .questionnaire-reference.questionnaire-options-4 .question-options.space-y-3, .questionnaire-reference.questionnaire-options-3 .question-options.space-y-3, .questionnaire-reference.questionnaire-options-2 .question-options.space-y-3, .questionnaire-reference .question-options.question-options.grid { grid-template-columns: 1fr; }
   .questionnaire-reference .question-options button { min-height: 68px; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .questionnaire-reference .background-symbol { animation: none; }
 }
