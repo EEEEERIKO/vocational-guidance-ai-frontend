@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/lib/auth/authService";
+import { getCurrentUser } from "@/lib/auth/authApi";
+import { clearSession } from "@/lib/auth/sessionAuth";
 
 type IconName = "arrow" | "compass" | "route" | "check";
 
@@ -50,7 +52,17 @@ export default function Home() {
   const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
-    setHasSession(authService.isAuthenticated());
+    let cancelled = false;
+    const validateSession = async () => {
+      const token = authService.getToken();
+      if (!token) return;
+      const user = await getCurrentUser(token);
+      if (cancelled) return;
+      if (user) setHasSession(true);
+      else clearSession();
+    };
+    void validateSession();
+    return () => { cancelled = true; };
   }, []);
 
   const startJourney = () => router.push(authService.isAuthenticated() ? "/platform/dashboard" : "/login/register");

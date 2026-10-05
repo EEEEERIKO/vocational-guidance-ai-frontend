@@ -41,8 +41,10 @@ export function buildDashboardViewModel(input: { vocational?: VocationalResultVi
   const state: DashboardState = isInProgress ? "in_progress" : hasVocational && hasIcfes && hasChaside ? "complete" : hasVocational && hasIcfes ? "vocational_icfes" : hasVocational && hasChaside ? "vocational_chaside" : hasVocational ? "vocational" : hasIcfes && hasChaside ? "icfes_chaside" : hasIcfes ? "icfes_only" : hasChaside ? "chaside_only" : "new";
   const model = input.vocational;
   const secondaryArea = model?.secondaryAreas[0];
-  const patterns = Array.from(new Set(model?.combination.traits ?? model?.actions.map(item => item.label) ?? [])).slice(0, 3);
-  const base = { state, hasVocational, hasIcfes, hasChaside, isInProgress, clarity: model?.clarity, primaryArea: model?.primaryArea, secondaryArea, secondaryAreas: model?.secondaryAreas ?? [], patterns, combinationTraits: model?.combination.traits.slice(0, 3) ?? [], latestDate: input.latestDate, chasideScores: getChasideScores(input.chaside) };
+  const combinationTraits = model?.combination?.traits ?? [];
+  const actionLabels = model?.actions?.map(item => item.label) ?? [];
+  const patterns = Array.from(new Set(combinationTraits.length ? combinationTraits : actionLabels)).slice(0, 3);
+  const base = { state, hasVocational, hasIcfes, hasChaside, isInProgress, clarity: model?.clarity, primaryArea: model?.primaryArea, secondaryArea, secondaryAreas: model?.secondaryAreas ?? [], patterns, combinationTraits: combinationTraits.slice(0, 3), latestDate: input.latestDate, chasideScores: getChasideScores(input.chaside) };
   if (state === "in_progress") return { ...base, headline: "Tu mapa quedó en pausa.", description: "Puedes retomarlo cuando quieras y seguir reuniendo señales sobre lo que te mueve.", primaryCTA: { label: "Retomar evaluación", action: "assessment" } };
   if (state === "new") return { ...base, headline: "Empecemos a descubrir tu dirección.", description: "Todavía no hay información guardada sobre tu perfil. Una evaluación adaptativa puede ayudarte a encontrar tus primeras pistas.", primaryCTA: { label: "Comenzar evaluación", action: "assessment" } };
   if (state === "icfes_only") return { ...base, headline: "Ya tenemos una primera pieza de tu mapa.", description: "Tus resultados académicos están guardados. Ahora puedes contrastarlos con una exploración de intereses, habilidades y contexto.", primaryCTA: { label: "Descubrir mi perfil", action: "assessment" } };
