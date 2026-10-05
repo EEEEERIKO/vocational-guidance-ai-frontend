@@ -1137,8 +1137,9 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 /* Cuestionario: presentación clara por fase, sin alterar el motor adaptativo. */
 .questionnaire-reference { min-height: 100vh; position: relative; overflow: hidden; color: var(--ink); background: linear-gradient(180deg, #e6eee8 0, var(--cream) 54%); font-family: "DM Sans", sans-serif; }
 .questionnaire-reference > .question-screen { width: 100%; min-height: calc(100vh - 86px); position: relative; overflow: hidden; }
-.questionnaire-reference > .question-screen > .question-landscape { position: absolute; top: 0; right: 0; left: 0; height: 440px; overflow: hidden; }
-.questionnaire-reference > .question-screen > .question-landscape svg { display: block; width: 100%; height: 100%; }
+.questionnaire-reference > .question-screen > .question-landscape { position: absolute; top: 0; right: 0; left: 0; height: 560px; overflow: hidden; }
+.questionnaire-reference > .question-screen > .question-landscape svg { display: block; width: 100%; height: 440px; position: absolute; top: 110px; left: 0; }
+.questionnaire-reference .question-landscape::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(255,253,247,.68); pointer-events: none; }
 .questionnaire-reference .question-background-symbols { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .questionnaire-reference .background-symbol { position: absolute; display: grid; place-items: center; color: rgba(116,83,166,.18); font-family: "Manrope", sans-serif; font-weight: 600; line-height: 1; transform-origin: center; animation-name: questionnaireSymbolDrift; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 .questionnaire-reference .symbol-compass { top: 15%; left: 13%; font-size: 54px; animation-duration: 13s; animation-delay: -4s; }
@@ -1148,7 +1149,7 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference .symbol-dot { top: 30%; left: 52%; font-size: 42px; color: rgba(215,165,101,.25); animation-duration: 8s; animation-delay: -5s; }
 .questionnaire-reference .symbol-route { top: 18%; right: 43%; font-size: 52px; color: rgba(49,94,81,.16); animation-duration: 19s; animation-delay: -14s; }
 @keyframes questionnaireSymbolDrift { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg) scale(1); } 35% { transform: translate3d(10px, -13px, 0) rotate(18deg) scale(1.06); } 70% { transform: translate3d(-8px, 7px, 0) rotate(42deg) scale(.94); } }
-.questionnaire-reference .question-landscape > svg { position: relative; z-index: 1; }
+.questionnaire-reference .question-landscape > svg { z-index: 0; transform: none; }
 .questionnaire-reference .question-clouds { position: absolute; top: 0; right: 0; left: 0; height: 300px; z-index: 2; pointer-events: none; }
 .questionnaire-reference .question-cloud { position: absolute; display: block; width: 145px; height: 42px; border-radius: 35px; background: rgba(255,253,247,.82); filter: blur(.2px); animation: questionnaireCloudDrift ease-in-out infinite alternate; }
 .questionnaire-reference .question-cloud::before, .questionnaire-reference .question-cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
@@ -1158,7 +1159,7 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference .cloud-two { top: 102px; left: 52%; transform: scale(.72); opacity: .7; animation-duration: 36s; animation-delay: -21s; }
 .questionnaire-reference .cloud-three { top: 138px; right: 8%; transform: scale(.48); opacity: .58; animation-duration: 19s; animation-delay: -12s; }
 @keyframes questionnaireCloudDrift { from { margin-left: -28px; } to { margin-left: 42px; } }
-.questionnaire-reference .question-lower-symbols { position: absolute; top: 410px; right: 0; bottom: 0; left: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.questionnaire-reference .question-lower-symbols { position: absolute; top: 550px; right: 0; bottom: 0; left: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .questionnaire-reference .question-lower-symbols .background-symbol { color: rgba(116,83,166,.11); }
 .questionnaire-reference .lower-symbol-one { top: 14%; left: 9%; font-size: 45px; animation-duration: 16s !important; animation-delay: -6s !important; }
 .questionnaire-reference .lower-symbol-two { top: 48%; left: 24%; font-size: 68px; color: rgba(49,94,81,.1) !important; animation-duration: 21s !important; animation-delay: -15s !important; }
@@ -1258,11 +1259,19 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference .question-count { color: var(--ink); }
 .questionnaire-reference .questionnaire-header + div { padding-top: 48px; }
 .questionnaire-reference .questionnaire-back-button { position: absolute; top: 50px; left: max(4.5vw, 28px); z-index: 5; padding: 0 0 5px; border: 0; border-bottom: 1px solid rgba(23,63,55,.3); color: var(--ink); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
-.questionnaire-reference .question-card { width: 100%; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+.questionnaire-reference .question-card { width: 100%; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
 .questionnaire-reference .question-content { min-height: calc(100vh - 86px); padding: 78px 35px 54px; }
 .questionnaire-reference .question-content > div { width: 100%; }
-.questionnaire-reference .question-title { position: relative; z-index: 2; }
-.questionnaire-reference .question-title h1 { max-width: 980px; margin-right: auto; margin-left: auto; }
+.questionnaire-reference .question-title { position: relative; z-index: 2; text-align: center; }
+.questionnaire-reference .question-title h1 { max-width: 980px; margin-right: auto; margin-left: auto; color: var(--ink-deep) !important; font-weight: 800; text-align: center; text-shadow: 0 1px 0 rgba(255,253,247,.35); }
+.questionnaire-reference .question-guidance { margin: -1px auto 0; max-width: 620px; color: rgba(23,63,55,.76) !important; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; }
+.questionnaire-reference .question-order-note { border: 1px solid rgba(116,83,166,.24); background: rgba(255,253,247,.96); box-shadow: 0 12px 28px rgba(23,63,55,.08); }
+.questionnaire-reference .question-order-note > div > span { color: var(--paper); background: var(--purple); }
+.questionnaire-reference .question-order-note p:first-child { color: var(--ink-deep) !important; }
+.questionnaire-reference .question-order-note p:nth-child(2) { color: rgba(23,63,55,.7) !important; }
+.questionnaire-reference .question-order-note > div:last-child { color: var(--ink) !important; }
+.questionnaire-reference .question-order-note > div:last-child span { border-color: rgba(23,63,55,.16); background: rgba(23,63,55,.04); color: rgba(23,63,55,.58); }
+.questionnaire-reference .question-order-note > div:last-child span[class*="border-purple-200"] { border-color: var(--purple); background: rgba(116,83,166,.14); color: var(--purple-dark); }
 .questionnaire-reference .fork-choices { position: relative; z-index: 3; margin-top: 48px; }
 .questionnaire-reference .path-card { min-height: 112px; padding: 22px; border: 1px solid rgba(23,63,55,.13); border-radius: 14px; color: var(--ink); background: rgba(255,253,247,.94); box-shadow: 0 18px 45px rgba(23,63,55,.09); }
 .questionnaire-reference .path-card::before { display: none; }
@@ -1296,8 +1305,9 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
   .questionnaire-nav-progress > span { display: none; }
   .questionnaire-reference.questionnaire-options-12 .question-options.space-y-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .questionnaire-reference.questionnaire-options-12 .question-options.question-options.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .questionnaire-reference > .question-screen > .question-landscape { height: 330px; }
-  .questionnaire-reference .question-lower-symbols { top: 315px; }
+  .questionnaire-reference > .question-screen > .question-landscape { height: 445px; }
+  .questionnaire-reference > .question-screen > .question-landscape svg { top: 90px; height: 350px; }
+  .questionnaire-reference .question-lower-symbols { top: 435px; }
   .questionnaire-reference .questionnaire-header + div { padding-top: 35px; }
 }
 @media (max-width: 620px) {
@@ -1312,8 +1322,9 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
   .questionnaire-reference .questionnaire-header + div { padding-top: 28px; }
   .questionnaire-reference .question-title h2 { font-size: 34px; }
   .questionnaire-reference .questionnaire-back-button { top: 21px; left: 20px; }
-  .questionnaire-reference > .question-screen > .question-landscape { height: 285px; }
-  .questionnaire-reference .question-lower-symbols { top: 270px; }
+  .questionnaire-reference > .question-screen > .question-landscape { height: 390px; }
+  .questionnaire-reference > .question-screen > .question-landscape svg { top: 75px; height: 300px; }
+  .questionnaire-reference .question-lower-symbols { top: 380px; }
   .questionnaire-reference .background-symbol { transform: scale(.72); }
   .questionnaire-reference .question-content { min-height: calc(100vh - 72px); padding: 72px 18px 40px; }
   .questionnaire-reference .fork-choices { margin-top: 32px; }

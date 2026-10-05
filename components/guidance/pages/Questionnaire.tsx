@@ -1202,7 +1202,6 @@ export function Questionnaire() {
 
                 <Card className="question-card
                   bg-slate-900/50
-                  backdrop-blur-xl
                   border-purple-500/20
                   p-8
                   md:p-12
@@ -1250,6 +1249,16 @@ export function Questionnaire() {
                     ">
                       {currentQuestion.question}
                     </h1>
+
+                    <p className="question-guidance">
+                      {currentQuestion.type === "multi-select"
+                        ? currentQuestion.ordered
+                          ? "Puedes elegir varias opciones en orden de importancia."
+                          : "Puedes elegir varias opciones."
+                        : currentQuestion.type === "slider"
+                          ? "Desliza para indicar tu respuesta."
+                          : "Elige la opción que más se parezca a ti."}
+                    </p>
 
                   </motion.div>
 
@@ -1445,7 +1454,7 @@ export function Questionnaire() {
                           <motion.div
                             initial={{ opacity: 0, y: -8 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="rounded-2xl border-2 border-purple-300/50 bg-purple-500/15 p-5 shadow-lg shadow-purple-950/20"
+                            className="question-order-note rounded-2xl border-2 border-purple-300/50 bg-purple-500/15 p-5 shadow-lg shadow-purple-950/20"
                             role="note"
                           >
                             <div className="flex items-start gap-3">
@@ -1636,11 +1645,6 @@ export function Questionnaire() {
                             seleccionadas
                           </span>
 
-                          <span>
-                            {currentQuestion.ordered
-                              ? "Selecciona en orden de importancia"
-                              : "Puedes elegir varias opciones"}
-                          </span>
                         </div>
 
 
