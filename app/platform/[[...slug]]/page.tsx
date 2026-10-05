@@ -9,6 +9,7 @@ export default function PlatformPage() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams<{ slug?: string[] }>();
+  const slug = params.slug?.join("/") ?? "";
   const [authResolved, setAuthResolved] = useState(false);
   const [authed, setAuthed] = useState(false);
 
@@ -22,10 +23,10 @@ export default function PlatformPage() {
       return;
     }
 
-    if (!params.slug || params.slug.length === 0) {
+    if (!slug) {
       router.replace("/platform/dashboard");
     }
-  }, [pathname, router]);
+  }, [pathname, router, slug]);
 
   if (!authResolved || !authed) {
     return null;

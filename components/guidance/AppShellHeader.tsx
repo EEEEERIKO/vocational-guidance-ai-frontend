@@ -32,7 +32,7 @@ export function AppShellHeader({ active }: AppShellHeaderProps) {
 
   return <nav className="dashboard-nav">
     <Link className="dashboard-brand" href="/platform/dashboard"><span className="dashboard-brand-mark"><Compass size={20} /></span><strong>Brújula</strong><small>Orientación universitaria</small></Link>
-    <div className={`dashboard-nav-links ${mobileMenuOpen ? "is-open" : ""}`}>{NAV_ITEMS.map((item) => <a className={active === item.key ? "is-active" : ""} href={item.href} key={item.key}>{item.label}</a>)}</div>
+    <div className={`dashboard-nav-links ${mobileMenuOpen ? "is-open" : ""}`}>{NAV_ITEMS.map((item) => <Link className={active === item.key ? "is-active" : ""} href={item.href} key={item.key} onClick={() => setMobileMenuOpen(false)}>{item.label}</Link>)}</div>
     <button className="dashboard-user" type="button" onClick={logout}><span>{getInitials(name)}</span><div><strong>{name}</strong><small>Cerrar sesión</small></div><LogOut size={14} /></button>
     <button className="dashboard-menu-toggle" type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}>{mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}</button>
   </nav>;

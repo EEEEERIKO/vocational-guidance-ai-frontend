@@ -63,6 +63,10 @@ class ApiClient {
     if (!response.ok) {
       if (response.status === 401 && typeof window !== "undefined") {
         clearSession();
+        const currentPath = `${window.location.pathname}${window.location.search}`;
+        if (!window.location.pathname.startsWith("/login")) {
+          window.location.replace(`/login?redirect=${encodeURIComponent(currentPath)}`);
+        }
       }
       const errorMessage = data.message || data.error || "Error desconocido";
       const error = new Error(errorMessage) as Error & { status: number };

@@ -17,6 +17,19 @@ export interface AuthSession {
 
 export const AUTH_SESSION_KEY = "orientaai-auth-session";
 
+function isExpiredToken(token: string): boolean {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return false;
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const decoded = JSON.parse(window.atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="))) as { exp?: number };
+    return typeof decoded.exp === "number" && decoded.exp * 1000 <= Date.now();
+  } catch {
+    // La firma la valida el backend. Aquí solo comprobamos expiración.
+    return false;
+  }
+}
+
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") {
     return null;
@@ -26,16 +39,18 @@ export function getStoredSession(): AuthSession | null {
 
   try {
     for (const storage of storageAreas) {
-      const rawSession = storage.getItem(AUTH_SESSION_KEY);
-      if (rawSession) {
+        const rawSession = storage.getItem(AUTH_SESSION_KEY);
+        if (rawSession) {
         const session = JSON.parse(rawSession) as AuthSession;
-        if (session?.accessToken) return session;
+        if (session?.accessToken && !isExpiredToken(session.accessToken)) return session;
+        if (session?.accessToken) storage.removeItem(AUTH_SESSION_KEY);
       }
     }
 
     // Compatibilidad con sesiones guardadas por versiones anteriores.
     const accessToken = storageAreas.map((storage) => storage.getItem("accessToken")).find(Boolean);
-    if (!accessToken) {
+    if (!accessToken || isExpiredToken(accessToken)) {
+      storageAreas.forEach((storage) => storage.removeItem("accessToken"));
       return null;
     }
 

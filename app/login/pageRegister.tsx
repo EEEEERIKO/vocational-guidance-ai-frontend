@@ -39,7 +39,7 @@ export default function PageRegister() {
       if (session.accessToken) setSession(session);
       setSuccessMessage(`¡Cuenta creada exitosamente! Bienvenido ${formData.firstName}`);
       setFormData({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "" });
-      window.setTimeout(() => router.replace("/platform/dashboard"), 2000);
+      window.setTimeout(() => window.location.replace("/platform/dashboard"), 2000);
     } catch (error) {
       setGeneralError(error instanceof Error ? error.message : "Error al crear la cuenta. Intenta de nuevo.");
     } finally { setIsLoading(false); }

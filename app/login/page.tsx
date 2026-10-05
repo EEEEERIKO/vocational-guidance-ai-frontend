@@ -40,11 +40,17 @@ export default function LoginPage() {
       }
 
       const redirect = new URLSearchParams(window.location.search).get("redirect");
-      if (redirect?.startsWith("/platform")) {
-        router.push(redirect === "/platform" || redirect === "/platform/" ? "/platform/dashboard" : redirect);
-        return;
-      }
-      router.push(mode === "register" ? "/platform/onboarding" : "/platform/dashboard");
+      const destination = redirect?.startsWith("/platform")
+        ? redirect === "/platform" || redirect === "/platform/"
+          ? "/platform/dashboard"
+          : redirect
+        : mode === "register"
+          ? "/platform/onboarding"
+          : "/platform/dashboard";
+
+      // Fuerza una navegación real después de autenticar para que producción
+      // no conserve una ruta 404 del router cliente/caché anterior.
+      window.location.replace(destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error desconocido");
     } finally {
