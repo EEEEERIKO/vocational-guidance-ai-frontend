@@ -66,12 +66,12 @@ function DiscoveryCompass({ model }: { model: VocationalResultViewModel }) {
 }
 
 const SKILL_LAYOUT = [
-  { x: 345, y: 124, cardX: 414, cardY: 76, side: "right" as const },
-  { x: 305, y: 184, cardX: 414, cardY: 173, side: "right" as const },
-  { x: 265, y: 244, cardX: 34, cardY: 217, side: "left" as const },
-  { x: 220, y: 304, cardX: 34, cardY: 300, side: "left" as const },
-  { x: 175, y: 364, cardX: 190, cardY: 350, side: "right" as const },
-  { x: 130, y: 424, cardX: 414, cardY: 388, side: "right" as const },
+  { x: 345, y: 124, cardX: 373, cardY: 96, side: "right" as const },
+  { x: 305, y: 184, cardX: 333, cardY: 156, side: "right" as const },
+  { x: 265, y: 244, cardX: 67, cardY: 216, side: "left" as const },
+  { x: 220, y: 304, cardX: 22, cardY: 276, side: "left" as const },
+  { x: 175, y: 364, cardX: 203, cardY: 336, side: "right" as const },
+  { x: 130, y: 424, cardX: 158, cardY: 396, side: "right" as const },
 ] as const;
 
 function SuperSkills({ model }: { model: VocationalResultViewModel }) {
@@ -93,7 +93,7 @@ function SuperSkills({ model }: { model: VocationalResultViewModel }) {
       <div className={`skills-compass skills-launcher ${revealedSkills === 0 ? "needs-attention" : ""}`}>
         <div className="skills-launcher-heading"><Compass size={24} /><span><small>Tu orientación dominante</small><strong>{model.combination.traits[0] ?? model.actions[0]?.label ?? "Tu forma de explorar"}</strong></span></div>
         <p>{revealedSkills === 0 ? "Recorre la montaña para descubrir, una a una, las habilidades que construyen tu forma de actuar." : `${revealedSkills} de ${skills.length} habilidades descubiertas`}</p>
-        <div className="skill-progress" aria-label={`${revealedSkills} de ${skills.length} habilidades reveladas`}>{skills.map((skill, index) => <i className={index < revealedSkills ? "is-complete" : ""} key={skill.label} />)}</div>
+        <div className="skill-progress" aria-label={`${revealedSkills} de ${skills.length} habilidades reveladas`}>{skills.map((skill, index) => <i className={index >= skills.length - revealedSkills ? "is-complete" : ""} key={skill.label} />)}</div>
         {skills.length === 0 ? <p className="skills-empty">Todavía no hay suficientes señales para construir este ascenso.</p> : !allRevealed ? <button className="skills-launcher-action" type="button" onClick={revealNextSkill}><span>{revealedSkills === 0 ? "Pulsa para comenzar el ascenso" : "Descubrir la siguiente habilidad"}</span><ArrowRight size={19} /></button> : <div className="ascent-complete"><span><span aria-hidden="true">✓</span> Cima alcanzada</span><button type="button" onClick={() => setRevealedSkills(0)}>Repetir recorrido</button></div>}
       </div>
     </div>
@@ -105,14 +105,14 @@ function SuperSkills({ model }: { model: VocationalResultViewModel }) {
         <svg viewBox="0 0 700 470" aria-hidden="true">
           <defs><linearGradient id="skillMountain" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#52796d" /><stop offset="1" stopColor="#244e43" /></linearGradient></defs>
           <circle cx="565" cy="92" r="43" fill="#f0d38d" opacity=".82" />
-          <path d="M4 430 118 300l77 73 150-249 92 143 66-91 193 254H4Z" fill="url(#skillMountain)" />
+          <path d="M4 430 118 300 160 360 345 124 500 300 565 210 758 430H4Z" fill="url(#skillMountain)" />
           <path d="m345 124 42 65-31-16-14 22-23-19-27 25 53-77Zm158 52 37 49-26-11-14 19-20-17-18 14 41-54Z" fill="#dfe9db" opacity=".78" />
-          <path className="skill-map-trail-shadow" d="M95 440Q112 431 130 424Q151 394 175 364Q198 334 220 304Q243 274 265 244Q286 214 305 184Q329 151 345 124" />
-          <g className="skill-trail-segments"><path pathLength="1" className={revealedSkills >= 1 ? "is-revealed" : ""} d="M95 440Q112 431 130 424" /><path pathLength="1" className={revealedSkills >= 2 ? "is-revealed" : ""} d="M130 424Q151 394 175 364" /><path pathLength="1" className={revealedSkills >= 3 ? "is-revealed" : ""} d="M175 364Q198 334 220 304" /><path pathLength="1" className={revealedSkills >= 4 ? "is-revealed" : ""} d="M220 304Q243 274 265 244" /><path pathLength="1" className={revealedSkills >= 5 ? "is-revealed" : ""} d="M265 244Q286 214 305 184" /><path pathLength="1" className={revealedSkills >= 6 ? "is-revealed" : ""} d="M305 184Q329 151 345 124" /></g>
+          <path className="skill-map-trail-shadow" d="M95 440C106 431 119 423 130 424C149 426 157 378 175 364C193 350 203 311 220 304C241 295 246 253 265 244C286 234 291 194 305 184C323 171 334 136 345 124" />
+          <g className="skill-trail-segments"><path pathLength="1" className={revealedSkills >= 1 ? "is-revealed" : ""} d="M95 440C106 431 119 423 130 424" /><path pathLength="1" className={revealedSkills >= 2 ? "is-revealed" : ""} d="M130 424C149 426 157 378 175 364" /><path pathLength="1" className={revealedSkills >= 3 ? "is-revealed" : ""} d="M175 364C193 350 203 311 220 304" /><path pathLength="1" className={revealedSkills >= 4 ? "is-revealed" : ""} d="M220 304C241 295 246 253 265 244" /><path pathLength="1" className={revealedSkills >= 5 ? "is-revealed" : ""} d="M265 244C286 234 291 194 305 184" /><path pathLength="1" className={revealedSkills >= 6 ? "is-revealed" : ""} d="M305 184C323 171 334 136 345 124" /></g>
           <g className="skill-contours" fill="none" stroke="#fff" opacity=".1"><path d="M18 411c88-52 154-34 215-3s128 36 221 3 165-27 228 5" /><path d="M10 444c93-51 165-36 230-3s135 37 225 5 156-28 221-3" /><path d="M38 378c77-44 136-28 191-1s118 32 200 3" /></g>
           <g className="summit-flag"><path d="M345 124V52" stroke="#f8f5eb" strokeWidth="4" strokeLinecap="round" /><path d="M347 53h58l-13 16 13 17h-58V53Z" fill="#a98bd0" /></g>
           <g className="start-marker" transform="translate(70 415)"><circle cx="25" cy="25" r="23" fill="#fffaf0" /><circle cx="25" cy="25" r="8" fill="#7453a6" /></g>
-          {skills.map((skill, index) => { const isRevealed = index >= skills.length - revealedSkills; return <g className={`skill-svg-waypoint ${index === 0 ? "is-summit" : ""} ${isRevealed ? "is-revealed" : ""}`} aria-hidden={!isRevealed} key={skill.label}><line x1={skill.x} y1={skill.y} x2={skill.side === "left" ? skill.cardX + 170 : skill.cardX} y2={skill.cardY + 27} /><circle className="waypoint-halo" cx={skill.x} cy={skill.y} r="14" /><circle className="waypoint-core" cx={skill.x} cy={skill.y} r="6" /><foreignObject x={skill.cardX} y={skill.cardY} width="170" height="56"><div className="svg-skill-card"><small>{index === 0 ? "Cima del recorrido" : skill.stage}</small><strong>{skill.label}</strong><span>#{skill.rank}</span></div></foreignObject></g>; })}
+          {skills.map((skill, index) => { const isRevealed = index >= skills.length - revealedSkills; return <g className={`skill-svg-waypoint ${index === 0 ? "is-summit" : ""} ${isRevealed ? "is-revealed" : ""}`} aria-hidden={!isRevealed} key={skill.label}><line x1={skill.x} y1={skill.y} x2={skill.side === "left" ? skill.cardX + 170 : skill.cardX} y2={skill.cardY + 27} /><circle className="waypoint-halo" cx={skill.x} cy={skill.y} r="14" /><circle className="waypoint-core" cx={skill.x} cy={skill.y} r="6" /><foreignObject x={skill.cardX} y={skill.cardY} width="170" height="56" style={{ visibility: isRevealed ? "visible" : "hidden", opacity: isRevealed ? 1 : 0 }}><div className="svg-skill-card"><small>{index === 0 ? "Cima del recorrido" : skill.stage}</small><strong>{skill.label}</strong><span>#{skill.rank}</span></div></foreignObject></g>; })}
         </svg>
         <div className={`skills-you-are-here ${revealedSkills > 0 ? "is-moving" : ""}`}><span /> {revealedSkills === 0 ? "Empieza aquí" : "Ascendiendo"}</div>
       </div>
