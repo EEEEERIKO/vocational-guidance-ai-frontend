@@ -8,6 +8,7 @@ import { recordUserActivity } from "@/lib/feedbackEligibility";
 import { motion, AnimatePresence } from "@/components/guidance/motion";
 import {
   Brain,
+  Compass,
   Sparkles,
   ArrowRight,
   Check,
@@ -86,6 +87,35 @@ const PHASE_COPY: Record<
       "Comprobamos qué áreas presentan menor compatibilidad.",
   },
 };
+
+
+function TrailHiker({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${scale})`} stroke="#173f37" strokeWidth="7" strokeLinecap="round"><circle cx="20" cy="10" r="10" fill="#d7a565" stroke="none" /><path d="M20 23v35m0-20L4 48m16-10 17 11M20 58 7 81m13-23 16 23" /><path d="M10 31c7 0 10 5 10 13" fill="none" stroke="#7453a6" strokeWidth="4" /></g>;
+}
+
+function QuestionLandscape({ phase }: { phase: number }) {
+  const scenes = [
+    { mountain: "M0 189 151 92l91 67 126-106 137 123 114-81 120 86 122-69 145 84 133-72 201 96v100H0V189Z", ground: "M0 235c218-50 393 5 561-24 190-33 368-11 879 26v83H0v-85Z", path: "M720 330c-1-39-27-52-23-86", label: "INICIO" },
+    { mountain: "M0 177 138 68l99 84L373 35l145 139 112-101 133 103 118-85 159 101 118-89 282 113v104H0V177Z", ground: "M0 226c204-57 352 7 526-16 231-31 431-1 914 29v81H0v-94Z", path: "M727 330c-12-45 37-54 8-91-20-25-9-42 10-57", label: "EXPLORAR" },
+    { mountain: "M0 181 150 54l103 96L388 22l151 142 121-119 143 129 126-105 156 118 127-101 228 127v107H0V181Z", ground: "M0 214c221-41 365 11 541-9 219-25 429-1 899 31v84H0V214Z", path: "M720 330c0-64-57-73-50-107", label: "CRUCE" },
+    { mountain: "M0 204 174 56l113 107L451 8l156 157L762 15l170 158 139-119 170 143 90-68 109 75v116H0V204Z", ground: "M0 264c189-47 358-20 529-43 204-28 392 4 911 45v54H0v-56Z", path: "M688 330c4-48 76-43 64-82-10-34-71-23-45-65 20-32 75-21 91-55", label: "ASCENSO" },
+    { mountain: "M0 216 128 137l75 47 102-92 112 103 89-64 96 70 101-85 112 81 91-57 108 65 116-76 110 77v114H0V216Z", ground: "M0 293c213-25 399 12 573-4 181-17 324-8 486 3 135 9 237-9 381-13v41H0v-27Z", path: "M610 320c30-22 66-28 114-27", label: "MIRADOR" },
+  ];
+  const scene = scenes[Math.min(Math.max(phase, 0), scenes.length - 1)];
+  return <div className={`question-landscape landscape-phase-${phase + 1}`} aria-hidden="true"><svg viewBox="0 0 1440 320" preserveAspectRatio="none"><circle cx="1110" cy="57" r="46" fill="#f4dca1" /><path d={scene.mountain} fill={phase === 0 ? "#aebfaf" : phase === 4 ? "#638579" : "#789689"} /><path d={scene.ground} fill={phase === 4 ? "#315e51" : "#dfe3c7"} /><path d={scene.path} fill="none" stroke="#e7c98d" strokeWidth={phase === 2 ? "38" : "46"} strokeLinecap="round" /><path d={scene.path} fill="none" stroke="#f3dca8" strokeWidth={phase === 2 ? "25" : "24"} strokeLinecap="round" /><TrailHiker x={phase === 3 ? 739 : phase === 2 ? 659 : phase === 1 ? 725 : 691} y={phase === 3 ? 215 : phase === 2 ? 192 : phase === 1 ? 206 : 219} scale={1.08} /><g transform={`translate(${phase === 0 ? 630 : 805} ${phase === 3 ? 80 : 192})`}><path d="M0 48V0" stroke="#70503b" strokeWidth="5" /><path d="M3 3h78L67 16l14 14H3V3Z" fill={phase === 4 ? "#7453a6" : "#fffaf0"} stroke="#c8bfa9" /><text x="37" y="19" textAnchor="middle" fill={phase === 4 ? "#fff" : "#7453a6"} fontSize="8" fontWeight="700">{scene.label}</text></g></svg></div>;
+}
+
+function QuestionnaireBrand() {
+  return <div className="questionnaire-brand"><span className="brand-mark"><Compass size={25} /></span><span><strong>OrientaAI</strong><small>Tu orientación vocacional</small></span></div>;
+}
+
+function JourneyNav({ active, compact = false }: { active: number; compact?: boolean }) {
+  return <div className={`questionnaire-journey ${compact ? "is-compact" : ""}`} aria-label="Progreso del recorrido"><span className="questionnaire-journey-line"><i style={{ width: `${Math.max(0, Math.min(100, (active / (PHASE_ORDER.length - 1)) * 100))}%` }} /></span>{PHASE_ORDER.map((item, index) => <span className={`questionnaire-journey-stop ${index <= active ? "is-active" : ""}`} key={item}><i>{index + 1}</i><small>{item}</small></span>)}</div>;
+}
+
+function QuestionnaireShell({ step, onHome }: { step: number; onHome: () => void }) {
+  return <nav className="experience-nav questionnaire-experience-nav"><button type="button" className="questionnaire-brand-button" onClick={onHome}><QuestionnaireBrand /></button><div className="questionnaire-nav-progress"><span>Tu recorrido</span><JourneyNav active={step} compact /></div><button type="button" className="close-button" onClick={onHome}>Salir</button></nav>;
+}
 
 
 // ============================================================
@@ -350,7 +380,7 @@ export function Questionnaire() {
     PHASE_ORDER.indexOf(progressPhase);
 
   const phaseInfo =
-    PHASE_COPY[phase] ??
+    PHASE_COPY[progressPhase] ??
     {
       title: phase,
       description:
@@ -782,6 +812,8 @@ export function Questionnaire() {
       return left.index - right.index;
     });
 
+  const questionOptionCount = currentQuestion?.options?.length ?? 0;
+
 
   // ==========================================================
   // SIN PREGUNTA
@@ -815,10 +847,15 @@ export function Questionnaire() {
 
   return (
 
-    <div className="min-h-screen flex flex-col">
+    <main className={`questionnaire-reference experience questionnaire-options-${questionOptionCount} phase-${phaseIndex + 1} min-h-screen flex flex-col`}>
+
+      <QuestionnaireShell step={phaseIndex} onHome={() => navigate("/")} />
+      <section className={`question-screen phase-${phaseIndex + 1}`}>
+      <QuestionLandscape phase={phaseIndex} />
+      <button className="back-button questionnaire-back-button" type="button" onClick={() => navigate("/")}>Volver</button>
 
 
-      {/* ======================================================
+      {false && (<> {/* ======================================================
           HEADER
       ====================================================== */}
 
@@ -831,7 +868,7 @@ export function Questionnaire() {
           y: 0,
           opacity: 1,
         }}
-        className="
+        className="questionnaire-header
           sticky
           top-0
           z-50
@@ -864,11 +901,12 @@ export function Questionnaire() {
                 navigate("/")
               }
               className="
+                back-button
                 text-purple-300
                 hover:text-white
               "
             >
-              Salir
+              Volver
             </Button>
 
           </div>
@@ -922,14 +960,14 @@ export function Questionnaire() {
 
         </div>
 
-      </motion.div>
+      </motion.div></>)}
 
 
       {/* ======================================================
           CONTENIDO
       ====================================================== */}
 
-      <div className="
+      <div className="question-content
         flex-1
         flex
         items-center
@@ -1112,7 +1150,7 @@ export function Questionnaire() {
                 }}
               >
 
-                <Card className="
+                <Card className="question-card
                   bg-slate-900/50
                   backdrop-blur-xl
                   border-purple-500/20
@@ -1127,6 +1165,7 @@ export function Questionnaire() {
                   ========================================== */}
 
                   <motion.div
+                    className="question-title"
                     initial={{
                       opacity: 0,
                       y: 20,
@@ -1140,7 +1179,7 @@ export function Questionnaire() {
                     }}
                   >
 
-                    <div className="
+                    <div className="question-overline
                       mb-3
                       text-xs
                       uppercase
@@ -1151,7 +1190,7 @@ export function Questionnaire() {
                     </div>
 
 
-                    <h2 className="
+                    <h1 className="
                       text-3xl
                       md:text-4xl
                       font-bold
@@ -1160,7 +1199,7 @@ export function Questionnaire() {
                       leading-tight
                     ">
                       {currentQuestion.question}
-                    </h2>
+                    </h1>
 
                   </motion.div>
 
@@ -1189,7 +1228,7 @@ export function Questionnaire() {
                         transition={{
                           delay: 0.3,
                         }}
-                        className="space-y-3"
+                        className="fork-choices question-options space-y-3"
                       >
 
                         {currentQuestion.options?.map(
@@ -1229,7 +1268,7 @@ export function Questionnaire() {
                                 isFinalizing
                               }
 
-                              className="
+                              className="path-card
                                 w-full
                                 p-5
                                 rounded-2xl
@@ -1285,7 +1324,7 @@ export function Questionnaire() {
                         transition={{ delay: 0.3 }}
                         className="space-y-6"
                       >
-                        <div className="p-6 rounded-2xl bg-slate-800/50 border border-purple-500/20">
+                        <div className="question-slider-panel p-6 rounded-2xl bg-slate-800/50 border border-purple-500/20">
 
                           <Slider
                             value={sliderValue}
@@ -1297,7 +1336,7 @@ export function Questionnaire() {
                           />
 
                           {currentQuestion.sliderLabel && (
-                            <div className="flex justify-between text-sm text-purple-300">
+                            <div className="question-slider-labels flex justify-between text-sm text-purple-300">
                               {currentQuestion.sliderLabel
                                 .split(" - ")
                                 .map((label, i) => (
@@ -1309,11 +1348,11 @@ export function Questionnaire() {
                           )}
 
                           <div className="text-center mt-6">
-                            <div className="text-4xl font-bold text-purple-400 mb-2">
+                            <div className="question-slider-value text-4xl font-bold text-purple-400 mb-2">
                               {sliderValue[0]}
                             </div>
 
-                            <div className="text-sm text-purple-300">
+                            <div className="question-slider-caption text-sm text-purple-300">
                               Valor seleccionado
                             </div>
                           </div>
@@ -1323,7 +1362,7 @@ export function Questionnaire() {
                           type="button"
                           onClick={() => advanceWithAnswer(sliderValue[0])}
                           disabled={isAiThinking || isFinalizing}
-                          className="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-6 text-lg rounded-2xl"
+                          className="question-continue-button w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-6 text-lg rounded-2xl"
                         >
                           Continuar
                           <ArrowRight className="w-5 h-5 ml-2" />
@@ -1391,7 +1430,7 @@ export function Questionnaire() {
                           </motion.div>
                         )}
 
-                        <div className="
+                        <div className="question-options
                           grid
                           grid-cols-1
                           md:grid-cols-2
@@ -1610,7 +1649,7 @@ export function Questionnaire() {
         </div>
 
       </div>
-
-    </div>
+      </section>
+    </main>
   );
 }
