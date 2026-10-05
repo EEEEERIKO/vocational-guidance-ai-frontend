@@ -728,6 +728,8 @@ body:has(.dashboard-nav a.is-active[href="/platform/feedback"]) .feedback-comple
 .reference-landing .auth-nav-actions button:last-child { border-color: var(--purple); color: white; background: var(--purple); box-shadow: 0 8px 18px rgba(91,60,141,.16); }
 .reference-landing .auth-nav-actions button:hover { border-color: var(--purple); color: var(--purple); }
 .reference-landing .auth-nav-actions button:last-child:hover { color: white; background: var(--purple-dark); }
+.reference-landing .auth-nav-actions .landing-map-entry { display: inline-flex; align-items: center; gap: 8px; border-color: var(--purple); color: white; background: var(--purple); box-shadow: 0 8px 18px rgba(91,60,141,.16); }
+.reference-landing .auth-nav-actions .landing-map-entry:hover { color: white; background: var(--purple-dark); }
 .dashboard-nav { --dash-ink: #173f37; --dash-cream: #f8f5eb; --dash-line: rgba(23,63,55,.14); --dash-purple: #7453a6; }
 .dashboard-nav-links a.is-active { color: var(--dash-purple); }
 
