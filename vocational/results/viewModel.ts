@@ -67,8 +67,13 @@ export function buildVocationalResultViewModel(state: ProfileState, persistedRes
   for (const evidence of state.evidence.filter(item => item.direction === "positive")) { const label = TRAIT_LABELS[evidence.signalId]; if (label) actionScores.set(label, (actionScores.get(label) ?? 0) + Math.abs(evidence.strength)); }
   const maxAction = Math.max(...actionScores.values(), 1);
   const actions = [...actionScores.entries()].sort(([, a], [, b]) => b - a).slice(0, 5).map(([label, score]) => ({ label, value: clamp(score / maxAction * 100) }));
-  const surpriseEvidence = state.evidence.filter(evidence => (evidence.unexpectedEvidence ?? 0) >= 0.5).sort((a, b) => (b.unexpectedEvidence ?? 0) - (a.unexpectedEvidence ?? 0))[0];
-  const surpriseArea = surpriseEvidence ? ranking.find(area => area.area === surpriseEvidence.area) : undefined;
+  const topThreeAreas = new Set(ranking.slice(0, 3).map(area => area.area));
+  const surpriseEvidence = state.evidence
+    .filter(evidence => (evidence.unexpectedEvidence ?? 0) >= 0.5 && !topThreeAreas.has(evidence.area))
+    .sort((a, b) => (b.unexpectedEvidence ?? 0) - (a.unexpectedEvidence ?? 0))[0];
+  const surpriseArea = surpriseEvidence
+    ? ranking.find(area => area.area === surpriseEvidence.area)
+    : ranking.slice(3).find(area => area.score > 0);
   const secondary = secondaryAreas[0];
   const profileInsight = secondary && margin < 0.2 ? { title: "Lo interesante de tu perfil", sentence: `Tu dirección principal aparece junto a ${secondary.name}, así que puede ser interesante explorar espacios donde ambas perspectivas se encuentren.` } : { title: "Lo interesante de tu perfil", sentence: combinationText(combinationTraits) };
   return { primaryArea, topAreas, secondaryAreas, dimensions: actions, combination: { traits: combinationTraits, sentence: combinationText(combinationTraits) }, actions, environmentFit: { traits: environmentTraits, sentence: environmentText(environmentTraits) }, clarity, surprise: surpriseArea ? { area: surpriseArea, sentence: `Además de ${primaryArea.name}, también surgieron señales de ${surpriseArea.name}.` } : undefined, profileInsight, adaptiveSummary: "Tu evaluación no siguió exactamente el mismo camino para todos: tus respuestas ayudaron a decidir qué explorar a continuación.", rankingStability: stability, totalQuestions: state.questionCount };
