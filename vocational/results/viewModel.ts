@@ -34,8 +34,7 @@ function traitsForArea(area: VocationalArea, state: ProfileState): string[] {
 
 function combinationText(traits: string[]): string {
   const values = traits.map(item => item.toLowerCase());
-  if (values.length >= 3) return `Tu perfil mezcla ${values[0]} con ${values[1]} y la capacidad de ${values[2]}.`;
-  if (values.length === 2) return `Tu perfil combina ${values[0]} con ${values[1]}.`;
+  if (values.length >= 2) return `En tu recorrido se combinan ${naturalList(values)}.`;
   return values[0] ? `En tus respuestas aparece una inclinación por ${values[0]}.` : "Tu combinación todavía está tomando forma.";
 }
 
