@@ -1057,3 +1057,13 @@ html {
 .profile-area-symbol { width: 116px; height: 116px; position: absolute; top: 7%; right: 7%; z-index: 3; display: grid; place-items: center; border: 1px solid rgba(116,83,166,.28); border-radius: 50%; color: rgba(116,83,166,.7); background: rgba(244,237,249,.94); box-shadow: 0 10px 24px rgba(23,63,55,.1), 0 0 0 8px rgba(116,83,166,.06); }
 .profile-area-symbol::after { content: ""; width: 18px; height: 18px; position: absolute; left: 12px; bottom: -11px; border-right: 1px solid rgba(116,83,166,.28); border-bottom: 1px solid rgba(116,83,166,.28); background: rgba(244,237,249,.94); transform: rotate(28deg) skew(-12deg); }
 .profile-area-symbol svg { width: 70px; height: 70px; position: relative; z-index: 1; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* El movimiento comunica la intensidad de la relación de cada territorio. */
+.atlas-node.primary { animation: atlasPrimaryFloat 2.8s ease-in-out infinite; box-shadow: 0 0 0 3px rgba(237,199,126,.12), 0 0 22px rgba(237,199,126,.58); }
+.atlas-node.connected { animation: atlasConnectedFloat 4.2s ease-in-out infinite; }
+.atlas-node.surprise { animation: atlasSurpriseFloat 6s ease-in-out infinite; }
+.atlas-node.distant { animation: none; }
+@keyframes atlasPrimaryFloat { 0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 3px rgba(237,199,126,.12), 0 0 18px rgba(237,199,126,.45); } 50% { transform: translateY(-5px) scale(1.025); box-shadow: 0 0 0 5px rgba(237,199,126,.18), 0 0 32px rgba(237,199,126,.82); } }
+@keyframes atlasConnectedFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes atlasSurpriseFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@media (prefers-reduced-motion: reduce) { .atlas-node.primary, .atlas-node.connected, .atlas-node.surprise { animation: none; } }
