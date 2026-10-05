@@ -1434,6 +1434,7 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 }
 
 /* CHASIDE: visual language of the current platform */
+.dashboard-app-shell { min-height: 100vh; color: var(--ink); background: var(--cream); }
 .chaside-app-shell { min-height: 100vh; color: var(--ink); background: var(--cream); }
 body:has(.dashboard-nav a.is-active[href="/platform/chaside"]) { --dash-ink: #173f37; --dash-deep: #102f2a; --dash-purple: #7453a6; --dash-purple-dark: #5b3c8d; --dash-cream: #f8f5eb; --dash-paper: #fffdf7; --dash-line: rgba(23,63,55,.14); background: var(--dash-cream); }
 body:has(.dashboard-nav a.is-active[href="/platform/chaside"]) .dashboard-nav + div { min-height: calc(100vh - 76px); max-width: 1240px; margin: 0 auto; padding: 78px max(5vw, 28px) 110px; color: var(--dash-ink); background: var(--dash-cream); }
