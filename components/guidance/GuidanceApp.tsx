@@ -15,7 +15,7 @@ type GuidanceAppProps = { slug?: string[] };
 export function GuidanceApp({ slug }: GuidanceAppProps) {
   const route = slug?.[0] ?? "";
   const routes = ["", "onboarding", "questionnaire", "chaside", "results", "feedback", "dropout-risk", "dashboard"];
-  return <div className={route === "chaside" ? "chaside-app-shell" : "min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900 dark"}>
+  return <div className={route === "chaside" ? "chaside-app-shell" : route === "feedback" ? "feedback-app-shell" : "min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900 dark"}>
     {route === "" && <Landing />}
     {route === "onboarding" && <Onboarding />}
     {route === "questionnaire" && <Questionnaire />}
