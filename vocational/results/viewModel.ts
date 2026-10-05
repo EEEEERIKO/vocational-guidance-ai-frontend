@@ -66,7 +66,7 @@ export function buildVocationalResultViewModel(state: ProfileState, persistedRes
   const actionScores = new Map<string, number>();
   for (const evidence of state.evidence.filter(item => item.direction === "positive")) { const label = TRAIT_LABELS[evidence.signalId]; if (label) actionScores.set(label, (actionScores.get(label) ?? 0) + Math.abs(evidence.strength)); }
   const maxAction = Math.max(...actionScores.values(), 1);
-  const actions = [...actionScores.entries()].sort(([, a], [, b]) => b - a).slice(0, 5).map(([label, score]) => ({ label, value: clamp(score / maxAction * 100) }));
+  const actions = [...actionScores.entries()].sort(([, a], [, b]) => b - a).slice(0, 6).map(([label, score]) => ({ label, value: clamp(score / maxAction * 100) }));
   const topThreeAreas = new Set(ranking.slice(0, 3).map(area => area.area));
   const surpriseEvidence = state.evidence
     .filter(evidence => (evidence.unexpectedEvidence ?? 0) >= 0.5 && !topThreeAreas.has(evidence.area))
