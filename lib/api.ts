@@ -3,7 +3,7 @@
  * Maneja JWT automáticamente y errores comunes
  */
 
-import { getStoredSession } from "./auth/sessionAuth";
+import { clearSession, getStoredSession } from "./auth/sessionAuth";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3001/api";
 
@@ -50,9 +50,20 @@ class ApiClient {
       headers,
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+    let data: ApiResponse<T> = {};
+    try {
+      data = responseText ? (JSON.parse(responseText) as ApiResponse<T>) : {};
+    } catch {
+      // Un proxy mal configurado puede devolver HTML o texto plano. Evitamos
+      // que ese contenido provoque un SyntaxError en el navegador.
+      data = { message: responseText.slice(0, 160) };
+    }
 
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== "undefined") {
+        clearSession();
+      }
       const errorMessage = data.message || data.error || "Error desconocido";
       const error = new Error(errorMessage) as Error & { status: number };
       error.status = response.status;

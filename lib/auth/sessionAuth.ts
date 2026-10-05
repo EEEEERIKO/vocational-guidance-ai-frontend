@@ -60,6 +60,13 @@ export function clearSession(): void {
   if (typeof window !== "undefined") {
     window.localStorage.removeItem(AUTH_SESSION_KEY);
     window.sessionStorage.removeItem(AUTH_SESSION_KEY);
+    // También limpiamos las claves usadas por la primera versión de auth.
+    // Si se conserva un JWT vencido aquí, las peticiones protegidas siguen
+    // saliendo con ese token y el backend responde 401 después de un logout.
+    window.localStorage.removeItem("accessToken");
+    window.sessionStorage.removeItem("accessToken");
+    window.localStorage.removeItem("authUser");
+    window.sessionStorage.removeItem("authUser");
   }
 }
 
