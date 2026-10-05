@@ -1139,6 +1139,9 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference > .question-screen { width: 100%; min-height: calc(100vh - 86px); position: relative; overflow: hidden; }
 .questionnaire-reference > .question-screen > .question-landscape { position: absolute; top: 0; right: 0; left: 0; height: 560px; overflow: hidden; }
 .questionnaire-reference > .question-screen > .question-landscape svg { display: block; width: 100%; height: 440px; position: absolute; top: 110px; left: 0; }
+.questionnaire-reference .question-landscape-transition { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.questionnaire-reference .question-landscape-transition > .question-landscape { position: absolute; top: 0; right: 0; left: 0; height: 560px; overflow: hidden; }
+.questionnaire-reference .question-landscape-transition > .question-landscape svg { display: block; width: 100%; height: 440px; position: absolute; top: 110px; left: 0; }
 .questionnaire-reference .question-landscape::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(255,253,247,.68); pointer-events: none; }
 .questionnaire-reference .question-background-symbols { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .questionnaire-reference .background-symbol { position: absolute; display: grid; place-items: center; color: rgba(116,83,166,.18); font-family: "Manrope", sans-serif; font-weight: 600; line-height: 1; transform-origin: center; animation-name: questionnaireSymbolDrift; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
@@ -1307,6 +1310,8 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
   .questionnaire-reference.questionnaire-options-12 .question-options.question-options.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .questionnaire-reference > .question-screen > .question-landscape { height: 445px; }
   .questionnaire-reference > .question-screen > .question-landscape svg { top: 90px; height: 350px; }
+  .questionnaire-reference .question-landscape-transition > .question-landscape { height: 445px; }
+  .questionnaire-reference .question-landscape-transition > .question-landscape svg { top: 90px; height: 350px; }
   .questionnaire-reference .question-lower-symbols { top: 435px; }
   .questionnaire-reference .questionnaire-header + div { padding-top: 35px; }
 }
@@ -1324,6 +1329,8 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
   .questionnaire-reference .questionnaire-back-button { top: 21px; left: 20px; }
   .questionnaire-reference > .question-screen > .question-landscape { height: 390px; }
   .questionnaire-reference > .question-screen > .question-landscape svg { top: 75px; height: 300px; }
+  .questionnaire-reference .question-landscape-transition > .question-landscape { height: 390px; }
+  .questionnaire-reference .question-landscape-transition > .question-landscape svg { top: 75px; height: 300px; }
   .questionnaire-reference .question-lower-symbols { top: 380px; }
   .questionnaire-reference .background-symbol { transform: scale(.72); }
   .questionnaire-reference .question-content { min-height: calc(100vh - 72px); padding: 72px 18px 40px; }

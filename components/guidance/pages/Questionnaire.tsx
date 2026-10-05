@@ -90,7 +90,7 @@ const PHASE_COPY: Record<
 
 
 function TrailHiker({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
-  return <g transform={`translate(${x} ${y}) scale(${scale})`} stroke="#173f37" strokeWidth="7" strokeLinecap="round"><circle cx="20" cy="10" r="10" fill="#d7a565" stroke="none" /><path d="M20 23v35m0-20L4 48m16-10 17 11M20 58 7 81m13-23 16 23" /><path d="M10 31c7 0 10 5 10 13" fill="none" stroke="#7453a6" strokeWidth="4" /></g>;
+  return <g transform={`translate(${x} ${y}) scale(${scale})`} stroke="#173f37" strokeWidth="7" strokeLinecap="round"><path d="M10 32c-3 2-5 6-5 11v17c0 5 3 8 8 8h6V39c0-5-4-8-9-7Z" fill="#7453a6" stroke="none" /><path d="M13 35v28M17 38c3 2 5 5 5 9" fill="none" stroke="#d7a565" strokeWidth="2.5" /><circle cx="20" cy="10" r="10" fill="#d7a565" stroke="none" /><path d="M20 23v35m0-20L4 48m16-10 17 11M20 58 7 81m13-23 16 23" /><path d="M10 31c7 0 10 5 10 13" fill="none" stroke="#7453a6" strokeWidth="4" /></g>;
 }
 
 function QuestionLandscape({ phase }: { phase: number }) {
@@ -899,7 +899,18 @@ export function Questionnaire() {
 
       <QuestionnaireShell step={isFinalizing ? 4 : phaseIndex} phaseProgress={isFinalizing ? 1 : phaseProgress} onHome={() => navigate("/")} />
       <section className={`question-screen phase-${phaseIndex + 1}`}>
-      <QuestionLandscape phase={phaseIndex} />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={`question-landscape-${phaseIndex}`}
+          className="question-landscape-transition"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.45, ease: "easeInOut" }}
+        >
+          <QuestionLandscape phase={phaseIndex} />
+        </motion.div>
+      </AnimatePresence>
       {phaseIndex === 0 && <div className="question-clouds" aria-hidden="true"><span className="question-cloud cloud-one" /><span className="question-cloud cloud-two" /><span className="question-cloud cloud-three" /></div>}
       <div className="question-lower-symbols" aria-hidden="true">
         <span className="background-symbol lower-symbol-one">✦</span>
