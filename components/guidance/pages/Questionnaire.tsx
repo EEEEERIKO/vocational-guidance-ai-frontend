@@ -280,6 +280,7 @@ export function Questionnaire() {
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const pendingWrites = useRef<Promise<unknown>[]>([]);
   const progressWriteChain = useRef<Promise<void>>(Promise.resolve());
+  const completedRef = useRef(false);
 
   useEffect(() => {
     const restore = async () => {
@@ -298,10 +299,18 @@ export function Questionnaire() {
               })),
               rankingHistory: persisted.profile.rankingHistory ?? [],
             };
-            setProfile(profile);
-            setCurrentQuestion(persisted.currentQuestion);
-            setAssessmentId(persisted.assessmentId ?? null);
-            restored = Boolean(persisted.assessmentId);
+            const nextQuestion = persisted.currentQuestion && !profile.answeredQuestionIds.includes(persisted.currentQuestion.id)
+              ? persisted.currentQuestion
+              : getNextQuestion(profile);
+            if (!nextQuestion) {
+              sessionStorage.removeItem(IN_PROGRESS_TEST_KEY);
+            }
+            if (nextQuestion) {
+              setProfile(profile);
+              setCurrentQuestion(nextQuestion);
+              setAssessmentId(persisted.assessmentId ?? null);
+              restored = Boolean(persisted.assessmentId);
+            }
           }
         }
       } catch {
@@ -314,7 +323,8 @@ export function Questionnaire() {
           const persisted = assessments.find(
             assessment => assessment.assessmentType === "VOCATIONAL_AREAS" &&
               assessment.status.toUpperCase() === "IN_PROGRESS" &&
-              assessment.vocationalProfile,
+              assessment.vocationalProfile &&
+              !(Array.isArray(assessment.vocationalResults) && assessment.vocationalResults.length > 0),
           );
 
           if (persisted?.vocationalProfile) {
@@ -327,14 +337,15 @@ export function Questionnaire() {
               rankingHistory: persisted.vocationalProfile.rankingHistory ?? [],
             };
 
-            setProfile(restoredProfile);
-            setCurrentQuestion(
-              restoredProfile.answeredQuestionIds.length > 0
-                ? getNextQuestion(restoredProfile)
-                : getInitialQuestion(),
-            );
-            setAssessmentId(persisted.id);
-            restored = true;
+            const nextQuestion = restoredProfile.answeredQuestionIds.length > 0
+              ? getNextQuestion(restoredProfile)
+              : getInitialQuestion();
+            if (nextQuestion) {
+              setProfile(restoredProfile);
+              setCurrentQuestion(nextQuestion);
+              setAssessmentId(persisted.id);
+              restored = true;
+            }
           }
         } catch (error) {
           console.error("No se pudo recuperar la evaluación en progreso", error);
@@ -359,7 +370,7 @@ export function Questionnaire() {
   }, [assessmentId, isHydrated]);
 
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!isHydrated || completedRef.current) return;
     try {
       sessionStorage.setItem(IN_PROGRESS_TEST_KEY, JSON.stringify({
         sessionId: "current",
@@ -616,6 +627,8 @@ export function Questionnaire() {
       // ------------------------------------------------------
 
       if (result.finished) {
+
+        completedRef.current = true;
 
         setIsAiThinking(false);
 

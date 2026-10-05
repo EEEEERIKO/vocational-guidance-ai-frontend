@@ -39,6 +39,10 @@ function getResumePhase(assessment: AssessmentRecord | null): ResumePhase {
   const phase = [assessment?.currentPhase, assessment?.vocationalProfile?.phase].find((value) => RESUME_PHASES.includes(value as ResumePhase));
   return (phase as ResumePhase | undefined) ?? "Perfil inicial";
 }
+function hasCompletedVocationalSnapshot(assessment: AssessmentRecord): boolean {
+  const hasResults = Boolean(assessment.vocationalProfile && Array.isArray(assessment.vocationalResults) && assessment.vocationalResults.length > 0);
+  return hasResults || (assessment.status.toUpperCase() === "COMPLETED" && Boolean(assessment.vocationalProfile || assessment.vocationalResults));
+}
 function ProfileSignalArt({ type }: { type: "technology" | "research" | "build" }) { return <svg viewBox="0 0 120 90" aria-hidden="true"><path className="signal-art-ground" d="M4 78c26-17 47-6 66-14 18-8 31-5 46 4v18H4V78Z" />{type === "technology" && <g className="signal-art-line"><rect x="30" y="19" width="59" height="42" rx="6" /><path d="M47 73h26M60 61v12M42 33l9 7-9 7M59 47h16" /><circle cx="91" cy="22" r="4" /><path d="M89 25 82 32" /></g>}{type === "research" && <g className="signal-art-line"><circle cx="52" cy="39" r="22" /><path d="m68 55 20 20M41 39h22M52 28v22" /><circle cx="91" cy="18" r="4" /><circle cx="99" cy="31" r="2" /></g>}{type === "build" && <g className="signal-art-line"><path d="M23 68h75M30 68V45h28v23M58 68V29h33v39M68 41h10M68 52h10M40 55h9" /><path d="m39 45 8-13 8 13" /></g>}</svg>; }
 function GuideCharacter({ compact = false }: { compact?: boolean }) { return <svg className={`guide-character ${compact ? "is-compact" : ""}`} viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#dfe8d8" /><path d="M19 75c13-14 24-13 31-24 7 10 17 11 28 24H19Z" fill="#315e51" opacity=".25" /><path d="M28 44c0-16 9-27 22-27s23 11 23 27v17c0 13-10 23-23 23S28 74 28 61V44Z" fill="#fffaf0" stroke="#7453a6" strokeWidth="3" /><path d="M29 46c1-18 10-29 23-29 10 0 18 7 21 18-10 2-18-1-24-8-4 9-11 15-20 19Z" fill="#7453a6" /><circle cx="40" cy="53" r="2.5" fill="#173f37" /><circle cx="59" cy="53" r="2.5" fill="#173f37" /><path d="M43 65c4 3 9 3 13 0" fill="none" stroke="#173f37" strokeWidth="2.5" strokeLinecap="round" /><path d="M66 68c8-8 14-8 19-4v20H66V68Z" fill="#d7a565" /><circle cx="76" cy="72" r="7" fill="#fffaf0" stroke="#7453a6" strokeWidth="2" /><path d="m76 67 2 5-2 5-2-5 2-5Z" fill="#7453a6" /></svg>; }
 function signalArtType(title: string, index: number): "technology" | "research" | "build" {
@@ -174,7 +178,7 @@ export function Dashboard() {
       const legacy = responses[2].status === "fulfilled" ? responses[2].value : fallback?.chaside ? [fallback.chaside] : [];
       const latestChaside = legacy.find((item) => item.status === "PROCESSED") ?? legacy[0] ?? null;
       let resolvedVocational: VocationalResultViewModel | null = null;
-      const completed = adaptive.find((item) => item.status.toUpperCase() === "COMPLETED" && (item.vocationalProfile || item.vocationalResults));
+      const completed = adaptive.find((item) => hasCompletedVocationalSnapshot(item));
       if (completed) {
         try {
           const persisted = completed.vocationalProfile && completed.vocationalResults?.length ? { profile: completed.vocationalProfile, results: completed.vocationalResults } : await getVocationalResults(completed.id);
@@ -190,13 +194,13 @@ export function Dashboard() {
     return () => { active = false; };
   }, [reload]);
 
-  const pausedAssessment = assessments.find((item) => item.status.toUpperCase() === "IN_PROGRESS") ?? null;
+  const pausedAssessment = assessments.find((item) => item.status.toUpperCase() === "IN_PROGRESS" && !hasCompletedVocationalSnapshot(item)) ?? null;
   const inProgress = Boolean(pausedAssessment);
   const resumePhase = getResumePhase(pausedAssessment);
   const resumePhaseIndex = RESUME_PHASES.indexOf(resumePhase);
   const latestDate = useMemo(() => [assessments[0]?.updatedAt, icfes?.createdAt, chaside?.createdAt].filter(Boolean).sort().at(-1), [assessments, icfes, chaside]);
   const model = useMemo(() => buildDashboardViewModel({ vocational, icfes, chaside, inProgress, latestDate }), [vocational, icfes, chaside, inProgress, latestDate]);
-  const reportAssessment = assessments.find((item) => item.status.toUpperCase() === "COMPLETED" && Boolean(item.vocationalProfile || item.vocationalResults));
+  const reportAssessment = assessments.find((item) => hasCompletedVocationalSnapshot(item));
   const hasCompletedAssessment = Boolean(reportAssessment);
   const signalItems = useMemo(() => (model.patterns ?? []).slice(0, 3).map((title, index) => {
     const sourceSignal = SIGNALS.find((signal) => signal.name === title);
