@@ -19,16 +19,20 @@ const ATLAS_POSITIONS = [
 function shortAreaName(name: string) { return name.split(/[,&]/)[0].trim().split(/\s+y\s+|\s+e\s+/i)[0].trim(); }
 function areaInitial(name: string) { return shortAreaName(name).charAt(0).toUpperCase(); }
 function areaType(area: VocationalArea, model: VocationalResultViewModel) { if (area === model.primaryArea.area) return "primary"; if (model.secondaryAreas.some(item => item.area === area)) return "connected"; if (model.surprise?.area.area === area) return "surprise"; return "distant"; }
+const ROUTE_ICON_KIND: Record<VocationalArea, "technology" | "health" | "research" | "creative" | "engineering" | "communication" | "nature" | "education" | "people"> = {
+  A1: "technology", A2: "research", A3: "health", A4: "people", A5: "communication", A6: "research",
+  A7: "communication", A8: "creative", A9: "education", A10: "people", A11: "engineering", A12: "nature",
+};
 function RouteAreaIcon({ area }: { area: ResultArea }) {
-  const name = area.name.toLowerCase();
-  if (name.includes("tecnolog")) return <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="17" y="18" width="46" height="32" rx="5" /><path d="M28 62h24M40 50v12M29 30l8 6-8 6M45 42h10" /></svg>;
-  if (name.includes("salud")) return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 64S15 49 15 31c0-9 12-15 25-2 13-13 25-7 25 2 0 18-25 33-25 33Z" /><path d="M40 25v21M29 35h22" /></svg>;
-  if (name.includes("ciencia") || name.includes("investig") || name.includes("econom")) return <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="34" cy="34" r="19" /><path d="m48 48 17 17M24 34h20M34 24v20" /></svg>;
-  if (name.includes("arte") || name.includes("diseño") || name.includes("creativ")) return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M23 57c-9-12-5-30 11-37 17-7 32 4 30 19-2 13-18 9-20 21" /><circle cx="29" cy="31" r="3" fill="currentColor" stroke="none" /><circle cx="41" cy="25" r="3" fill="currentColor" stroke="none" /><circle cx="53" cy="31" r="3" fill="currentColor" stroke="none" /></svg>;
-  if (name.includes("ingenier") || name.includes("constru") || name.includes("espacio")) return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M15 63h50M21 63V39h18v24M39 63V24h25v39M46 35h10M46 45h10" /><path d="m25 39 5-12 5 12" /></svg>;
-  if (name.includes("comunic") || name.includes("marketing")) return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="m16 30 40 10-40 10zM56 40l13-10v20zM23 50l7 16h10l-7-18" /></svg>;
-  if (name.includes("naturaleza") || name.includes("ambiente")) return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 65V19M40 35C20 15 8 34 16 48c10 0 19-2 24-13M40 45c20-20 32-1 24 13-10 0-19-2-24-13" /></svg>;
-  if (name.includes("educa")) return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="m12 28 28-14 28 14-28 14zM20 35v20h40V35M31 49h18" /></svg>;
+  const kind = ROUTE_ICON_KIND[area.area];
+  if (kind === "technology") return <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="17" y="18" width="46" height="32" rx="5" /><path d="M28 62h24M40 50v12M29 30l8 6-8 6M45 42h10" /></svg>;
+  if (kind === "health") return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 64S15 49 15 31c0-9 12-15 25-2 13-13 25-7 25 2 0 18-25 33-25 33Z" /><path d="M40 25v21M29 35h22" /></svg>;
+  if (kind === "research") return <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="34" cy="34" r="19" /><path d="m48 48 17 17M24 34h20M34 24v20" /></svg>;
+  if (kind === "creative") return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M23 57c-9-12-5-30 11-37 17-7 32 4 30 19-2 13-18 9-20 21" /><circle cx="29" cy="31" r="3" fill="currentColor" stroke="none" /><circle cx="41" cy="25" r="3" fill="currentColor" stroke="none" /><circle cx="53" cy="31" r="3" fill="currentColor" stroke="none" /></svg>;
+  if (kind === "engineering") return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M15 63h50M21 63V39h18v24M39 63V24h25v39M46 35h10M46 45h10" /><path d="m25 39 5-12 5 12" /></svg>;
+  if (kind === "communication") return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="m16 30 40 10-40 10zM56 40l13-10v20zM23 50l7 16h10l-7-18" /></svg>;
+  if (kind === "nature") return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 65V19M40 35C20 15 8 34 16 48c10 0 19-2 24-13M40 45c20-20 32-1 24 13-10 0-19-2-24-13" /></svg>;
+  if (kind === "education") return <svg viewBox="0 0 80 80" aria-hidden="true"><path d="m12 28 28-14 28 14-28 14zM20 35v20h40V35M31 49h18" /></svg>;
   return <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="30" r="13" /><path d="M17 64c3-19 43-19 46 0M40 43v21" /></svg>;
 }
 
