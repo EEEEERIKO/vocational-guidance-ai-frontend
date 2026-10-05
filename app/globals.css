@@ -2,39 +2,55 @@
 @import "tailwindcss";
 
 :root {
-  --background: #060e20;
-  --foreground: #dee5ff;
-  --on-background: #dee5ff;
-  --on-surface-variant: #9baad6;
-  --card: #0c1934;
-  --card-foreground: #dee5ff;
-  --surface: #060e20;
-  --surface-container-low: #081329;
-  --surface-container: #0c1934;
-  --surface-container-high: #101e3e;
-  --surface-container-highest: #142449;
-  --surface-variant: #142449;
-  --outline-variant: #38476d;
-  --primary: #699cff;
-  --primary-foreground: #000311;
-  --primary-container: #4388fd;
-  --secondary: #ddb7ff;
-  --secondary-foreground: #060e20;
-  --muted: #142449;
-  --muted-foreground: #9baad6;
-  --accent: #142449;
-  --accent-foreground: #dee5ff;
+  --ink: #173f37;
+  --ink-deep: #102f2a;
+  --green: #315e51;
+  --green-soft: #dfe7d5;
+  --purple: #7453a6;
+  --purple-dark: #5b3c8d;
+  --sand: #d7a565;
+  --cream: #f8f5eb;
+  --paper: #fffdf7;
+  --line: rgba(23, 63, 55, 0.14);
+  font-family: "DM Sans", sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  font-synthesis: none;
+
+  /* Aliases de compatibilidad para componentes que usan tokens antiguos. */
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --on-background: var(--ink);
+  --on-surface-variant: rgba(23, 63, 55, 0.64);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --surface: var(--cream);
+  --surface-container-low: var(--paper);
+  --surface-container: var(--paper);
+  --surface-container-high: #e5e8cf;
+  --surface-container-highest: #dfe7d5;
+  --surface-variant: #e5e8cf;
+  --outline-variant: rgba(23, 63, 55, 0.22);
+  --primary: var(--purple);
+  --primary-foreground: #ffffff;
+  --primary-container: var(--purple-dark);
+  --secondary: var(--sand);
+  --secondary-foreground: var(--ink-deep);
+  --muted: #e5e8cf;
+  --muted-foreground: rgba(23, 63, 55, 0.64);
+  --accent: var(--green-soft);
+  --accent-foreground: var(--ink);
   --destructive: #d4183d;
   --destructive-foreground: #ffffff;
-  --border: #38476d;
-  --input: #101e3e;
-  --input-background: #101e3e;
-  --ring: #699cff;
+  --border: var(--line);
+  --input: var(--paper);
+  --input-background: var(--paper);
+  --ring: var(--purple);
   --radius: 0.75rem;
-  --tertiary: #7de9ff;
-  --tertiary-container: #3adffa;
-  --on-tertiary-container: #004b56;
-  --on-primary-container: #000311;
+  --tertiary: var(--green);
+  --tertiary-container: var(--green-soft);
+  --on-tertiary-container: var(--ink);
+  --on-primary-container: #ffffff;
 }
 
 @theme inline {
@@ -315,6 +331,13 @@ html {
 .dashboard-map:after { content: ""; position: absolute; inset: 0; border-radius: 24px; pointer-events: none; box-shadow: inset 0 0 80px rgba(16,47,42,.18); }
 .dashboard-signals { padding-top: 115px; padding-bottom: 115px; }
 .signal-landmarks { min-height: 520px; height: 520px; position: relative; display: block; overflow: hidden; border-radius: 18px; background: linear-gradient(180deg,#dbeae5 0%,#f0edd7 100%); box-shadow: 0 18px 45px rgba(23,63,55,.08); }
+.dashboard.is-empty .dashboard-signals .dashboard-section-heading h2 { font-size: 0; }
+.dashboard.is-empty .dashboard-signals .dashboard-section-heading h2::after { content: "Aún no hay pistas sobre tu dirección."; font: 600 clamp(36px,3.8vw,56px)/1.06 "Manrope", sans-serif; letter-spacing: -.055em; }
+.dashboard.is-empty .dashboard-signals .dashboard-section-heading > p { font-size: 0; }
+.dashboard.is-empty .dashboard-signals .dashboard-section-heading > p::after { content: "Cuando completes la evaluación aparecerán aquí las señales que se repiten en tus respuestas."; font-size: 13px; line-height: 1.7; }
+.dashboard.is-empty .dashboard-signals .signal-landmarks { height: 250px; min-height: 250px; display: grid; place-items: center; background: var(--dash-paper); }
+.dashboard.is-empty .dashboard-signals .signal-landmarks > svg, .dashboard.is-empty .dashboard-signals .signal-landmarks::after { display: none; }
+.dashboard.is-empty .dashboard-signals .signal-landmarks::before { content: "Completa tu evaluación para descubrir tus pistas."; inset: 0; display: grid; place-items: center; padding: 30px; background: transparent; color: var(--dash-purple); font: 600 17px "Manrope", sans-serif; opacity: 1; text-align: center; }
 .signal-landmarks:before { content: ""; position: absolute; inset: 38% -10% 0; background: linear-gradient(155deg, transparent 0 18%, rgba(49,94,81,.18) 18% 38%, transparent 38% 47%, rgba(223,183,112,.42) 47% 50%, transparent 50%); opacity: .75; }
 .signal-landmarks:after { content: ""; width: 210px; height: 210px; position: absolute; right: -70px; top: -95px; border: 1px solid rgba(23,63,55,.14); border-radius: 50%; box-shadow: -25px 17px 0 -1px transparent, -45px 34px 0 -1px rgba(23,63,55,.1), -65px 51px 0 -1px transparent; }
 .signal-card { width: 245px; min-height: 228px; padding: 19px; position: absolute; z-index: 2; border: 1px solid rgba(23,63,55,.13); border-radius: 12px; color: var(--dash-ink); background: rgba(255,253,247,.96); box-shadow: 0 14px 32px rgba(23,63,55,.13); text-align: left; }
@@ -467,6 +490,9 @@ html {
 .dashboard-grid { stroke-width: 1; }
 .dashboard-secondary-routes { stroke: rgba(184,153,210,.45); stroke-width: 4; stroke-dasharray: 7 10; animation: dashboardSecondaryRoutes 9s linear infinite; }
 .dashboard-waypoint circle { fill: #fffaf0; stroke: var(--dash-purple); stroke-width: 3; }.dashboard-waypoint path { fill: none; stroke: var(--dash-purple); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dashboard-main-route.is-pending { animation: none; opacity: .85; }
+.dashboard-waypoint.is-pending circle { fill: rgba(255,255,255,.08); stroke: rgba(255,255,255,.48); stroke-dasharray: 4 5; }
+.dashboard-waypoint.is-pending text { fill: rgba(255,255,255,.72); font: 700 24px "Manrope", sans-serif; }
 .dashboard-area-node circle { fill: #1c493f; stroke: rgba(203,178,223,.65); stroke-width: 2; }.dashboard-area-node text:first-of-type { fill: #d5c0e7; font: 700 9px "DM Sans"; }.dashboard-area-node text:last-of-type { fill: rgba(255,255,255,.48); font: 700 7px "DM Sans"; letter-spacing: 1px; }
 .dashboard-destination-node text { fill: #f7e5bb; font: 700 8px "DM Sans"; letter-spacing: 1px; }
 @keyframes dashboardSecondaryRoutes { to { stroke-dashoffset: -68; } }
@@ -490,6 +516,20 @@ html {
 .dashboard-surprise button { font-family: inherit; cursor: pointer; }
 .discover-direction-button { width: min(100%, 420px); min-height: 68px; margin-top: 25px; padding: 10px 16px 10px 19px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 0; border-radius: 6px; color: white; background: var(--dash-purple); box-shadow: 0 12px 25px rgba(91,60,141,.2); text-align: left; transition: transform .2s ease, background .2s ease, opacity .25s ease; }
 .discover-direction-button:hover { transform: translateY(-2px); background: #674698; }
+.discover-direction-button.is-disabled { cursor: not-allowed; background: #8e7aa8; box-shadow: none; }
+.discover-direction-button.is-disabled:hover { transform: none; background: #8e7aa8; }
+.route-access-notice { margin-top: 13px !important; color: #7453a6 !important; font-size: 11px !important; font-weight: 700; }
+.dashboard.is-empty .dashboard-surprise-copy h2 { font-size: 0; }
+.dashboard.is-empty .dashboard-surprise-copy h2::after { content: "Las rutas alternativas aparecen después."; font: 600 clamp(36px,3.8vw,56px)/1.06 "Manrope", sans-serif; letter-spacing: -.055em; }
+.dashboard.is-empty .dashboard-surprise-copy > p { font-size: 0; }
+.dashboard.is-empty .dashboard-surprise-copy > p::after { content: "Completa la evaluación vocacional para que podamos mostrarte caminos alternos relacionados con tu perfil."; font-size: 13px; line-height: 1.7; }
+.dashboard.is-empty .surprise-area-name { font-size: 0; }
+.dashboard.is-empty .surprise-area-name::after { content: "Sin rutas disponibles todavía"; font: 600 17px "Manrope", sans-serif; }
+.dashboard.is-empty .discover-direction-button { cursor: pointer; background: #8e7aa8; box-shadow: none; }
+.dashboard.is-empty .discover-direction-button:hover { transform: none; background: #8e7aa8; }
+.dashboard.is-empty .discover-direction-button small, .dashboard.is-empty .discover-direction-button strong { font-size: 0; }
+.dashboard.is-empty .discover-direction-button small::after { content: "Evaluación pendiente"; font-size: 8px; }
+.dashboard.is-empty .discover-direction-button strong::after { content: "Completa el test para continuar"; font-size: 12px; }
 .discover-direction-button > span:first-child { display: grid; gap: 4px; }
 .discover-direction-button small { font-size: 8px; font-weight: 500; letter-spacing: .1em; opacity: .65; text-transform: uppercase; }
 .discover-direction-button strong { font-size: 12px; }
@@ -1049,6 +1089,32 @@ html {
 @keyframes resultCloudDrift { to { transform: translateX(14px); } } @keyframes resultSunGlow { 50% { transform: scale(1.08); opacity: .82; } } @keyframes resultBeaconIn { to { opacity: 1; } }
 @media (max-width: 1000px) { .visual-results-hero { grid-template-columns: 1fr; gap: 48px; }.mirador-copy { max-width: 700px; } }
 @media (max-width: 620px) { .visual-results-hero { min-height: auto; padding: 70px 24px; }.mirador-copy h1 { font-size: 48px; }.scene-waypoint { font-size: 6px; }.horizon-clarity { left: 10px; top: 10px; } }
+
+/* Nueva introducción de la evaluación. */
+html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !important; }
+.onboarding-intro { --ink: #173f37; --ink-deep: #102f2a; --purple: #7453a6; --purple-dark: #5b3c8d; --paper: #fffdf7; --cream: #f8f5eb; --line: rgba(23,63,55,.14); min-height: 100vh; position: relative; overflow: hidden; color: var(--ink); background: var(--cream); }
+.intro-back { position: absolute; top: 30px; left: max(5vw, 28px); z-index: 3; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
+.intro-screen { min-height: 100vh; max-width: 1300px; margin: auto; padding: 80px 7vw 60px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 9vw; }
+.intro-map { position: relative; max-width: 590px; }
+.intro-map svg { width: 100%; display: block; filter: drop-shadow(0 25px 45px rgba(23,63,55,.1)); }
+.intro-route { animation: introRouteFlow 7s linear infinite; }
+.unknown-points text { fill: var(--purple); font: 700 17px "DM Sans"; }
+.you-are-here { position: absolute; left: 7%; bottom: 12%; padding: 11px 15px; display: flex; align-items: center; gap: 8px; border-radius: 5px; background: white; box-shadow: 0 10px 25px rgba(23,63,55,.12); }
+.you-are-here span { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); box-shadow: 0 0 0 4px rgba(116,83,166,.15); }
+.you-are-here small { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.intro-copy { max-width: 530px; }
+.intro-copy h1 { margin: 16px 0 25px; color: var(--ink-deep); font: 600 clamp(48px,5vw,72px)/1.02 "Manrope"; letter-spacing: -.06em; }
+.intro-copy h1 em { color: var(--purple); font-style: normal; }
+.intro-copy > p { color: rgba(23,63,55,.7); font-size: 16px; line-height: 1.7; }
+.intro-copy ul { margin: 32px 0; padding: 0; display: grid; gap: 12px; list-style: none; }
+.intro-copy li { padding: 13px 0; display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line); }
+.intro-copy li > span { width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; color: var(--purple); background: rgba(116,83,166,.09); }
+.intro-copy li strong, .intro-copy li small { display: block; }.intro-copy li strong { font-size: 13px; }.intro-copy li small { margin-top: 4px; color: rgba(23,63,55,.6); font-size: 11px; }
+.intro-primary-button { min-height: 50px; display: inline-flex; align-items: center; gap: 10px; padding: 0 19px; border: 0; border-radius: 5px; color: white; background: var(--purple); font-size: 11px; font-weight: 700; }
+.intro-primary-button:hover { background: var(--purple-dark); transform: translateY(-2px); }
+@keyframes introRouteFlow { to { stroke-dashoffset: -80; } }
+@media (max-width: 900px) { .intro-screen { grid-template-columns: 1fr; gap: 45px; padding-top: 100px; }.intro-map { max-width: 620px; margin: auto; }.intro-copy { max-width: 700px; } }
+@media (max-width: 620px) { .intro-screen { padding: 90px 22px 55px; gap: 25px; }.intro-copy h1 { font-size: 48px; }.intro-copy > p { font-size: 14px; }.you-are-here { left: 4%; bottom: 8%; }.intro-back { top: 20px; left: 22px; } }
 
 /* Etiquetas dinámicas del perfil: cada rasgo debe conservar su propia lectura visual. */
 .profile-traits { display: flex; align-items: center; gap: 9px; margin-top: 30px; flex-wrap: wrap; }

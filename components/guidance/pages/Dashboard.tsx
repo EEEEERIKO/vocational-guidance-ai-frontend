@@ -18,8 +18,9 @@ import { AppShellHeader } from "@/components/guidance/AppShellHeader";
 
 const DASHBOARD_CACHE_KEY = "orientaai-dashboard-cache-v1";
 type DashboardCache = { assessments: AssessmentRecord[]; chaside: ChasideAssessmentSummary | null; icfes: IcfesAnalysisRecord | null; vocational: VocationalResultViewModel | null; savedAt: number };
-function readDashboardCache(): DashboardCache | null { if (typeof window === "undefined") return null; try { const value = JSON.parse(sessionStorage.getItem(DASHBOARD_CACHE_KEY) ?? "null") as DashboardCache | null; return value?.savedAt ? value : null; } catch { return null; } }
-function writeDashboardCache(value: Omit<DashboardCache, "savedAt">) { try { sessionStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify({ ...value, savedAt: Date.now() })); } catch { /* La caché es opcional. */ } }
+function dashboardCacheKey() { const user = authService.getUser(); return `${DASHBOARD_CACHE_KEY}:${user?.id ?? user?.email ?? "anonymous"}`; }
+function readDashboardCache(): DashboardCache | null { if (typeof window === "undefined") return null; try { const value = JSON.parse(sessionStorage.getItem(dashboardCacheKey()) ?? "null") as DashboardCache | null; return value?.savedAt ? value : null; } catch { return null; } }
+function writeDashboardCache(value: Omit<DashboardCache, "savedAt">) { try { sessionStorage.setItem(dashboardCacheKey(), JSON.stringify({ ...value, savedAt: Date.now() })); } catch { /* La caché es opcional. */ } }
 
 function initials(value: string) { return value.split("@")[0].split(/[._\s-]+/).map((part) => part[0]?.toUpperCase()).join("").slice(0, 2) || "ES"; }
 function SectionTitle({ overline, title, description }: { overline: string; title: string; description: string }) { return <div className="dashboard-section-heading"><div><span className="overline">{overline}</span><h2>{title}</h2></div><p>{description}</p></div>; }
@@ -94,21 +95,21 @@ const SIGNAL_GUIDANCE: Record<string, { subtitle: string; detail: string }> = {
 };
 
 function PersonalMap({ model, userInitials }: { model: DashboardViewModel; userInitials: string }) {
+  const hasDirection = Boolean(model.primaryArea);
   const destination = model.primaryArea?.name ?? "Tu próxima dirección";
   const secondaryAreas = model.secondaryAreas.slice(0, 2);
   return <div className="dashboard-map">
-    <svg viewBox="0 0 700 520" role="img" aria-label={`Mapa personal orientado hacia ${destination} y dos áreas consecuentes`}>
+    <svg viewBox="0 0 700 520" role="img" aria-label={hasDirection ? `Mapa personal orientado hacia ${destination} y dos áreas consecuentes` : "Mapa personal pendiente de completar"}>
       <defs><radialGradient id="dashboard-ground"><stop stopColor="#285a4d" /><stop offset="1" stopColor="#102f2a" /></radialGradient><filter id="dashboard-route-glow"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter><filter id="dashboard-destination-halo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12" /></filter></defs>
       <rect width="700" height="520" rx="24" fill="url(#dashboard-ground)" />
       <g className="dashboard-topography" fill="none" stroke="#fff"><path d="M-20 104c123-83 208 34 325-28s232-47 405 32" /><path d="M-31 143c139-92 225 37 346-27s239-45 411 43" /><path d="M-12 383c131-70 236 32 351-18s244-40 387 29" /><path d="M-28 423c142-75 249 36 367-17s251-38 397 38" /><circle cx="535" cy="257" r="167" /><circle cx="535" cy="257" r="112" /><circle cx="535" cy="257" r="61" /></g>
       <g className="dashboard-grid" stroke="#fff" opacity=".06"><path d="M0 130h700M0 260h700M0 390h700M175 0v520M350 0v520M525 0v520" /></g>
       {secondaryAreas.length > 0 && <g className="dashboard-secondary-routes" fill="none" strokeLinecap="round">{secondaryAreas[0] && <path d="M318 295C260 242 211 226 155 215" />}{secondaryAreas[1] && <path d="M318 295C392 282 425 327 497 356" />}</g>}
-      <path className="dashboard-main-route-glow" d="M110 388C205 350 234 300 318 286C401 272 420 190 530 125" fill="none" stroke="#e9bd70" strokeWidth="14" strokeLinecap="round" filter="url(#dashboard-route-glow)" opacity=".42" />
-      <path className="dashboard-main-route" d="M110 388C205 350 234 300 318 286C401 272 420 190 530 125" fill="none" stroke="#f3d89d" strokeWidth="5" strokeLinecap="round" strokeDasharray="9 10" />
+      {hasDirection ? <path className="dashboard-main-route-glow" d="M110 388C205 350 234 300 318 286C401 272 420 190 530 125" fill="none" stroke="#e9bd70" strokeWidth="14" strokeLinecap="round" filter="url(#dashboard-route-glow)" opacity=".42" /> : <path className="dashboard-main-route is-pending" d="M110 388C205 350 234 300 318 286C401 272 420 190 530 125" fill="none" stroke="#aeb9b1" strokeWidth="4" strokeLinecap="round" strokeDasharray="3 13" />}
+      {hasDirection && <path className="dashboard-main-route" d="M110 388C205 350 234 300 318 286C401 272 420 190 530 125" fill="none" stroke="#f3d89d" strokeWidth="5" strokeLinecap="round" strokeDasharray="9 10" />}
       <g className="dashboard-start-node" transform="translate(73 351)"><circle cx="37" cy="37" r="35" /><circle cx="37" cy="37" r="21" /><text x="37" y="42" textAnchor="middle">{userInitials}</text><text x="37" y="84" textAnchor="middle">PUNTO DE PARTIDA</text></g>
-      <g className="dashboard-waypoint" transform="translate(292 260)"><circle cx="26" cy="26" r="25" /><path d="m20 27 5 5 11-14" /></g>
-      <circle className="personal-destination-halo" cx="530" cy="125" r="67" filter="url(#dashboard-destination-halo)" />
-      <g className="personal-destination-node" transform="translate(474 69)"><circle cx="56" cy="56" r="54" /><circle cx="56" cy="56" r="39" /><path d="M39 43h34v24H39zM47 75h18M56 67v8" /><text x="56" y="130" textAnchor="middle">{shortAreaName(destination)}</text></g>
+      <g className={`dashboard-waypoint ${hasDirection ? "" : "is-pending"}`} transform="translate(292 260)"><circle cx="26" cy="26" r="25" />{hasDirection ? <path d="m20 27 5 5 11-14" /> : <text x="26" y="34" textAnchor="middle">?</text>}</g>
+      {hasDirection && <><circle className="personal-destination-halo" cx="530" cy="125" r="67" filter="url(#dashboard-destination-halo)" /><g className="personal-destination-node" transform="translate(474 69)"><circle cx="56" cy="56" r="54" /><circle cx="56" cy="56" r="39" /><path d="M39 43h34v24H39zM47 75h18M56 67v8" /><text x="56" y="130" textAnchor="middle">{shortAreaName(destination)}</text></g></>}
       {secondaryAreas.map((area, index) => <g className="dashboard-area-node" transform={index === 0 ? "translate(125 185)" : "translate(467 326)"} key={area.area}><circle cx="30" cy="30" r="29" /><text x="30" y="35" textAnchor="middle">{areaInitial(area.name)}</text><text x="30" y="75" textAnchor="middle">{shortAreaName(area.name)}</text></g>)}
       <g className="dashboard-compass" transform="translate(582 383)"><circle cx="44" cy="44" r="42" /><path d="m44 12 10 32-10 32-10-32 10-32Z" /><circle cx="44" cy="44" r="5" /><text x="44" y="8" textAnchor="middle">N</text></g>
     </svg>
@@ -130,8 +131,9 @@ export function Dashboard() {
   const [icfesLoading, setIcfesLoading] = useState(false);
   const [icfesError, setIcfesError] = useState("");
   const [activeSignal, setActiveSignal] = useState<string | null>(null);
-  const [engineeringOpen, setEngineeringOpen] = useState(false);
+  const [engineeringOpen, setEngineeringOpenState] = useState(false);
   const [dashboardGuideOpen, setDashboardGuideOpen] = useState(false);
+  const [nearRouteNotice, setNearRouteNotice] = useState("");
   const [dashboardChatInput, setDashboardChatInput] = useState("");
   const [dashboardMessages, setDashboardMessages] = useState<Array<{ role: "assistant" | "user"; text: string }>>([
     { role: "assistant", text: "Hola, soy Mira. Puedo ayudarte a comparar tus direcciones con actividades concretas." },
@@ -174,7 +176,7 @@ export function Dashboard() {
   const latestDate = useMemo(() => [assessments[0]?.updatedAt, icfes?.createdAt, chaside?.createdAt].filter(Boolean).sort().at(-1), [assessments, icfes, chaside]);
   const model = useMemo(() => buildDashboardViewModel({ vocational, icfes, chaside, inProgress, latestDate }), [vocational, icfes, chaside, inProgress, latestDate]);
   const hasCompletedAssessment = Boolean(model.hasVocational && !inProgress);
-  const signalItems = useMemo(() => (model.patterns.length ? model.patterns : ["Exploración", "Curiosidad", "Posibilidades"]).slice(0, 3).map((title, index) => {
+  const signalItems = useMemo(() => model.patterns.slice(0, 3).map((title, index) => {
     const sourceSignal = SIGNALS.find((signal) => signal.name === title);
     const guidance = SIGNAL_GUIDANCE[title] ?? (sourceSignal ? {
       subtitle: `Señal de ${sourceSignal.dimension.toLowerCase()}`,
@@ -195,7 +197,7 @@ export function Dashboard() {
   useEffect(() => {
     if (!dashboardGuideOpen) return;
     openMira();
-    setDashboardGuideOpen(false);
+    window.setTimeout(() => setDashboardGuideOpen(false), 0);
   }, [dashboardGuideOpen]);
   const sendDashboardMessage = (message: string) => {
     const clean = message.trim();
@@ -215,6 +217,14 @@ export function Dashboard() {
   const directionDescription = model.primaryArea
     ? `Tus elecciones han trazado una ruta propia hacia ${model.primaryArea.name}, acompañada por ${directionSignals.length || "varias"} señales que se mantuvieron durante el recorrido.`
     : model.description;
+  const canExploreRoutes = Boolean(model.hasVocational && model.primaryArea);
+  const setEngineeringOpen = (open: boolean) => {
+    if (open && !canExploreRoutes) {
+      setNearRouteNotice("No podemos mostrar caminos alternos hasta que completes la evaluación vocacional.");
+      return;
+    }
+    setEngineeringOpenState(open);
+  };
   const nearRouteArea = model.secondaryArea?.area ?? model.primaryArea?.area ?? "A11";
   const nearRoute = NEAR_ROUTE_CONFIG[nearRouteArea];
   const areaConnectionPhrase = model.primaryArea && model.secondaryArea
@@ -225,10 +235,11 @@ export function Dashboard() {
     : undefined;
   const chasidePeak = Math.max(...model.chasideScores.map((score) => score.score), 1);
 
-  return <main className="dashboard">
+  return <main className={`dashboard ${!model.hasVocational ? "is-empty" : ""}`}>
     <AppShellHeader active="dashboard" />
     <section className="dashboard-welcome"><span className="overline">Tu espacio de orientación</span><h1>Hola, {name}.</h1><p>{loading ? "Estamos preparando tu mapa." : model.description}</p></section>
     {sourceErrors.adaptive && <div className="dashboard-alert-wrap"><ErrorNotice message="No pudimos cargar tu perfil vocacional ahora." onRetry={retry} /></div>}
+    {nearRouteNotice && <div className="dashboard-alert-wrap"><div className="dashboard-error" role="alert"><p>{nearRouteNotice}</p><button type="button" onClick={() => setNearRouteNotice("")}>Cerrar <X size={15} /></button></div></div>}
 
     <section className="direction-card" id="direccion"><div className="direction-copy"><div className="personal-map-id"><span>{userInitials}</span><div><small>Mapa personal</small><strong>{name} · Ruta 01</strong></div></div><span className="overline">{model.primaryArea ? "Tu dirección actual" : "Tu mapa está comenzando"}</span><h2>{loading ? <>Consultando tu<br /><em>dirección.</em></> : model.primaryArea ? <>Hay un camino listo<br />para <em>ser explorado.</em></> : model.headline}</h2><p>{directionDescription}</p>{directionSignals.length > 0 && <div className="personal-signals">{directionSignals.slice(0, 3).map((signal) => <span key={signal}>{signal}</span>)}</div>}<div className="direction-actions">{model.primaryArea ? <button className="direction-primary-action" type="button" onClick={() => document.getElementById("perspectivas")?.scrollIntoView({ behavior: "smooth" })}>Ver cómo encajan <ArrowRight size={17} /></button> : <button className="direction-primary-action" type="button" onClick={() => go(model.primaryCTA.action)}>{model.primaryCTA.label} <ArrowRight size={16} /></button>}{model.secondaryCTA && <button className="direction-secondary-action" type="button" onClick={() => go(model.secondaryCTA!.action)}>{model.secondaryCTA.label}</button>}</div></div><PersonalMap model={model} userInitials={userInitials} /></section>
 
