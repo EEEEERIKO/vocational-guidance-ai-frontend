@@ -732,6 +732,8 @@ body:has(.dashboard-nav a.is-active[href="/platform/feedback"]) .feedback-comple
 .reference-landing .auth-nav-actions .landing-map-entry:hover { color: white; background: var(--purple-dark); }
 .dashboard-nav { --dash-ink: #173f37; --dash-cream: #f8f5eb; --dash-line: rgba(23,63,55,.14); --dash-purple: #7453a6; position: sticky; top: 0; z-index: 40; }
 .dashboard-profile { position: relative; }
+.dashboard-profile { flex: 0 0 auto; }
+.dashboard-menu-toggle { flex: 0 0 auto; }
 .dashboard-profile-menu { min-width: 190px; padding: 14px; position: absolute; top: calc(100% + 12px); right: 0; z-index: 50; display: grid; gap: 5px; border: 1px solid var(--dash-line); border-radius: 10px; color: var(--dash-ink); background: var(--dash-paper, #fffdf7); box-shadow: 0 16px 35px rgba(23,63,55,.14); }
 .dashboard-profile-menu strong { font-size: 11px; }
 .dashboard-profile-menu small { margin-bottom: 7px; color: rgba(23,63,55,.55); font-size: 9px; }
@@ -1409,6 +1411,68 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 @media (prefers-reduced-motion: reduce) {
   .questionnaire-reference .background-symbol { animation: none; }
 }
+
+/* Riesgo académico: lectura clara sobre la UI actual. */
+.dropout-risk-page { min-height: 100vh; color: var(--ink); background: var(--cream); }
+.dropout-risk-content { max-width: 1180px; margin: 0 auto; padding: 82px 7vw 110px; }
+.dropout-risk-hero { max-width: 760px; margin: 0 auto 55px; text-align: center; }
+.dropout-risk-hero-art { width: 72px; height: 72px; display: grid; place-items: center; margin: 0 auto 24px; border: 1px solid rgba(116,83,166,.25); border-radius: 50%; color: var(--purple); background: #f4edf9; box-shadow: 0 12px 25px rgba(23,63,55,.08); }
+.dropout-risk-hero h1 { margin: 15px 0 19px; color: var(--ink-deep); font: 600 clamp(42px,5.3vw,72px)/.98 "Manrope"; letter-spacing: -.065em; }
+.dropout-risk-hero h1 em { color: var(--purple); font-style: normal; }
+.dropout-risk-hero p { max-width: 650px; margin: auto; color: rgba(23,63,55,.66); font-size: 15px; line-height: 1.75; }
+.dropout-eyebrow { display: block; color: rgba(23,63,55,.56); font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.dropout-notice, .dropout-summary, .dropout-chart-card, .dropout-factor-card, .dropout-insight-card, .dropout-recommendation-card, .dropout-final-card { border: 1px solid rgba(23,63,55,.12); border-radius: 14px; background: var(--paper); box-shadow: 0 18px 42px rgba(23,63,55,.08); }
+.dropout-notice { display: flex; align-items: flex-start; gap: 17px; margin-bottom: 24px; padding: 23px 25px; background: #f9f1df; }
+.dropout-notice-icon { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; color: #a5734e; background: rgba(215,165,101,.2); }
+.dropout-notice h2 { margin: 6px 0 7px; color: var(--ink-deep); font: 600 17px "Manrope"; }
+.dropout-notice p { max-width: 850px; margin: 0; color: rgba(23,63,55,.65); font-size: 12px; line-height: 1.65; }
+.dropout-summary { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 75px; padding: 29px 32px; background: #e4eee7; }
+.dropout-summary-main, .dropout-success { display: flex; align-items: center; gap: 15px; }
+.dropout-summary-icon { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 16px; color: #a5734e; background: #f5dfb1; }
+.dropout-summary strong { display: block; margin-top: 5px; color: #a5734e; font: 600 34px "Manrope"; letter-spacing: -.04em; }
+.dropout-success { min-width: 260px; display: block; text-align: right; }
+.dropout-success span { display: block; color: rgba(23,63,55,.56); font-size: 9px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.dropout-success strong { display: block; margin: 4px 0 9px; color: var(--ink-deep); font: 600 30px "Manrope"; }
+.dropout-progress { height: 6px; overflow: hidden; border-radius: 6px; background: rgba(23,63,55,.12); }
+.dropout-progress i { display: block; height: 100%; border-radius: inherit; background: var(--purple); transition: width .5s ease; }
+.dropout-section { margin-bottom: 72px; }
+.dropout-section-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 22px; }
+.dropout-section-icon { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; color: var(--purple); background: rgba(116,83,166,.1); }
+.dropout-section-heading h2 { margin: 6px 0 0; color: var(--ink-deep); font: 600 clamp(26px,3vw,39px)/1.05 "Manrope"; letter-spacing: -.045em; }
+.dropout-chart-card { padding: 25px 28px 18px; }
+.dropout-chart-card > p { margin: 0 0 10px; color: rgba(23,63,55,.62); font-size: 12px; line-height: 1.6; }
+.dropout-chart { width: 100%; height: 280px; }
+.dropout-factor-grid, .dropout-insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dropout-factor-card { display: grid; grid-template-columns: 45px 1fr auto; align-items: center; gap: 13px; padding: 20px; }
+.dropout-factor-icon { width: 45px; height: 45px; display: grid; place-items: center; border-radius: 12px; }
+.dropout-factor-icon.low { color: #315e51; background: #dfe7d5; }.dropout-factor-icon.medium { color: #a5734e; background: #f5dfb1; }.dropout-factor-icon.high { color: #9b5a58; background: #f2dede; }
+.dropout-factor-copy h3, .dropout-insight-card h3, .dropout-recommendation-card h3 { margin: 0 0 7px; color: var(--ink-deep); font: 600 15px "Manrope"; }
+.dropout-factor-card > strong { color: var(--ink-deep); font: 600 22px "Manrope"; }
+.dropout-factor-card .dropout-progress { grid-column: 2 / 4; width: 100%; }
+.dropout-progress i.low { background: #52796d; }.dropout-progress i.medium { background: #d7a565; }.dropout-progress i.high { background: #b86f68; }
+.dropout-risk-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }.dropout-risk-badge.low { color: #315e51; }.dropout-risk-badge.medium { color: #a5734e; }.dropout-risk-badge.high { color: #9b5a58; }
+.dropout-insight-card { min-height: 170px; padding: 22px; }.dropout-insight-card.high { border-top: 3px solid #b86f68; }.dropout-insight-card.medium { border-top: 3px solid #d7a565; }.dropout-insight-card.low { border-top: 3px solid #52796d; }.dropout-insight-card h3 { margin-top: 18px; }.dropout-insight-card p { margin: 0; color: rgba(23,63,55,.62); font-size: 12px; line-height: 1.65; }
+.dropout-recommendation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }.dropout-recommendation-card { padding: 23px; }.dropout-recommendation-icon { width: 43px; height: 43px; display: grid; place-items: center; margin-bottom: 17px; border-radius: 12px; color: white; background: var(--purple); }.dropout-recommendation-card.green .dropout-recommendation-icon { background: var(--green); }.dropout-recommendation-card.sand .dropout-recommendation-icon { color: var(--ink-deep); background: var(--sand); }.dropout-recommendation-card.blue .dropout-recommendation-icon { background: #52796d; }.dropout-recommendation-card ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }.dropout-recommendation-card li { display: flex; align-items: flex-start; gap: 8px; color: rgba(23,63,55,.63); font-size: 11px; line-height: 1.45; }.dropout-recommendation-card li svg { flex: 0 0 auto; margin-top: 2px; color: var(--purple); }.dropout-recommendation-card.green li svg { color: var(--green); }.dropout-recommendation-card.sand li svg { color: #a5734e; }
+.dropout-final-card { padding: 42px 30px; text-align: center; background: #e3e7cf; }.dropout-final-card h2 { margin: 11px 0 12px; color: var(--ink-deep); font: 600 clamp(29px,4vw,47px) "Manrope"; letter-spacing: -.05em; }.dropout-final-card p { max-width: 570px; margin: 0 auto 24px; color: rgba(23,63,55,.63); font-size: 13px; line-height: 1.7; }.dropout-primary-button { min-height: 48px; display: inline-flex; align-items: center; gap: 9px; color: white; background: var(--purple); }.dropout-primary-button:hover { background: var(--purple-dark); }
+@media (max-width: 900px) { .dashboard-nav .dashboard-profile { margin-left: auto; } .dashboard-nav .dashboard-menu-toggle { margin-left: 4px; } }
+@media (max-width: 620px) {
+  .discovery-compass .compass-board { width: calc(100% + 20px); max-width: 390px; margin-left: -10px; margin-right: -10px; }
+  .discovery-compass .compass-center { width: 108px; height: 108px; }
+  .discovery-compass .compass-center svg { width: 21px; height: 21px; }
+  .discovery-compass .compass-center small { margin-top: 4px; font-size: 6px; }
+  .discovery-compass .compass-center strong { max-width: 76px; font-size: 9px; line-height: 1.18; }
+  .discovery-compass .compass-rings .compass-needle { transform-origin: 300px 300px; animation-name: resultsCompassMobile; }
+  .discovery-compass .discovery-clue { width: clamp(118px, 36vw, 142px); min-height: 45px; box-sizing: border-box; padding: 8px 8px 7px 30px; border-radius: 6px; }
+  .discovery-compass .discovery-clue > span { width: 19px; height: 19px; top: 8px; left: 8px; font-size: 6px; }
+  .discovery-compass .discovery-clue small { font-size: 6px; letter-spacing: .07em; }
+  .discovery-compass .discovery-clue strong { margin-top: 3px; font-size: 8px; line-height: 1.15; }
+  .discovery-compass .clue-1, .discovery-compass .clue-4 { top: 7%; }
+  .discovery-compass .clue-2 { left: 1%; top: 47%; }
+  .discovery-compass .clue-5 { right: 1%; top: 47%; }
+  .discovery-compass .clue-3, .discovery-compass .clue-6 { bottom: 1%; }
+}
+@keyframes resultsCompassMobile { 0%,100% { transform: scale(1.42) rotate(-3deg); } 50% { transform: scale(1.42) rotate(5deg); } }
+@media (max-width: 700px) { .dropout-risk-content { padding: 58px 22px 80px; }.dropout-risk-hero { margin-bottom: 38px; }.dropout-risk-hero h1 { font-size: 45px; }.dropout-notice { padding: 19px; }.dropout-summary { align-items: flex-start; flex-direction: column; margin-bottom: 58px; padding: 22px; }.dropout-success { width: 100%; min-width: 0; text-align: left; }.dropout-factor-grid, .dropout-insight-grid, .dropout-recommendation-grid { grid-template-columns: 1fr; }.dropout-section { margin-bottom: 55px; }.dropout-section-heading h2 { font-size: 29px; }.dropout-chart-card { padding: 20px 14px 12px; }.dropout-factor-card { grid-template-columns: 42px 1fr auto; padding: 17px; }.dropout-factor-icon { width: 42px; height: 42px; }.dropout-factor-copy h3 { font-size: 13px; }.dropout-final-card { padding: 34px 20px; } }
 
 .questionnaire-reference .question-main-container:has(.processing-screen) { max-width: 1300px; }
 .questionnaire-reference .processing-screen { min-height: calc(100vh - 86px); display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 8vw; max-width: 1300px; margin: auto; padding: 48px 7vw 70px; text-align: left; }
