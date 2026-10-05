@@ -40,7 +40,7 @@ export function buildDashboardViewModel(input: { vocational?: VocationalResultVi
   const isInProgress = Boolean(input.inProgress) && !hasVocational;
   const state: DashboardState = isInProgress ? "in_progress" : hasVocational && hasIcfes && hasChaside ? "complete" : hasVocational && hasIcfes ? "vocational_icfes" : hasVocational && hasChaside ? "vocational_chaside" : hasVocational ? "vocational" : hasIcfes && hasChaside ? "icfes_chaside" : hasIcfes ? "icfes_only" : hasChaside ? "chaside_only" : "new";
   const model = input.vocational;
-  const secondaryArea = model?.secondaryAreas[0];
+  const secondaryArea = model?.secondaryAreas?.[0];
   const combinationTraits = model?.combination?.traits ?? [];
   const actionLabels = model?.actions?.map(item => item.label) ?? [];
   const patterns = Array.from(new Set(combinationTraits.length ? combinationTraits : actionLabels)).slice(0, 3);

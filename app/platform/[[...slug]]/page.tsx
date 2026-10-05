@@ -26,7 +26,7 @@ export default function PlatformPage() {
 
       const user = await getCurrentUser(token);
       if (cancelled) return;
-      if (!user) {
+      if (user === null) {
         clearSession();
         router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
         return;

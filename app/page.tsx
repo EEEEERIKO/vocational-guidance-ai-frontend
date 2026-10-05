@@ -58,7 +58,7 @@ export default function Home() {
       if (!token) return;
       const user = await getCurrentUser(token);
       if (cancelled) return;
-      if (user) setHasSession(true);
+      if (user !== null) setHasSession(true);
       else clearSession();
     };
     void validateSession();

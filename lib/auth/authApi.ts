@@ -102,7 +102,10 @@ function resolveSession(payload: AuthResponse): AuthSession {
 }
 
 export async function loginWithBackend(credentials: LoginCredentials): Promise<AuthSession> {
-  const payload = await requestAuth<AuthResponse>(LOGIN_PATH, credentials);
+  const payload = await requestAuth<AuthResponse>(LOGIN_PATH, {
+    ...credentials,
+    email: credentials.email.trim().toLowerCase(),
+  });
   return resolveSession(payload);
 }
 
@@ -126,7 +129,7 @@ export async function registerWithBackend(payload: RegisterPayload): Promise<Aut
   }
 }
 
-export async function getCurrentUser(accessToken: string): Promise<AuthUser | null> {
+export async function getCurrentUser(accessToken: string): Promise<AuthUser | null | undefined> {
   try {
     const response = await fetch(buildUrl(ME_PATH), {
       method: "GET",
@@ -135,6 +138,12 @@ export async function getCurrentUser(accessToken: string): Promise<AuthUser | nu
         Accept: "application/json",
       },
     });
+
+    if (response.status === 404) {
+      // Compatibilidad temporal con backends desplegados antes de existir
+      // /auth/me. La validación completa se activa al redeployar el backend.
+      return undefined;
+    }
 
     if (!response.ok) {
       return null;
