@@ -24,7 +24,7 @@ import {
   getNextQuestion,
   submitAnswer,
 } from "@/vocational/engine";
-import { createAssessment, finalizeVocationalAssessment, getMyAssessments, saveAssessmentAnswer, saveAssessmentEvent, startVocationalAssessment, storeLastAssessment, updateAssessmentProgress } from "@/lib/assessmentApi";
+import { clearPendingVocationalCompletion, createAssessment, finalizeVocationalAssessment, getMyAssessments, saveAssessmentAnswer, saveAssessmentEvent, startVocationalAssessment, storeLastAssessment, storePendingVocationalCompletion, updateAssessmentProgress } from "@/lib/assessmentApi";
 
 import {
   createInitialProfile
@@ -655,7 +655,7 @@ export function Questionnaire() {
               )
             );
 
-            sessionStorage.setItem(
+              sessionStorage.setItem(
               "vocationalProfile",
               JSON.stringify(
                 result.profile
@@ -663,6 +663,14 @@ export function Questionnaire() {
             );
 
             try {
+              if (assessmentId) {
+                storePendingVocationalCompletion({
+                  assessmentId,
+                  rawAnswers: Object.fromEntries(result.profile.answers.map(answer => [answer.questionId, answer.value])),
+                  vocationalResults: result.results,
+                  vocationalProfile: result.profile,
+                });
+              }
               if (assessmentId) {
                 await Promise.allSettled(pendingWrites.current);
               }
@@ -680,6 +688,7 @@ export function Questionnaire() {
                 );
               if (persisted) {
                 storeLastAssessment(persisted);
+                clearPendingVocationalCompletion();
               }
             } catch (persistenceError) {
               console.error("No se pudo persistir el resultado vocacional en el backend", persistenceError);

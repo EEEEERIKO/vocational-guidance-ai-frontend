@@ -4,12 +4,13 @@ import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "rea
 import { useNavigate } from "@/components/guidance/react-router-shim";
 import { ArrowRight, BookOpen, Check, Circle, Compass, Download, FileText, Route, Send, X } from "lucide-react";
 import { authService } from "@/lib/auth/authService";
-import { getMyAssessments, getVocationalResults, type AssessmentRecord } from "@/lib/assessmentApi";
+import { clearPendingVocationalCompletion, finalizeVocationalAssessment, getMyAssessments, getPendingVocationalCompletion, getVocationalResults, type AssessmentRecord } from "@/lib/assessmentApi";
 import { getMyChasideAssessments, type ChasideAssessmentSummary } from "@/lib/chasideApi";
 import { analyzeIcfesReport, getLatestIcfesReport, type IcfesAnalysisRecord } from "@/lib/icfesApi";
 import { buildVocationalResultViewModel, type VocationalResultViewModel } from "@/vocational/results/viewModel";
 import { buildDashboardViewModel, type DashboardViewModel } from "@/vocational/dashboard/viewModel";
-import type { VocationalArea } from "@/vocational/types";
+import type { ProfileState, VocationalArea } from "@/vocational/types";
+import type { VocationalResult } from "@/vocational/engine/scoring";
 import { SIGNALS } from "@/vocational/signals";
 import { recordUserActivity, markFeedbackPromptShown, shouldShowFeedback } from "@/lib/feedbackEligibility";
 import { getAreaConnectionPhrase } from "@/vocational/dashboard/areaConnections";
@@ -42,6 +43,16 @@ function getResumePhase(assessment: AssessmentRecord | null): ResumePhase {
 function hasCompletedVocationalSnapshot(assessment: AssessmentRecord): boolean {
   const hasResults = Boolean(assessment.vocationalProfile && Array.isArray(assessment.vocationalResults) && assessment.vocationalResults.length > 0);
   return hasResults || (assessment.status.toUpperCase() === "COMPLETED" && Boolean(assessment.vocationalProfile || assessment.vocationalResults));
+}
+function readSessionVocationalSnapshot(): { profile: ProfileState; results: VocationalResult[] } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const profile = JSON.parse(sessionStorage.getItem("vocationalProfile") ?? "null") as ProfileState | null;
+    const results = JSON.parse(sessionStorage.getItem("vocationalResults") ?? "null") as VocationalResult[] | null;
+    return profile && Array.isArray(results) && results.length > 0 ? { profile, results } : null;
+  } catch {
+    return null;
+  }
 }
 function ProfileSignalArt({ type }: { type: "technology" | "research" | "build" }) { return <svg viewBox="0 0 120 90" aria-hidden="true"><path className="signal-art-ground" d="M4 78c26-17 47-6 66-14 18-8 31-5 46 4v18H4V78Z" />{type === "technology" && <g className="signal-art-line"><rect x="30" y="19" width="59" height="42" rx="6" /><path d="M47 73h26M60 61v12M42 33l9 7-9 7M59 47h16" /><circle cx="91" cy="22" r="4" /><path d="M89 25 82 32" /></g>}{type === "research" && <g className="signal-art-line"><circle cx="52" cy="39" r="22" /><path d="m68 55 20 20M41 39h22M52 28v22" /><circle cx="91" cy="18" r="4" /><circle cx="99" cy="31" r="2" /></g>}{type === "build" && <g className="signal-art-line"><path d="M23 68h75M30 68V45h28v23M58 68V29h33v39M68 41h10M68 52h10M40 55h9" /><path d="m39 45 8-13 8 13" /></g>}</svg>; }
 function GuideCharacter({ compact = false }: { compact?: boolean }) { return <svg className={`guide-character ${compact ? "is-compact" : ""}`} viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#dfe8d8" /><path d="M19 75c13-14 24-13 31-24 7 10 17 11 28 24H19Z" fill="#315e51" opacity=".25" /><path d="M28 44c0-16 9-27 22-27s23 11 23 27v17c0 13-10 23-23 23S28 74 28 61V44Z" fill="#fffaf0" stroke="#7453a6" strokeWidth="3" /><path d="M29 46c1-18 10-29 23-29 10 0 18 7 21 18-10 2-18-1-24-8-4 9-11 15-20 19Z" fill="#7453a6" /><circle cx="40" cy="53" r="2.5" fill="#173f37" /><circle cx="59" cy="53" r="2.5" fill="#173f37" /><path d="M43 65c4 3 9 3 13 0" fill="none" stroke="#173f37" strokeWidth="2.5" strokeLinecap="round" /><path d="M66 68c8-8 14-8 19-4v20H66V68Z" fill="#d7a565" /><circle cx="76" cy="72" r="7" fill="#fffaf0" stroke="#7453a6" strokeWidth="2" /><path d="m76 67 2 5-2 5-2-5 2-5Z" fill="#7453a6" /></svg>; }
@@ -174,27 +185,52 @@ export function Dashboard() {
       const responses = await Promise.allSettled([getMyAssessments(), getLatestIcfesReport(), getMyChasideAssessments()]);
       if (!active) return;
       const adaptive = responses[0].status === "fulfilled" ? responses[0].value : fallback?.assessments ?? [];
+      let resolvedAdaptive = adaptive;
       const latestIcfes = responses[1].status === "fulfilled" ? responses[1].value : fallback?.icfes ?? null;
       const legacy = responses[2].status === "fulfilled" ? responses[2].value : fallback?.chaside ? [fallback.chaside] : [];
       const latestChaside = legacy.find((item) => item.status === "PROCESSED") ?? legacy[0] ?? null;
       let resolvedVocational: VocationalResultViewModel | null = null;
-      const completed = adaptive.find((item) => hasCompletedVocationalSnapshot(item));
+      const sessionSnapshot = readSessionVocationalSnapshot();
+      const pending = getPendingVocationalCompletion();
+      const recovery = pending ?? (sessionSnapshot ? {
+        assessmentId: adaptive.find((item) => item.status.toUpperCase() === "IN_PROGRESS")?.id ?? "",
+        rawAnswers: Object.fromEntries(sessionSnapshot.profile.answers.map((answer) => [answer.questionId, answer.value])),
+        vocationalResults: sessionSnapshot.results,
+        vocationalProfile: sessionSnapshot.profile,
+      } : null);
+      if (recovery?.assessmentId) {
+        const incomplete = adaptive.find((item) => item.id === recovery.assessmentId && !hasCompletedVocationalSnapshot(item));
+        if (incomplete) {
+          try {
+            const finalized = await finalizeVocationalAssessment(recovery.assessmentId, recovery.rawAnswers, recovery.vocationalResults, recovery.vocationalProfile);
+            resolvedAdaptive = adaptive.map((item) => item.id === finalized.id ? finalized : item);
+            clearPendingVocationalCompletion();
+          } catch {
+            // El snapshot local sigue permitiendo mostrar el mapa mientras el servidor se recupera.
+          }
+        }
+      }
+      const completed = resolvedAdaptive.find((item) => hasCompletedVocationalSnapshot(item));
       if (completed) {
         try {
           const persisted = completed.vocationalProfile && completed.vocationalResults?.length ? { profile: completed.vocationalProfile, results: completed.vocationalResults } : await getVocationalResults(completed.id);
           if (persisted.profile) resolvedVocational = buildVocationalResultViewModel(persisted.profile, persisted.results);
         } catch { resolvedVocational = fallback?.vocational ?? null; }
-      } else resolvedVocational = fallback?.vocational ?? null;
-      setAssessments(adaptive); setIcfes(latestIcfes); setChaside(latestChaside); setVocational(resolvedVocational);
+      } else if (sessionSnapshot) resolvedVocational = buildVocationalResultViewModel(sessionSnapshot.profile, sessionSnapshot.results);
+      else resolvedVocational = fallback?.vocational ?? null;
+      setAssessments(resolvedAdaptive); setIcfes(latestIcfes); setChaside(latestChaside); setVocational(resolvedVocational);
       setSourceErrors({ adaptive: responses[0].status === "rejected", icfes: responses[1].status === "rejected", chaside: responses[2].status === "rejected" });
-      writeDashboardCache({ assessments: adaptive, chaside: latestChaside, icfes: latestIcfes, vocational: resolvedVocational });
+      writeDashboardCache({ assessments: resolvedAdaptive, chaside: latestChaside, icfes: latestIcfes, vocational: resolvedVocational });
       if (shouldShowFeedback("PLATFORM_GENERAL", undefined, true)) { markFeedbackPromptShown("PLATFORM_GENERAL"); window.dispatchEvent(new CustomEvent("app:feedback-invitation", { detail: { context: "PLATFORM_GENERAL", title: "¿Cómo te está resultando OrientaAI?", description: "Tu experiencia nos ayuda a entender qué funciona y qué podemos mejorar." } })); }
       setLoading(false);
     })();
     return () => { active = false; };
   }, [reload]);
 
-  const pausedAssessment = assessments.find((item) => item.status.toUpperCase() === "IN_PROGRESS" && !hasCompletedVocationalSnapshot(item)) ?? null;
+  const hasAnyCompletedAssessment = assessments.some((item) => hasCompletedVocationalSnapshot(item)) || Boolean(readSessionVocationalSnapshot());
+  const pausedAssessment = hasAnyCompletedAssessment
+    ? null
+    : assessments.find((item) => item.status.toUpperCase() === "IN_PROGRESS" && !hasCompletedVocationalSnapshot(item)) ?? null;
   const inProgress = Boolean(pausedAssessment);
   const resumePhase = getResumePhase(pausedAssessment);
   const resumePhaseIndex = RESUME_PHASES.indexOf(resumePhase);

@@ -57,6 +57,41 @@ export type AssessmentRecord = {
 };
 
 const LAST_ASSESSMENT_KEY = "orientaai-last-assessment";
+const PENDING_COMPLETION_KEY = "orientaai-pending-vocational-completion";
+
+type PendingVocationalCompletion = {
+  assessmentId: string;
+  rawAnswers: Record<string, unknown>;
+  vocationalResults: VocationalResult[];
+  vocationalProfile: ProfileState;
+};
+
+function compactVocationalProfile(profile: ProfileState): ProfileState {
+  const areas = Object.fromEntries(
+    Object.entries(profile.areas).map(([area, state]) => [area, { ...state, evidence: [] }]),
+  ) as unknown as ProfileState["areas"];
+  return {
+    ...profile,
+    areas,
+    // El historial completo no es necesario para reanudar ni mostrar resultados.
+    // Conservamos una ventana suficiente para calcular estabilidad sin inflar el request.
+    rankingHistory: (profile.rankingHistory ?? []).slice(-40),
+  };
+}
+
+export function hydrateVocationalProfile(profile: ProfileState): ProfileState {
+  const globalEvidence = profile.evidence ?? [];
+  const areas = Object.fromEntries(
+    Object.entries(profile.areas ?? {}).map(([area, state]) => [
+      area,
+      {
+        ...state,
+        evidence: state.evidence?.length ? state.evidence : globalEvidence.filter((evidence) => evidence.area === area),
+      },
+    ]),
+  ) as unknown as ProfileState["areas"];
+  return { ...profile, areas };
+}
 
 export function storeLastAssessment(assessment: AssessmentRecord): void {
   if (typeof window === "undefined") return;
@@ -73,6 +108,25 @@ export function getStoredLastAssessment(): AssessmentRecord | null {
   } catch {
     return null;
   }
+}
+
+export function storePendingVocationalCompletion(value: PendingVocationalCompletion): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(PENDING_COMPLETION_KEY, JSON.stringify(value));
+}
+
+export function getPendingVocationalCompletion(): PendingVocationalCompletion | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return JSON.parse(window.localStorage.getItem(PENDING_COMPLETION_KEY) ?? "null") as PendingVocationalCompletion | null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingVocationalCompletion(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(PENDING_COMPLETION_KEY);
 }
 
 export function parseAssessmentAnalysis(
@@ -95,7 +149,7 @@ export async function createAssessment(
   return api.post<AssessmentRecord>("/assessments", {
     rawAnswers,
     vocationalResults,
-    vocationalProfile,
+    vocationalProfile: compactVocationalProfile(vocationalProfile),
     assessmentType: "VOCATIONAL_AREAS",
     engineVersion: VOCATIONAL_VERSIONS.engine,
     questionnaireVersion: VOCATIONAL_VERSIONS.questionnaire,
@@ -157,7 +211,7 @@ export async function updateAssessmentProgress(
     rawAnswers: Object.fromEntries(
       profile.answers.map(answer => [answer.questionId, answer.value]),
     ),
-    vocationalProfile: profile,
+    vocationalProfile: compactVocationalProfile(profile),
     currentPhase: profile.phase,
   }));
 }
@@ -171,7 +225,7 @@ export async function finalizeVocationalAssessment(
   return withRetry(() => api.post<AssessmentRecord>(`/assessments/${assessmentId}/finalize`, {
     rawAnswers,
     vocationalResults,
-    vocationalProfile,
+    vocationalProfile: compactVocationalProfile(vocationalProfile),
     assessmentType: "VOCATIONAL_AREAS",
     currentPhase: vocationalProfile.phase,
     engineVersion: VOCATIONAL_VERSIONS.engine,
@@ -181,7 +235,10 @@ export async function finalizeVocationalAssessment(
 }
 
 export async function getMyAssessments(): Promise<AssessmentRecord[]> {
-  return api.get<AssessmentRecord[]>("/assessments/me");
+  const assessments = await api.get<AssessmentRecord[]>("/assessments/me");
+  return assessments.map((assessment) => assessment.vocationalProfile
+    ? { ...assessment, vocationalProfile: hydrateVocationalProfile(assessment.vocationalProfile) }
+    : assessment);
 }
 
 export async function getAssessmentAnalysis(id: string): Promise<AssessmentAnalysis> {
@@ -189,5 +246,6 @@ export async function getAssessmentAnalysis(id: string): Promise<AssessmentAnaly
 }
 
 export async function getVocationalResults(id: string): Promise<VocationalAssessmentPayload> {
-  return api.get<VocationalAssessmentPayload>(`/assessments/${id}/results`);
+  const payload = await api.get<VocationalAssessmentPayload>(`/assessments/${id}/results`);
+  return payload.profile ? { ...payload, profile: hydrateVocationalProfile(payload.profile) } : payload;
 }
