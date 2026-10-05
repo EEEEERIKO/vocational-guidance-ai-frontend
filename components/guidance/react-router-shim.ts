@@ -15,7 +15,8 @@ export function useNavigate() {
       return;
     }
 
-    const normalized = to === "/" ? "/platform" : `/platform${to}`;
+    const isPublicRoute = to === "/login" || to.startsWith("/login?") || to.startsWith("/how-it-works") || to.startsWith("/testimonials");
+    const normalized = isPublicRoute ? to : to === "/" ? "/platform" : `/platform${to}`;
     router.push(normalized);
   };
 }
