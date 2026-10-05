@@ -37,6 +37,15 @@ export type IcfesAnalysisRecord = {
   updatedAt: string;
 };
 
+function isIcfesAnalysisRecord(value: unknown): value is IcfesAnalysisRecord {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Partial<IcfesAnalysisRecord>;
+  return typeof record.globalScore === "number"
+    && Array.isArray(record.subjectScores)
+    && Array.isArray(record.strengths)
+    && Array.isArray(record.weaknesses);
+}
+
 export async function analyzeIcfesReport(file: File): Promise<IcfesAnalysisRecord> {
   const formData = new FormData();
   formData.append("file", file);
@@ -45,9 +54,11 @@ export async function analyzeIcfesReport(file: File): Promise<IcfesAnalysisRecor
 }
 
 export async function getLatestIcfesReport(): Promise<IcfesAnalysisRecord | null> {
-  return api.get<IcfesAnalysisRecord | null>("/icfes/latest");
+  const response = await api.get<unknown>("/icfes/latest");
+  return isIcfesAnalysisRecord(response) ? response : null;
 }
 
 export async function getMyIcfesReports(): Promise<IcfesAnalysisRecord[]> {
-  return api.get<IcfesAnalysisRecord[]>("/icfes/me");
+  const response = await api.get<unknown>("/icfes/me");
+  return Array.isArray(response) ? response.filter(isIcfesAnalysisRecord) : [];
 }
