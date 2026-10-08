@@ -21,7 +21,7 @@ export const BASE_QUESTIONS: Question[] = [
     id: "base_02",
     phase: "Perfil inicial",
     type: "multiple-choice",
-    question: "¿En qué etapa estás actualmente?",
+    question: "¿En qué etapa de tus estudios te encuentras actualmente?",
     options: [
       "Secundaria",
       "Bachillerato",
@@ -74,7 +74,7 @@ export const BASE_QUESTIONS: Question[] = [
   type: "multi-select",
 
   question:
-    "¿En cuál de estas actividades sientes que tienes mayor facilidad?",
+    "¿En cuáles de estas actividades sientes que tienes mayor facilidad?",
   options: [
     "Entender cómo funcionan los sistemas",
     "Analizar información y encontrar patrones",
@@ -230,7 +230,7 @@ export const BASE_QUESTIONS: Question[] = [
     type: "multi-select",
 
     question:
-      "¿Qué aspecto valorarías más en tu vida profesional?",
+      "¿Qué valorarías más en tu futuro profesional?",
 
     options: [
       "Innovación y nuevas soluciones",
@@ -241,7 +241,7 @@ export const BASE_QUESTIONS: Question[] = [
       "Seguridad y estabilidad",
       "Comunicación e influencia",
       "Creatividad y expresión",
-      "Desarrollo de las personas visual",
+      "Desarrollo de las personas",
       "Justicia y compromiso social",
       "Precisión y calidad técnica",
       "Sostenibilidad",

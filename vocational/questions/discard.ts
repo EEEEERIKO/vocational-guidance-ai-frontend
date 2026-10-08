@@ -14,7 +14,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si durante varios meses tuvieras que seguir profundizando en un mismo tema, ¿cuál te costaría más mantener como algo que realmente quieres seguir descubriendo?",
+      "Si tuvieras que dedicar varios meses a profundizar en uno de estos temas, ¿cuál te interesaría menos seguir explorando?",
     targetDimension: "Intereses",
 
     dimension: "Intereses",
@@ -82,7 +82,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si durante un proyecto tuvieras que resolver los problemas usando siempre la misma forma de pensar, ¿cuál te resultaría más difícil de mantener?",
+      "Si durante un proyecto tuvieras que resolver los problemas usando siempre el mismo enfoque, ¿cuál te resultaría más difícil de seguir?",
     targetDimension: "Pensamiento",
 
     dimension: "Pensamiento",
@@ -116,7 +116,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Imagina que una parte del proyecto se convierte en una tarea habitual durante varias semanas. ¿Cuál te costaría más mantener?",
+      "Imagina que una parte del proyecto se convierte en una tarea habitual durante varias semanas. ¿Cuál te costaría más realizar de forma constante?",
     targetDimension: "Actividades",
 
     dimension: "Actividades",
@@ -150,7 +150,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Tienes que trabajar durante varias semanas en uno de varios entornos diferentes. ¿En cuál crees que te costaría más sentirte cómodo de forma habitual?",
+      "Tienes que trabajar durante varias semanas en uno de varios entornos diferentes. ¿En cuál crees que te sentirías menos cómodo?",
     targetDimension: "Entorno",
 
     dimension: "Entorno",
@@ -184,7 +184,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Terminas un proyecto con buenos resultados, pero solo uno de estos aspectos podría ser el principal motivo para sentir que valió la pena. ¿Cuál tendría menos importancia para ti?",
+      "Terminas un proyecto con buenos resultados. ¿Cuál de estos resultados tendría menos valor para ti?",
     targetDimension: "Motivaciones",
 
     dimension: "Motivaciones",
@@ -219,7 +219,7 @@ export const DISCARD_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "En un proyecto importante, tienes que priorizar una forma de trabajar y dejar otra en segundo plano. ¿Cuál de estas prioridades te costaría más mantener durante todo el proyecto?",
+      "En un proyecto importante, tienes que elegir qué aspecto priorizar. ¿Cuál de estas prioridades te costaría más mantener?",
     
     targetDimension: "Valores",
 

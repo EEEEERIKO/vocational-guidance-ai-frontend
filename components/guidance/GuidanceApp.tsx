@@ -21,7 +21,7 @@ export function GuidanceApp({ slug }: GuidanceAppProps) {
       ? "chaside-app-shell"
       : route === "feedback"
         ? "feedback-app-shell"
-        : "min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900 dark";
+        : "platform-app-shell";
 
   return <div className={appShellClass}>
     {route === "" && <Landing />}

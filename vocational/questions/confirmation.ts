@@ -12,7 +12,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Imagina que terminas una actividad y te das cuenta de que podrías seguir con ella durante mucho tiempo. ¿Qué parte de la experiencia habría hecho que quisieras continuar?",
+      "Imagina que terminas una actividad y te das cuenta de que podrías haber seguido mucho más tiempo. ¿Qué sería lo que más te habría motivado a continuar?",
     targetDimension: "Intereses",
 
     dimension: "Intereses",
@@ -150,7 +150,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Imagina que debes trabajar en este proyecto durante varios meses. ¿Qué situación del día a día te resultaría más cómoda?",
+      "Imagina que trabajas en un proyecto durante varios meses. ¿Qué situación del día a día te resultaría más cómoda?",
     
       targetDimension: "Entorno",
 
@@ -185,7 +185,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Un proyecto se complica y tarda mucho más de lo esperado. Aun así, decides continuar. ¿Qué tendría que seguir teniendo el proyecto para que quisieras terminarlo?",
+      "Un proyecto se complica y tarda mucho más de lo esperado. Aun así, decides continuar. ¿Qué tendría que seguir ofreciéndote el proyecto para que quisieras terminarlo?",
     
       targetDimension: "Motivaciones",
 
@@ -220,7 +220,7 @@ export const CONFIRMATION_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "En un proyecto importante, dos cosas que valoras entran en conflicto y no puedes mantener ambas. ¿Qué preferirías conservar?",
+      "En un proyecto importante, tienes que elegir entre las cosas que consideras importantes. ¿Cuál preferirías mantener?",
     targetDimension: "Valores",
 
     dimension: "Valores",

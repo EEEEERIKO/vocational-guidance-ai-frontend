@@ -12,7 +12,7 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Si pudieras dedicar varios meses a resolver una pregunta que realmente te intrigue, ¿qué tipo de reto preferirías investigar?",
+      "Si pudieras dedicar varios meses a investigar algo que realmente te interese, ¿qué tipo de problema te gustaría estudiar?",
     targetDimension: "Intereses",
 
     adaptive: true,
@@ -76,7 +76,7 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Te enfrentas a un problema complejo y tienes dos caminos posibles para abordarlo. ¿Cuál forma de pensar te resultaría más natural?",
+      "Te enfrentas a un problema complejo y tienes varias formas de abordarlo. ¿Cuál forma de pensar te resultaría más natural?",
 
     targetDimension: "Pensamiento",
 
@@ -109,7 +109,7 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Te ofrecen participar en uno de dos proyectos completamente diferentes durante las próximas semanas. ¿Cuál preferirías realizar?",
+      "Te ofrecen participar en un proyecto durante las próximas semanas. ¿Qué tipo de proyecto preferirías realizar?",
 
     targetDimension: "Actividades",
 
@@ -142,7 +142,7 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Puedes elegir entre dos lugares para desarrollar un proyecto durante varios meses. ¿En cuál de las dos experiencias te sentirías más cómodo trabajando?",
+      "Puedes elegir el entorno en el que desarrollarás un proyecto durante varios meses. ¿En qué tipo de entorno te sentirías más cómodo trabajando?",
 
     targetDimension: "Entorno",
 
@@ -208,7 +208,7 @@ export const CONTRAST_QUESTIONS: Question[] = [
     type: "multiple-choice",
 
     question:
-      "Dos oportunidades ofrecen condiciones similares, pero representan prioridades diferentes. Si solo pudieras elegir una, ¿qué criterio tendría más peso para ti?",
+      "Imagina que tienes que elegir entre dos oportunidades similares, pero cada una prioriza algo diferente. ¿Qué sería más importante para ti al elegir?",
 
     targetDimension: "Valores",
 

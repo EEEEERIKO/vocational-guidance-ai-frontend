@@ -102,6 +102,13 @@ body {
   font-family: "DM Sans", "Segoe UI", sans-serif;
 }
 
+/* Base estable para las rutas de la plataforma mientras monta su pantalla. */
+.platform-app-shell {
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--cream);
+}
+
 html {
   scroll-behavior: smooth;
 }
