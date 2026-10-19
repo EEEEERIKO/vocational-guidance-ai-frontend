@@ -1,4 +1,4 @@
-# AI Career Guidance Platform – Frontend
+# AI Career Guidance Platform "Brújula" – Frontend
 
 ## Overview
 
