@@ -138,11 +138,10 @@ function ChatBubble({
             [&_td]:py-1
           "
         >
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {shouldAnimate && displayedContent.length < message.content.length
-              ? `${displayedContent}|`
-              : displayedContent}
-          </ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{displayedContent}</ReactMarkdown>
+          {shouldAnimate && displayedContent.length < message.content.length && (
+            <span className="chat-typing-cursor" aria-hidden="true">|</span>
+          )}
         </div>
       ) : (
         <div className="whitespace-pre-wrap">{displayedContent}</div>
@@ -570,7 +569,7 @@ export function ChatbotWidget() {
                   ) : (
                     <Send className="h-4 w-4" />
                   )}
-                  <span>Enviar</span>
+                  <span className="platform-chat-send-label">Enviar</span>
                 </Button>
               </form>
             </div>
