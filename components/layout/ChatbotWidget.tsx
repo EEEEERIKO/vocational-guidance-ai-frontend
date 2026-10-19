@@ -139,15 +139,10 @@ function ChatBubble({
           "
         >
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {displayedContent}
+            {shouldAnimate && displayedContent.length < message.content.length
+              ? `${displayedContent}|`
+              : displayedContent}
           </ReactMarkdown>
-
-          {shouldAnimate &&
-          displayedContent.length < message.content.length ? (
-            <span className="ml-1 inline animate-pulse text-tertiary">
-              ▌
-            </span>
-          ) : null}
         </div>
       ) : (
         <div className="whitespace-pre-wrap">{displayedContent}</div>
@@ -310,8 +305,14 @@ export function ChatbotWidget() {
     setIsSending(true);
 
     try {
+      const storedAssessment = getStoredLastAssessment();
       const response = await sendVocationalChatMessage({
         message: trimmedMessage,
+        assessmentId:
+          storedAssessment?.assessmentType === "VOCATIONAL_AREAS" &&
+          storedAssessment.status.toUpperCase() === "COMPLETED"
+            ? storedAssessment.id
+            : undefined,
         conversationId: conversationId ?? undefined,
       });
       // El backend puede abrir una conversación nueva (por ejemplo, si cambiaron
@@ -560,13 +561,16 @@ export function ChatbotWidget() {
                 <Button
                   type="submit"
                   disabled={isSending || !input.trim()}
-                  className="platform-chat-send h-12 rounded-2xl px-4 disabled:opacity-50"
+                  className="platform-chat-send h-12 rounded-2xl px-3 disabled:opacity-50"
+                  aria-label="Enviar mensaje"
+                  title="Enviar mensaje"
                 >
                   {isSending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Send className="h-4 w-4" />
                   )}
+                  <span>Enviar</span>
                 </Button>
               </form>
             </div>
