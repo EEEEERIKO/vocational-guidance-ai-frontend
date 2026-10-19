@@ -177,6 +177,7 @@ export function ChatbotWidget() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [chatSuggestions, setChatSuggestions] = useState<string[]>(() => getChatSuggestions());
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const hasRestoredConversationRef = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
   const isHidden = CHATBOT_HIDDEN_PATHS.some(
@@ -255,6 +256,18 @@ export function ChatbotWidget() {
         const history = await getVocationalChatHistory();
         if (cancelled) return;
         setConversationHistory(history.conversations);
+
+        // La primera vez que se abre el chat, se retoma la conversación activa
+        // del servidor en lugar de empezar vacío. Si el estudiante ya escribió
+        // algo mientras cargaba el historial, se respeta lo que tiene en pantalla.
+        if (!hasRestoredConversationRef.current) {
+          hasRestoredConversationRef.current = true;
+          const active = history.conversations.find((conversation) => conversation.id === history.activeConversationId);
+          if (active && active.messages.length > 0) {
+            setConversationId((current) => current ?? active.id);
+            setMessages((current) => (current.length === 1 ? [current[0], ...active.messages] : current));
+          }
+        }
       } catch {
         if (!cancelled) {
           setError("No pudimos cargar el historial del chat.");
@@ -297,7 +310,15 @@ export function ChatbotWidget() {
     setIsSending(true);
 
     try {
-      const response = await sendVocationalChatMessage({ message: trimmedMessage });
+      const response = await sendVocationalChatMessage({
+        message: trimmedMessage,
+        conversationId: conversationId ?? undefined,
+      });
+      // El backend puede abrir una conversación nueva (por ejemplo, si cambiaron
+      // los resultados del estudiante): los siguientes mensajes van a esa.
+      if (response.conversationId) {
+        setConversationId(response.conversationId);
+      }
       const assistantMessageId = crypto.randomUUID();
 
       setMessages((current) => [
