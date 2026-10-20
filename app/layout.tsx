@@ -4,7 +4,7 @@ import { ChatbotWidget } from "@/components/layout/ChatbotWidget";
 import { FeedbackPrompt } from "@/components/Feedback/FeedbackPrompt";
 
 export const metadata: Metadata = {
-  title: "OrientaAI | El Futuro de tu Carrera",
+  title: "Brujula | El Futuro de tu Carrera",
   description:
     "Plataforma de orientación vocacional y prevención de abandono universitario con inteligencia artificial.",
 };
