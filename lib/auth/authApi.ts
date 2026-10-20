@@ -129,6 +129,18 @@ export async function registerWithBackend(payload: RegisterPayload): Promise<Aut
   }
 }
 
+/** Pide el correo con el enlace para restablecer la contraseña. Devuelve el mensaje del backend. */
+export async function requestPasswordReset(email: string): Promise<string> {
+  const payload = await requestAuth<AuthResponse>("/auth/forgot-password", { email: email.trim() });
+  return payload.message || "Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.";
+}
+
+/** Guarda la nueva contraseña usando el token del enlace. Devuelve el mensaje del backend. */
+export async function resetPasswordWithToken(token: string, password: string): Promise<string> {
+  const payload = await requestAuth<AuthResponse>("/auth/reset-password", { token, password });
+  return payload.message || "Tu contraseña se actualizó. Ya puedes iniciar sesión.";
+}
+
 export async function getCurrentUser(accessToken: string): Promise<AuthUser | null | undefined> {
   try {
     const response = await fetch(buildUrl(ME_PATH), {
