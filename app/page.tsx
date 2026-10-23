@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/lib/auth/authService";
 import { getCurrentUser } from "@/lib/auth/authApi";
@@ -44,7 +44,29 @@ function MountainScene() {
 
 function JourneyNav() {
   const labels = ["Partida", "Exploración", "Contraste", "Confirmación", "Claridad"];
-  return <div className="journey-nav" aria-label="Progreso del recorrido"><div className="journey-line" />{labels.map((label, index) => <div className="journey-stop" key={label}><span>{index + 1}</span><small>{label}</small></div>)}</div>;
+  const navRef = useRef<HTMLDivElement | null>(null);
+  const sequenceRef = useRef<HTMLDivElement | null>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const sequence = sequenceRef.current;
+    if (!nav || !sequence) return;
+
+    const measure = () => setIsOverflowing(sequence.scrollWidth > nav.clientWidth + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    observer.observe(sequence);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  const sequence = (copy = false) => <div className="journey-sequence" ref={copy ? undefined : sequenceRef} aria-hidden={copy}>{<div className="journey-line" />}{labels.map((label, index) => <div className="journey-stop" key={`${copy ? "copy-" : ""}${label}`}><span>{index + 1}</span><small>{label}</small></div>)}</div>;
+  return <div ref={navRef} className={`journey-nav ${isOverflowing ? "is-overflowing" : ""}`} aria-label="Progreso del recorrido"><div className="journey-track">{sequence()} {isOverflowing && sequence(true)}</div></div>;
 }
 
 export default function Home() {

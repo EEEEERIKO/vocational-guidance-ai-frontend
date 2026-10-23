@@ -195,7 +195,10 @@ html {
 .reference-landing .overline { color: var(--purple); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; }
 .reference-landing .section-heading h2 { margin: 16px 0 0; font: 600 clamp(36px, 4vw, 58px)/1.08 "Manrope", sans-serif; letter-spacing: -.05em; color: var(--ink-deep); }
 .reference-landing .section-heading > p { color: rgba(23,63,55,.67); line-height: 1.7; font-size: 14px; margin: 0 0 6px; }
-.reference-landing .journey-nav { max-width: 1120px; margin: 90px auto 65px; display: flex; justify-content: space-between; position: relative; }
+.reference-landing .journey-nav { max-width: 1120px; margin: 90px auto 65px; position: relative; }
+.reference-landing .journey-track { width: 100%; }
+.reference-landing .journey-sequence { position: relative; display: flex; justify-content: space-between; }
+.reference-landing .journey-sequence + .journey-sequence { display: none; }
 .reference-landing .journey-line { position: absolute; left: 30px; right: 30px; top: 15px; height: 2px; background: rgba(23,63,55,.13); }
 .reference-landing .journey-stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 80px; }
 .reference-landing .journey-stop > span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--paper); border: 1px solid rgba(23,63,55,.2); font-size: 12px; font-weight: 700; z-index: 1; }
@@ -233,11 +236,21 @@ html {
   .reference-landing .mountain-scene { margin-top: 25px; }
   .reference-landing .scene-note { left: 10px; bottom: 20px; }
   .reference-landing .route-section { padding: 75px 24px; }
-  .reference-landing .journey-nav { margin: 60px 0 45px; }
-  .reference-landing .journey-stop { min-width: 42px; }
-  .reference-landing .journey-stop small { font-size: 12px; letter-spacing: .02em; }
+  .reference-landing .journey-nav { width: 100%; margin: 60px 0 45px; overflow: hidden; }
+  .reference-landing .journey-track { width: 100%; display: flex; }
+  .reference-landing .journey-nav.is-overflowing .journey-track { width: max-content; animation: landing-journey-marquee 22s linear infinite; }
+  .reference-landing .journey-track:hover, .reference-landing .journey-track:focus-within { animation-play-state: paused; }
+  .reference-landing .journey-sequence { width: 100%; flex: 0 0 100%; align-items: start; }
+  .reference-landing .journey-nav.is-overflowing .journey-sequence { width: max-content; flex: 0 0 auto; gap: clamp(18px, 6vw, 34px); margin-right: clamp(42px, 9vw, 80px); }
+  .reference-landing .journey-nav.is-overflowing .journey-sequence + .journey-sequence { display: flex; }
+  .reference-landing .journey-line { left: 10%; right: 10%; top: 15px; }
+  .reference-landing .journey-stop { width: auto; min-width: 0; flex: 0 0 auto; gap: 10px; }
+  .reference-landing .journey-stop > span { width: 32px; height: 32px; flex: 0 0 32px; }
+  .reference-landing .journey-stop small { width: auto; padding: 0 2px; font-size: 12px !important; line-height: 1.15; letter-spacing: 0; white-space: nowrap; text-align: center; }
   .reference-landing footer { flex-direction: column; align-items: flex-start; }
 }
+@keyframes landing-journey-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .reference-landing .journey-track { animation: none; transform: none; } }
 
 /* Feedback: visual language of the current platform */
 .feedback-app-shell { min-height: 100vh; color: var(--ink); background: var(--cream); }
@@ -1608,6 +1621,23 @@ body:has(.dashboard-nav a.is-active[href="/platform/chaside"]) .dashboard-nav + 
   body:has(.dashboard-nav a.is-active[href="/platform/chaside"]) .dashboard-nav + div > div:nth-child(2) > div { padding: 23px 18px; }
   body:has(.dashboard-nav a.is-active[href="/platform/chaside"]) .dashboard-nav + div > div:first-child h1 { font-size: 45px; }
   body:has(.dashboard-nav a.is-active[href="/platform/chaside"]) .dashboard-nav + div .mt-8.flex.gap-3 > button { width: 44%; min-height: 58px; }
+}
+
+/* Piso de legibilidad para textos visibles. Las ilustraciones SVG quedan fuera. */
+body :where(p, li, label, input, textarea, select, button, a, small, span) {
+  font-size: max(12px, 0.75rem) !important;
+}
+
+body :where(.overline, .kicker, [class*="uppercase"]) {
+  font-size: max(12px, 0.75rem) !important;
+}
+
+body :where(.questionnaire-reference, .platform-chat-widget, .dashboard, .visual-results-hero, .found-routes, .discovery-compass, .super-skills) {
+  font-size: 16px;
+}
+
+body :where(.questionnaire-reference p, .questionnaire-reference li, .platform-chat-widget p, .platform-chat-widget li, .dashboard p, .dashboard li, .found-routes p, .discovery-compass p, .super-skills p) {
+  font-size: max(14px, 0.875rem) !important;
 }
 
 /* Legibilidad general: los textos funcionales no deben depender de una vista ampliada. */
