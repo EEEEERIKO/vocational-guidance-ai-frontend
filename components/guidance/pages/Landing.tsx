@@ -484,6 +484,9 @@ export function Landing() {
       <footer className="border-t border-purple-500/20 py-8 px-6">
         <div className="max-w-7xl mx-auto text-center text-purple-300/70">
           <p>© 2026 OrientaAI. Todos los derechos reservados.</p>
+          <Link className="mt-3 inline-block text-sm text-purple-300 transition-colors hover:text-white" href="/audit">
+            Ver auditoría reproducible del motor
+          </Link>
         </div>
       </footer>
     </div>

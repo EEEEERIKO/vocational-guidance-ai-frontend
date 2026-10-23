@@ -42,7 +42,7 @@ export function calculateResults(
   return Object.values(state.areas)
     .sort(
       (a, b) =>
-        b.score - a.score
+        b.score - a.score || a.area.localeCompare(b.area, "en")
     )
     .map((area) => ({
       area: area.area,
