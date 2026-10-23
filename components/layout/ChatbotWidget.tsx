@@ -36,7 +36,17 @@ const CHATBOT_HIDDEN_PATHS = [
   "/",
   "/platform/questionnaire",
   "/platform/chaside",
+  // Registro y recuperación de contraseña: el chat necesita sesión y el botón
+  // taparía el formulario.
+  "/login/register",
+  "/login/forgot-password",
+  "/login/reset-password",
+  "/login/google-callback",
 ];
+
+// En estas páginas el botón se muestra como una bolita con la carita de Mira,
+// para no tapar el contenido (sobre todo en el celular).
+const CHATBOT_COMPACT_PATHS = ["/login"];
 
 function GuideCharacter({ compact = false }: { compact?: boolean }) {
   return <svg className={`guide-character ${compact ? "is-compact" : ""}`} viewBox="0 0 96 96" aria-hidden="true">
@@ -177,6 +187,7 @@ export function ChatbotWidget() {
   const isHidden = CHATBOT_HIDDEN_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
+  const isCompactLauncher = CHATBOT_COMPACT_PATHS.includes(pathname);
   const [canChat, setCanChat] = useState(false);
   const authUser = authService.getUser();
   const authKey = authUser?.id ? String(authUser.id) : authUser?.email || "anonymous";
@@ -468,6 +479,13 @@ export function ChatbotWidget() {
             ) : (
               <div className="platform-chat-scroll space-y-3 overflow-y-auto px-5 py-5 no-scrollbar">
 
+                {/* Debe ir primero: su margen negativo (globals.css) la pega al
+                    encabezado; si va después de otro bloque, lo tapa. */}
+                <div className="guide-context platform-chat-context rounded-2xl p-4">
+                  <Compass size={16} />
+                  <span>Conoce tu mapa, tus rutas y tus superhabilidades.</span>
+                </div>
+
                 {!canChat ? (
                   <div className="platform-chat-login rounded-2xl p-4 text-sm">
                     Necesitas iniciar sesión para que este chat use tu
@@ -485,11 +503,6 @@ export function ChatbotWidget() {
                     </button>
                   </div>
                 ) : null}
-
-                <div className="guide-context platform-chat-context rounded-2xl p-4">
-                  <Compass size={16} />
-                  <span>Conoce tu mapa, tus rutas y tus superhabilidades.</span>
-                </div>
 
                 {/* MENSAJES */}
                 <div className="guide-messages space-y-3">
@@ -569,7 +582,6 @@ export function ChatbotWidget() {
                   ) : (
                     <Send className="h-4 w-4" />
                   )}
-                  <span className="platform-chat-send-label">Enviar</span>
                 </Button>
               </form>
             </div>
@@ -587,11 +599,17 @@ export function ChatbotWidget() {
             setShowHistory(false);
             setIsOpen((value) => !value);
           }}
-          className="guide-launcher platform-chat-launcher text-sm font-semibold transition-all hover:scale-105"
+          className={`guide-launcher platform-chat-launcher text-sm font-semibold transition-all hover:scale-105${isCompactLauncher ? " is-compact" : ""}`}
+          aria-label="Pregúntale a Mira"
+          title="Pregúntale a Mira"
         >
           <GuideCharacter compact />
-          <span><small>¿Dudas sobre tu mapa?</small><strong>Pregúntale a Mira</strong></span>
-          <ArrowRight size={18} />
+          {!isCompactLauncher && (
+            <>
+              <span><small>¿Dudas sobre tu mapa?</small><strong>Pregúntale a Mira</strong></span>
+              <ArrowRight size={18} />
+            </>
+          )}
         </button>
       )}
     </div>
