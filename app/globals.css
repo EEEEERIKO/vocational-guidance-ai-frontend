@@ -1143,7 +1143,7 @@ body:has(.dashboard-nav a.is-active[href="/platform/feedback"]) .feedback-comple
 .results-state { min-height: 70vh; padding: 120px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: rgba(23,63,55,.65); text-align: center; }.results-state h1 { color: var(--ink-deep); font: 600 32px "Manrope"; }.results-error { color: #9e4a4a; }
 @keyframes resultsCompass { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } } @keyframes resultsOrbit { to { transform: rotate(360deg); } }
 @media (max-width: 1000px) { .results-hero,.journey-result,.super-skills,.explorer-profile,.result-finale { grid-template-columns: 1fr; }.results-hero-copy { max-width: 700px; }.route-card-grid { grid-template-columns: repeat(2,1fr); }.journey-result { gap: 35px; }.super-skills { gap: 45px; }.profile-visual { min-height: 300px; } }
-@media (max-width: 620px) { .results-hero { min-height: auto; padding: 70px 24px; gap: 48px; }.results-hero-copy h1 { font-size: 48px; }.results-waypoint { font-size: 10px; }.results-clarity { left: 10px; top: 10px; }.journey-result,.found-routes,.surprise-path,.discovery-compass,.super-skills,.explorer-profile,.route-map-section,.result-finale { padding: 75px 22px; }.results-journey-route { height: auto; display: grid; grid-template-columns: 1fr; gap: 9px; }.results-journey-route > svg { display: none; }.results-journey-route article { width: 100%; position: relative !important; inset: auto !important; transform: none; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; text-align: left; }.results-journey-route article > span { margin: 0; }.results-journey-route article > div { min-height: 0; margin: 0; padding: 10px 12px; }.route-card-grid { grid-template-columns: 1fr; }.visual-route-card { min-height: 365px; }.results-selected-area { margin: -35px 22px 45px; }.compass-board { width: 100%; max-width: 520px; margin: 40px auto 0; transform: none; }.discovery-clue { width: min(188px, calc(100% - 14px)); }.discovery-compass { min-height: 0; }.skill-row { grid-template-columns: 24px 1fr 34px; }.skill-row > i { grid-column: 2 / 4; grid-row: 2; }.profile-visual { min-height: 260px; }.orbit-one { width: 250px; height: 250px; }.orbit-two { width: 185px; height: 185px; }.route-map-section .career-map { margin-top: 32px; overflow: visible; }.route-map-section .career-map > svg { display: block; width: 100%; height: auto; }.route-map-section .atlas-object.primary, .route-map-section .atlas-object.connected, .route-map-section .atlas-object.surprise { transform: scale(.82); transform-box: fill-box; transform-origin: center; }.route-map-section .atlas-node { white-space: nowrap; font-size: 10px; letter-spacing: .04em; }.route-map-section .atlas-node.primary, .route-map-section .atlas-node.connected, .route-map-section .atlas-node.surprise { font-size: 10px; }.route-map-section .atlas-node span { padding: 2px 4px; font-size: 10px; }.route-map-section .atlas-center text { font-size: 7px; }.finale-sign { transform: scale(.82); transform-origin: left center; } }
+@media (max-width: 620px) { .results-hero { min-height: auto; padding: 70px 24px; gap: 48px; }.results-hero-copy h1 { font-size: 48px; }.results-waypoint { font-size: 10px; }.results-clarity { left: 10px; top: 10px; }.journey-result,.found-routes,.surprise-path,.discovery-compass,.super-skills,.explorer-profile,.route-map-section,.result-finale { padding: 75px 22px; }.results-journey-route { height: auto; display: grid; grid-template-columns: 1fr; gap: 9px; }.results-journey-route > svg { display: none; }.results-journey-route article { width: 100%; position: relative !important; inset: auto !important; transform: none; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; text-align: left; }.results-journey-route article > span { margin: 0; }.results-journey-route article > div { min-height: 0; margin: 0; padding: 10px 12px; }.route-card-grid { grid-template-columns: 1fr; }.visual-route-card { min-height: 365px; }.results-selected-area { margin: -35px 22px 45px; }.compass-board { width: 100%; max-width: 520px; margin: 40px auto 0; transform: none; }.discovery-clue { width: min(188px, calc(100% - 14px)); }.discovery-compass { min-height: 0; }.skill-row { grid-template-columns: 24px 1fr 34px; }.skill-row > i { grid-column: 2 / 4; grid-row: 2; }.profile-visual { min-height: 260px; }.orbit-one { width: 250px; height: 250px; }.orbit-two { width: 185px; height: 185px; }.route-map-section .career-map { margin-top: 32px; overflow: visible; }.route-map-section .career-map > svg { display: block; width: 100%; height: auto; }.route-map-section .atlas-object.primary, .route-map-section .atlas-object.connected, .route-map-section .atlas-object.surprise { transform: scale(.92); transform-box: fill-box; transform-origin: center; }.route-map-section .atlas-node { min-height: 58px; box-sizing: border-box; white-space: normal; padding: 4px 6px; font-size: 24px; line-height: 1.08; letter-spacing: .01em; }.route-map-section .atlas-node.primary, .route-map-section .atlas-node.connected, .route-map-section .atlas-node.surprise { font-size: 24px; }.route-map-section .atlas-node span { padding: 2px 4px; font-size: 16px; }.route-map-section .atlas-center text { font-size: 7px; }.finale-sign { transform: scale(.82); transform-origin: left center; } }
 
 /* Mirador de resultados: paleta clara aislada de los estilos legacy. */
 .visual-results-hero { min-height: 730px; max-width: 1400px; margin: auto; padding: 78px max(6vw,40px) 95px; display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 7vw; background: var(--paper); }
@@ -1399,6 +1399,8 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .questionnaire-reference .path-card::before { display: none; }
 .questionnaire-reference .path-card > div { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .questionnaire-reference .path-card > div span { max-width: calc(100% - 30px); color: var(--ink); font: 600 21px/1.2 "Manrope"; }
+.questionnaire-reference .path-card > div .question-option-label { display: flex; align-items: center; gap: 12px; max-width: calc(100% - 30px); }
+.questionnaire-reference .path-card > div .question-option-label .question-option-icon { width: 24px; height: 24px; flex: 0 0 24px; color: var(--purple); }
 .questionnaire-reference .path-card > div svg { color: var(--purple); opacity: .85; }
 .questionnaire-reference .path-card:hover { transform: translateY(-5px); border-color: rgba(116,83,166,.42); box-shadow: 0 23px 55px rgba(23,63,55,.14); }
 .questionnaire-reference .path-card.selected { border-color: var(--purple); transform: translateY(-6px); }
@@ -1463,8 +1465,46 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
   .questionnaire-reference .question-options button { display: flex; min-width: 0; align-items: flex-start; gap: 12px; white-space: normal; overflow-wrap: anywhere; }
   .questionnaire-reference .question-options button > div { min-width: 0; flex: 1 1 auto; }
   .questionnaire-reference .question-options button > div > span { min-width: 0; max-width: none; overflow-wrap: anywhere; white-space: normal; line-height: 1.35; }
+  .questionnaire-reference .question-options.question-options.grid button { align-items: center; }
+  .questionnaire-reference .question-options.question-options.grid button > div { align-items: center; }
   .questionnaire-reference .question-options.question-options.grid button > span:last-child { flex: 0 0 24px; width: 24px; min-width: 24px; height: 24px; min-height: 24px; aspect-ratio: 1; margin-top: 1px; }
   .questionnaire-reference .question-options.question-options.grid button > div > span.flex { flex: 0 0 28px; width: 28px; min-width: 28px; height: 28px; min-height: 28px; aspect-ratio: 1; }
+
+  /* En Perfil inicial, las 12 opciones caben mejor en 2 columnas.
+     La selección se comunica con el borde de la tarjeta, sin círculo lateral. */
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-options.question-options.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-options.question-options.grid button { min-height: 68px; padding: 10px 12px; align-items: center; border-radius: 12px; }
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-options.question-options.grid button > div { width: 100%; align-items: center; gap: 0; }
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-options.question-options.grid button > div:has(.question-option-icon) { gap: 8px; }
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-option-icon { width: 22px; height: 22px; flex: 0 0 22px; margin-top: 1px; color: var(--purple); }
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-options.question-options.grid button > div > span.text-base { font-size: 13px; line-height: 1.35; }
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-options.question-options.grid button > span:last-child { display: none; }
+  .questionnaire-reference.phase-1.questionnaire-options-12 .question-options.question-options.grid button[class*="border-purple-300"] { border-color: var(--purple) !important; background: rgba(116,83,166,.14) !important; box-shadow: 0 0 0 2px rgba(116,83,166,.14); }
+
+  /* Exploración usa textos más largos: el icono acompaña sin quitarles ancho. */
+  .questionnaire-reference.phase-2 .question-option-icon { width: 18px; height: 18px; flex: 0 0 18px; }
+  .questionnaire-reference.phase-2 .question-option-label { gap: 7px; }
+  .questionnaire-reference.phase-2 .question-option-label { flex: 1 1 auto; min-width: 0; }
+  .questionnaire-reference.phase-2 .question-options.question-options.grid button > div > span[aria-hidden="true"] { display: none; }
+  .questionnaire-reference.phase-2 .question-option-label > span,
+  .questionnaire-reference.phase-2 .question-options.question-options.grid button > div > span.text-base { flex: 1 1 0; min-width: 0; }
+  .questionnaire-reference.phase-2 .question-options.question-options.grid button > div { flex: 1 1 auto; min-width: 0; gap: 7px; }
+
+  /* Contraste: cada tarjeta se ajusta a su propio texto y no hereda
+     la altura de la opción más larga de la fila. */
+  .questionnaire-reference.phase-3 .question-options.question-options.grid { align-items: start; }
+  .questionnaire-reference.phase-3 .question-options.question-options.grid button { min-height: 0; padding-top: 10px; padding-bottom: 10px; align-self: start; }
+  .questionnaire-reference.phase-3 .fork-choices { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-flow: row; gap: 12px; }
+  .questionnaire-reference.phase-3 .fork-choices > * { margin-top: 0 !important; }
+  .questionnaire-reference.phase-3 .fork-choices .path-card { display: flex; width: 100%; max-width: none; min-height: 96px !important; height: auto; align-items: center; margin-right: 0; margin-left: 0; padding: 14px 12px !important; }
+  .questionnaire-reference.phase-3 .fork-choices .path-card > div { width: 100%; min-height: 0; margin: 0; }
+  .questionnaire-reference.phase-3 .fork-choices .path-card > div > svg { width: 18px; height: 18px; min-width: 18px; min-height: 18px; flex: 0 0 18px; }
+
+  /* Confirmación: tarjetas compactas y centradas, sin altura sobrante. */
+  .questionnaire-reference.phase-4 .fork-choices { display: flex; flex-direction: column; align-items: center; }
+  .questionnaire-reference.phase-4 .fork-choices .path-card { display: flex; width: 90%; max-width: 340px; min-height: 0 !important; height: auto; align-items: center; margin-right: auto !important; margin-left: auto !important; padding: 12px 14px !important; }
+  .questionnaire-reference.phase-4 .fork-choices .path-card > div { width: 100%; min-height: 0; margin: 0; }
+  .questionnaire-reference.phase-4 .fork-choices .path-card > div > svg { width: 18px; height: 18px; min-width: 18px; min-height: 18px; flex: 0 0 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .questionnaire-reference .background-symbol { animation: none; }
@@ -1540,7 +1580,12 @@ html:has(.onboarding-intro), body:has(.onboarding-intro) { background: #f8f5eb !
 .dashboard-report-download h2 { margin: 12px 0 10px; color: var(--dash-deep); font: 600 clamp(26px,3vw,40px)/1.06 "Manrope", sans-serif; letter-spacing: -.05em; }.dashboard-report-download p { max-width: 600px; margin: 0; color: rgba(23,63,55,.62); font-size: 12px; line-height: 1.7; }.dashboard-report-download > div:last-child { min-width: 240px; display: grid; gap: 9px; }.dashboard-report-download button { min-height: 48px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--dash-purple); border-radius: 6px; color: #fff !important; background: var(--dash-purple) !important; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 22px rgba(91,60,141,.2); transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; }.dashboard-report-download button:hover:not(:disabled), .dashboard-report-download button:focus-visible:not(:disabled) { color: #fff !important; background: var(--dash-purple-dark) !important; border-color: var(--dash-purple-dark); transform: translateY(-2px); box-shadow: 0 13px 26px rgba(91,60,141,.28); }.dashboard-report-download button svg { color: currentColor; stroke: currentColor; }.dashboard-report-download button:disabled { cursor: not-allowed; opacity: .45; box-shadow: none; }.dashboard-report-download small { color: rgba(23,63,55,.52); font-size: 12px; line-height: 1.4; }.dashboard-report-error { color: #9e4a4a !important; }
 @media (max-width: 620px) { .dashboard-report-download { align-items: stretch; flex-direction: column; padding: 55px 22px 75px; gap: 24px; }.dashboard-report-download > div:last-child { min-width: 0; }.dashboard-report-download button { width: 100%; } }
 @media (max-width: 620px) {
-  .discovery-compass .compass-board { width: calc(100% + 20px); max-width: 390px; margin-left: -10px; margin-right: -10px; }
+  /* El tablero debe conservar el mismo eje central de la sección en móviles.
+     Evitamos compensarlo con márgenes negativos, porque eso lo desplaza hacia
+     la izquierda cuando el viewport es estrecho. */
+  .discovery-compass { display: flex; flex-direction: column; align-items: center; }
+  .discovery-compass .discovery-heading { width: 100%; }
+  .discovery-compass .compass-board { width: 100%; max-width: 390px; margin: 40px auto 0; align-self: center; box-sizing: border-box; }
   .discovery-compass .compass-center { width: 108px; height: 108px; }
   .discovery-compass .compass-center svg { width: 21px; height: 21px; }
   .discovery-compass .compass-center small { margin-top: 4px; font-size: 10px; }

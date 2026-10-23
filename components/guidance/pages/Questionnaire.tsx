@@ -7,11 +7,101 @@ import { useNavigate } from "@/components/guidance/react-router-shim";
 import { recordUserActivity } from "@/lib/feedbackEligibility";
 import { motion, AnimatePresence } from "@/components/guidance/motion";
 import {
+  Activity,
   Brain,
+  BrainCircuit,
+  BarChart3,
+  BookOpen,
+  BriefcaseBusiness,
+  Building2,
   Compass,
+  CircleDollarSign,
+  CircleDashed,
+  ChartBar,
+  ChartLine,
+  ChartNoAxesColumn,
+  ChartSpline,
+  Code2,
+  Cog,
+  Component,
+  Construction,
+  ContactRound,
+  Database,
+  DraftingCompass,
+  Flower2,
+  FlaskConical,
+  GraduationCap,
+  GitCompare,
+  GitBranch,
+  Gem,
+  Globe,
+  Gavel,
+  Handshake,
+  Hand,
+  Hammer,
+  HardHat,
+  Heart,
+  HeartHandshake,
+  HeartPulse,
+  Leaf,
+  LifeBuoy,
+  Library,
+  LibraryBig,
+  LineChart,
+  Lightbulb,
+  LucideIcon,
+  Megaphone,
+  MessageCircle,
+  Mic,
+  Microscope,
+  Network,
+  Notebook,
+  BookMarked,
+  Binoculars,
+  Beaker,
+  Brush,
+  Building,
+  Flag,
+  Image,
+  Landmark,
+  Layers,
+  Mail,
+  Mountain,
+  Palette,
+  PenLine,
+  PieChart,
+  Pencil,
+  PersonStanding,
+  Phone,
+  Paintbrush,
+  Puzzle,
+  Search,
+  School,
+  Scale,
+  Radio,
+  Rocket,
+  Ruler,
+  Send,
+  ShieldCheck,
+  Shapes,
+  Sprout,
+  Stethoscope,
+  Target,
+  Telescope,
+  TestTube,
+  Trees,
+  Toolbox,
+  TreePine,
+  UserRound,
   Sparkles,
   ArrowRight,
   Check,
+  Users,
+  Accessibility,
+  Wrench,
+  Workflow,
+  WandSparkles,
+  Waves,
 } from "lucide-react";
 
 import { Slider } from "@/components/guidance/ui/slider";
@@ -43,6 +133,118 @@ import type {
 } from "@/vocational/types";
 
 const newId = () => typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+
+const INITIAL_INTEREST_ICONS: Record<string, LucideIcon> = {
+  "Tecnología, programación y sistemas": Code2,
+  "Ciencia, investigación y descubrimientos": FlaskConical,
+  "Salud, cuerpo y bienestar": HeartPulse,
+  "Mente, emociones y comportamiento": Brain,
+  "Empresas, negocios y emprendimiento": BriefcaseBusiness,
+  "Dinero, economía y mercados": CircleDollarSign,
+  "Comunicación, medios y marketing": Megaphone,
+  "Arte, diseño y creatividad": Palette,
+  "Educación, aprendizaje y desarrollo personal": GraduationCap,
+  "Sociedad, leyes e instituciones": Scale,
+  "Ingeniería, construcción y espacios": Building2,
+  "Naturaleza, animales y medio ambiente": Leaf,
+};
+
+type FollowupIconFamily =
+  | "systems"
+  | "health"
+  | "data"
+  | "people"
+  | "social"
+  | "communication"
+  | "creative"
+  | "learning"
+  | "research"
+  | "technical"
+  | "ideas"
+  | "nature";
+
+const FOLLOWUP_ICON_FAMILIES: Record<FollowupIconFamily, LucideIcon[]> = {
+  systems: [Network, Workflow, Component, BrainCircuit, GitBranch, Cog, Layers],
+  health: [Stethoscope, Activity, HeartPulse, Heart, HeartHandshake, LifeBuoy, ShieldCheck],
+  data: [BarChart3, ChartLine, PieChart, ChartBar, ChartNoAxesColumn, ChartSpline, LineChart],
+  people: [Users, Handshake, UserRound, ContactRound, Hand, Accessibility, PersonStanding],
+  social: [GitCompare, Scale, Landmark, Gavel, Building, Flag, Globe],
+  communication: [MessageCircle, Megaphone, Radio, Send, Mail, Phone, Mic],
+  creative: [PenLine, Palette, Brush, Pencil, Shapes, Paintbrush, Image],
+  learning: [BookOpen, GraduationCap, Library, Notebook, BookMarked, School, LibraryBig],
+  research: [Microscope, Search, Telescope, FlaskConical, TestTube, Beaker, Binoculars],
+  technical: [Wrench, Construction, Hammer, Toolbox, HardHat, DraftingCompass, Ruler],
+  ideas: [Lightbulb, Sparkles, Rocket, WandSparkles, Target, Puzzle, Gem],
+  nature: [Sprout, Leaf, Trees, TreePine, Mountain, Flower2, Waves],
+};
+
+const FOLLOWUP_FALLBACK_ICONS: LucideIcon[] = [
+  Network, Wrench, Stethoscope, BarChart3, Users, GitCompare,
+  MessageCircle, PenLine, BookOpen, Microscope, Lightbulb, Sprout,
+];
+
+function getOptionIconFamily(option: string): FollowupIconFamily | null {
+  const text = option
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (/salud|bienestar|cuerpo|sintoma/.test(text)) return "health";
+  if (/naturaleza|natural|seres vivos|entorno|espacios abiertos/.test(text)) return "nature";
+  if (/sistema|estructura|ordenar|organizar|partes/.test(text)) return "systems";
+  if (/datos|informacion|patrones|cifras|numeros|resultados|evidencia|probabilidades|recursos/.test(text)) return "data";
+  if (/persona|personas|emocion|conducta|comportamiento|experiencia|acompanar|necesidades/.test(text)) return "people";
+  if (/comunidad|sociedad|social|posiciones|argumentos|leyes|decisiones colectivas/.test(text)) return "social";
+  if (/comunicar|presentar|atencion|influir|llegue|despertar|respuesta/.test(text)) return "communication";
+  if (/diseno|visual|creativ|forma propia|identidad/.test(text)) return "creative";
+  if (/aprender|ensenar|explicar|comprender algo|desarrollo personal/.test(text)) return "learning";
+  if (/investigar|descubrir|fenomeno|evidencias|explicacion/.test(text)) return "research";
+  if (/herramienta|tecnic|sistema|construir|solucion|maquina|funcionar/.test(text)) return "technical";
+  if (/idea|proyecto|oportunidad|iniciativa|posibilidad/.test(text)) return "ideas";
+
+  return null;
+}
+
+function getQuestionVariantIndex(questionId: string): number {
+  const tokens = questionId.split("_");
+  const dimension = tokens[1];
+  const orderedDimensions = [
+    "interests", "skills", "thinking", "activities", "environment", "motivation", "values",
+    "situation", "problem", "process", "result", "decision", "context", "difficulty",
+  ];
+  const dimensionIndex = orderedDimensions.indexOf(dimension);
+
+  if (dimensionIndex >= 0) return dimensionIndex % 7;
+
+  const numericPart = Number(tokens.at(-1));
+  if (Number.isFinite(numericPart) && numericPart > 0) return (numericPart - 1) % 7;
+
+  return Array.from(questionId).reduce((value, character) => value + character.charCodeAt(0), 0) % 7;
+}
+
+function getFollowupOptionIcon(option: string, index: number, questionId: string): LucideIcon {
+  const family = getOptionIconFamily(option);
+  if (!family) return FOLLOWUP_FALLBACK_ICONS[index % FOLLOWUP_FALLBACK_ICONS.length];
+
+  const variants = FOLLOWUP_ICON_FAMILIES[family];
+  const questionVariantIndex = getQuestionVariantIndex(questionId);
+
+  return variants[(questionVariantIndex + index) % variants.length] ?? CircleDashed;
+}
+
+function getUniqueFollowupOptionIcons(options: string[], questionId: string): LucideIcon[] {
+  const used = new Set<LucideIcon>();
+
+  return options.map((option, index) => {
+    const preferred = getFollowupOptionIcon(option, index, questionId);
+    const icon = used.has(preferred)
+      ? FOLLOWUP_FALLBACK_ICONS.find((candidate) => !used.has(candidate)) ?? CircleDashed
+      : preferred;
+
+    used.add(icon);
+    return icon;
+  });
+}
 
 
 // ============================================================
@@ -882,6 +1084,15 @@ export function Questionnaire() {
       return left.index - right.index;
     });
 
+  const questionOptionIcons = useMemo(
+    () => getUniqueFollowupOptionIcons(currentQuestion?.options ?? [], currentQuestion?.id ?? "question"),
+    [currentQuestion],
+  );
+  const displayedOptionIcons = useMemo(
+    () => getUniqueFollowupOptionIcons(multiSelectDisplayOptions ?? [], currentQuestion?.id ?? "question"),
+    [currentQuestion?.id, multiSelectDisplayOptions],
+  );
+
   const questionOptionCount = currentQuestion?.options?.length ?? 0;
 
 
@@ -1428,7 +1639,11 @@ export function Questionnaire() {
                                 justify-between
                               ">
 
-                                <span className="text-lg">
+                                <span className="question-option-label text-lg">
+                                  {currentQuestion.id !== "base_03" && (() => {
+                                    const OptionIcon = questionOptionIcons[index];
+                                    return <OptionIcon aria-hidden="true" className="question-option-icon h-6 w-6 shrink-0 text-purple-500" />;
+                                  })()}
                                   {option}
                                 </span>
 
@@ -1586,6 +1801,11 @@ export function Questionnaire() {
                               const isSelected =
                                 selectionIndex !== -1;
 
+                              const OptionIcon =
+                                currentQuestion.id === "base_03"
+                                  ? INITIAL_INTEREST_ICONS[option]
+                                  : displayedOptionIcons[index];
+
                               return (
 
                                 <motion.button
@@ -1667,6 +1887,13 @@ export function Questionnaire() {
                                       >
                                         {isSelected ? selectionIndex + 1 : ""}
                                       </span>
+                                    )}
+
+                                    {OptionIcon && (
+                                      <OptionIcon
+                                        aria-hidden="true"
+                                        className="question-option-icon h-6 w-6 shrink-0 text-purple-500"
+                                      />
                                     )}
 
                                     <span className="text-base">
