@@ -30,12 +30,14 @@ type RegisterPayload = {
   email: string;
   password: string;
   confirmPassword: string;
+  termsAccepted: boolean;
 };
 
 type BackendRegisterPayload = {
   name: string;
   email: string;
   password: string;
+  termsAccepted: boolean;
   lastName?: string;
   apellido?: string;
 };
@@ -114,6 +116,7 @@ export async function registerWithBackend(payload: RegisterPayload): Promise<Aut
     name: `${payload.firstName.trim()} ${payload.lastName.trim()}`,
     email: payload.email.trim().toLowerCase(),
     password: payload.password,
+    termsAccepted: payload.termsAccepted,
   };
 
   const responsePayload = await requestAuth<AuthResponse>(REGISTER_PATH, registerBody);

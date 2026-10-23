@@ -34,6 +34,7 @@ type ChatBubbleProps = {
 
 const CHATBOT_HIDDEN_PATHS = [
   "/",
+  "/login",
   "/platform/questionnaire",
   "/platform/chaside",
   // Registro y recuperación de contraseña: el chat necesita sesión y el botón

@@ -5,6 +5,7 @@ export interface RegisterFormData {
   email: string;
   password: string;
   confirmPassword: string;
+  termsAccepted: boolean;
 }
 
 export interface RegisterError {
@@ -49,6 +50,10 @@ export function validateRegisterForm(data: RegisterFormData): RegisterError[] {
     errors.push({ field: "confirmPassword", message: "Confirmar contraseña es requerido" });
   } else if (data.password !== data.confirmPassword) {
     errors.push({ field: "confirmPassword", message: "Las contraseñas no coinciden" });
+  }
+
+  if (!data.termsAccepted) {
+    errors.push({ field: "termsAccepted", message: "Debes aceptar los términos y condiciones" });
   }
 
   return errors;

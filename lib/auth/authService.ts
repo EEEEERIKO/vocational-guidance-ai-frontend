@@ -14,6 +14,7 @@ export interface RegisterCredentials {
   name: string;
   email: string;
   password: string;
+  termsAccepted: boolean;
 }
 
 const AUTH_TOKEN_KEY = "accessToken";
@@ -40,6 +41,7 @@ class AuthService {
       email: credentials.email,
       password: credentials.password,
       confirmPassword: credentials.password,
+      termsAccepted: credentials.termsAccepted,
     });
     this.setAuthData(session);
     return session;
