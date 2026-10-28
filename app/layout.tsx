@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ChatbotWidget } from "@/components/layout/ChatbotWidget";
 import { FeedbackPrompt } from "@/components/Feedback/FeedbackPrompt";
+import { AnimationInfrastructureProvider } from "@/components/animation/AnimationInfrastructureProvider";
 
 export const metadata: Metadata = {
   title: "Brujula | El Futuro de tu Carrera",
@@ -21,9 +22,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col overflow-x-hidden" suppressHydrationWarning>
-        {children}
-        <FeedbackPrompt />
-        <ChatbotWidget />
+        <AnimationInfrastructureProvider>
+          {children}
+          <FeedbackPrompt />
+          <ChatbotWidget />
+        </AnimationInfrastructureProvider>
       </body>
     </html>
   );

@@ -74,6 +74,10 @@ This project is optimized for deployment on Vercel.
 
 This project is part of a university research initiative focused on reducing student dropout rates using artificial intelligence.
 
+### Animation and gamification infrastructure
+
+The reusable, intentionally inactive animation layer is documented in [`docs/ANIMATION_INFRASTRUCTURE.md`](docs/ANIMATION_INFRASTRUCTURE.md). It covers motion presets, typed orchestration, reduced-motion support, local sound management, tsParticles and the future card/submission integration points. The current assessment questions and answer semantics are not changed by this layer.
+
 ---
 
 ## Auditoría reproducible del motor vocacional

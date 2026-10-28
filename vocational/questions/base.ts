@@ -13,8 +13,10 @@ export const BASE_QUESTIONS: Question[] = [
     phase: "Perfil inicial",
     type: "slider",
     question: "¿Qué edad tienes?",
-    sliderMin: 15,
-    sliderMax: 30,
+    // Se mantiene como valor numérico para el motor, pero la interfaz lo captura
+    // con un campo de edad en lugar de obligar a usar un control deslizante.
+    sliderMin: 12,
+    sliderMax: 120,
   },
 
   {
