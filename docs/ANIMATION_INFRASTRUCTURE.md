@@ -1,0 +1,85 @@
+# Infraestructura de animación y gamificación
+
+Esta capa prepara futuras interacciones visuales sin modificar las preguntas, el scoring ni la persistencia del test. Las animaciones no se disparan automáticamente en el cuestionario actual.
+
+## Dependencias
+
+- `motion`: primitivas React para transiciones, gestos y futuras tarjetas.
+- `howler`: reproducción controlada de sonidos locales.
+- `@tsparticles/react`, `@tsparticles/engine`, `@tsparticles/slim`: partículas bajo demanda.
+- `framer-motion` continúa en uso en componentes existentes; no se reemplazó para evitar regresiones.
+- Rive no se instaló: todavía no existe un personaje o asset interactivo que requiera ese runtime.
+
+## Arquitectura
+
+- `lib/animation/presets.ts`: presets neutrales (`fade`, `scale`, `slide`, `spring`, `cardEntrance`) con duración, easing, intensidad, alternativa para reduced-motion y asociación opcional de sonido.
+- `lib/animation/controller.ts`: controlador tipado y agnóstico del render. Conoce eventos futuros como `answer:submitted`, `question:completed`, `phase:completed`, `card:selected` y `card:swiped`; deduplica por clave y permite cancelar o limpiar.
+- `components/animation/AnimationInfrastructureProvider.tsx`: contexto global con controlador y preferencia `prefers-reduced-motion`.
+- `components/animation/AnimatedCard.tsx`: primitiva preparada para entrada, selección y swipe. `interactive` es opt-in y todavía no se usa en preguntas reales.
+- `components/animation/ParticlesEffect.tsx`: wrapper de tsParticles. Es nulo si no se habilita o si el usuario prefiere reducir movimiento.
+- `lib/animation/soundManager.ts`: registro, reproducción, mute, volumen maestro y descarga de sonidos locales.
+- `lib/animation/tickSound.ts`: genera el tic breve de la ruleta de edad con Web Audio API, sin descargar ni distribuir audio externo.
+
+## Solicitar un efecto futuro
+
+```tsx
+"use client";
+
+import { useAnimationInfrastructure } from "@/components/animation/AnimationInfrastructureProvider";
+
+function FutureEffect() {
+  const { controller } = useAnimationInfrastructure();
+
+  function requestEffect() {
+    const cancel = controller.request({
+      effect: "card:selected",
+      event: "card:selected",
+      dedupeKey: "question-01-card",
+      payload: { questionId: "future-question-id" },
+    });
+    // El componente que renderiza el efecto cancela al desmontarse o cambiar la pregunta.
+    return cancel;
+  }
+
+  return null;
+}
+```
+
+El controlador solo comunica una intención; no guarda respuestas ni llama al motor adaptativo. La integración debe solicitar efectos después de que `submitAnswer` y la persistencia exitosa confirmen el resultado, nunca antes.
+
+## Sonido local
+
+No hay assets de audio instalados ni se reproduce sonido al cargar la aplicación. Para añadir uno en una tarea posterior:
+
+```ts
+const sounds = createSoundManager();
+sounds.register("cardSelected", { src: "/audio/card-selected.mp3", volume: 0.35 });
+sounds.play("cardSelected"); // solo después de una interacción del usuario
+```
+
+Los archivos deben vivir en `public/audio/`. Si faltan, el navegador bloquea autoplay o falla la carga, `SoundManager` ignora el error y el test continúa funcionando.
+
+## Partículas
+
+`ParticlesEffect` acepta un `ISourceOptions` de tsParticles y permanece inactivo por defecto. Una futura configuración puede definir bursts o partículas flotantes y pasar `enabled` únicamente durante un efecto corto. No debe montarse como decoración permanente.
+
+## Reduced motion
+
+`useReducedMotionPreference()` escucha cambios del sistema. Los presets reducen duración e intensidad, las tarjetas no permiten drag y las partículas no se montan. La navegación y la respuesta del test siguen disponibles.
+
+## Próximos puntos de integración
+
+1. **Tres preguntas con tarjetas:** implementar la selección visual en la capa de presentación usando `AnimatedCard`; no modificar `Question`, `submitAnswer`, `ProfileState`, ni las interpretaciones. Las tres preguntas aún no están seleccionadas intencionalmente.
+2. **Efectos de las siete preguntas:** en `components/guidance/pages/Questionnaire.tsx`, `advanceWithAnswer` es el punto donde el motor confirma una respuesta. Los efectos deben conectarse después de `submitAnswer` y de la confirmación de persistencia correspondiente, sin introducir esperas artificiales ni bloquear errores/reintentos.
+
+## Validación
+
+Desde `frontend/`:
+
+```bash
+npx tsc --noEmit
+npm run build
+npm run lint
+```
+
+La infraestructura se considera correcta mientras la aplicación compile y el flujo actual no monte tarjetas, partículas ni sonidos automáticamente.

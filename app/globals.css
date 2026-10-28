@@ -1729,6 +1729,22 @@ body :where(.questionnaire-reference p, .questionnaire-reference li, .platform-c
 .dropout-eyebrow, .dropout-risk-badge { font-size: 12px; }
 .dropout-notice p, .dropout-chart-card > p, .dropout-insight-card p { font-size: 14px; }
 
+/* Ruleta de edad táctil para la primera pregunta del test adaptativo. */
+.age-wheel-picker { position: relative; height: 104px; overflow: hidden; border: 1px solid rgba(116, 83, 166, .22); border-radius: 18px; background: #fffdf7; outline: none; touch-action: pan-x; }
+.age-wheel-picker:focus-visible { box-shadow: 0 0 0 3px rgba(192, 132, 252, .35); }
+.age-wheel-picker__scroller { display: flex; height: 100%; align-items: center; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; padding-inline: calc(50% - 32px); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.age-wheel-picker__scroller::-webkit-scrollbar { display: none; }
+.age-wheel-picker__item { width: 64px; min-width: 64px; height: 64px; position: relative; z-index: 1; scroll-snap-align: center; border: 0; color: rgba(23, 63, 55, .42); background: transparent; font: 600 20px/1 "Manrope", sans-serif; cursor: pointer; opacity: .42; transform: scale(.78); transition: color .18s ease, opacity .18s ease, transform .18s ease; }
+.age-wheel-picker__item[data-distance="1"] { opacity: .72; transform: scale(.9); }
+.age-wheel-picker__item[data-distance="2"] { opacity: .5; transform: scale(.82); }
+.age-wheel-picker__item[data-distance="3"] { opacity: .28; transform: scale(.76); }
+.age-wheel-picker__item.is-selected { color: #173f37; opacity: 1; transform: scale(1.25); }
+.age-wheel-picker__selection { position: absolute; z-index: 0; top: 18px; left: 50%; width: 64px; height: 68px; border: 1px solid rgba(116, 83, 166, .5); border-radius: 14px; background: rgba(238, 231, 248, .72); box-shadow: 0 8px 24px rgba(116, 83, 166, .12); pointer-events: none; transform: translateX(-50%); }
+.age-wheel-picker__fade { position: absolute; z-index: 2; top: 0; bottom: 0; width: 25%; pointer-events: none; }
+.age-wheel-picker__fade--left { left: 0; background: linear-gradient(90deg, #fffdf7, rgba(255, 253, 247, 0)); }
+.age-wheel-picker__fade--right { right: 0; background: linear-gradient(270deg, #fffdf7, rgba(255, 253, 247, 0)); }
+@media (prefers-reduced-motion: reduce) { .age-wheel-picker__item { transition: none; } }
+
 /* En pantallas grandes las seis pistas necesitan espacio suficiente para leerse. */
 @media (min-width: 901px) {
   .discovery-compass .compass-board { width: min(1120px, 90vw); }

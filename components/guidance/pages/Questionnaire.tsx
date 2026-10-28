@@ -108,6 +108,8 @@ import { Slider } from "@/components/guidance/ui/slider";
 import { Button } from "@/components/guidance/ui/button";
 import { Card } from "@/components/guidance/ui/card";
 import { Progress } from "@/components/guidance/ui/progress";
+import { AgeWheelPicker } from "@/components/guidance/AgeWheelPicker";
+import { playAgeTick } from "@/lib/animation/tickSound";
 
 import {
   getInitialQuestion,
@@ -478,6 +480,8 @@ export function Questionnaire() {
   const [multiSelectValue, setMultiSelectValue] =
     useState<string[]>([]);
 
+  const isAgeQuestion = currentQuestion?.id === "base_01";
+
   const [isHydrated, setIsHydrated] = useState(false);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const pendingWrites = useRef<Promise<unknown>[]>([]);
@@ -623,6 +627,10 @@ export function Questionnaire() {
         currentQuestion.sliderMin ?? 1,
       ]);
     }
+
+    setInputValue(currentQuestion.id === "base_01"
+      ? String(currentQuestion.sliderMin ?? 12)
+      : "");
   }, [currentQuestion]);
 
   
@@ -697,6 +705,17 @@ export function Questionnaire() {
       !isHydrated
     ) {
       return;
+    }
+
+    if (isAgeQuestion) {
+      const age = typeof value === "number" ? value : Number(value);
+      const minimumAge = currentQuestion.sliderMin ?? 12;
+      const maximumAge = currentQuestion.sliderMax ?? 120;
+      if (!Number.isInteger(age) || age < minimumAge || age > maximumAge) {
+        setSubmissionError(`Escribe una edad entre ${minimumAge} y ${maximumAge} años.`);
+        return;
+      }
+      value = age;
     }
 
 
@@ -1032,6 +1051,12 @@ export function Questionnaire() {
 
   const canContinueInput =
     inputValue.trim().length > 0;
+
+  const ageValue = Number(inputValue);
+  const canContinueAge = isAgeQuestion
+    && Number.isInteger(ageValue)
+    && ageValue >= (currentQuestion?.sliderMin ?? 12)
+    && ageValue <= (currentQuestion?.sliderMax ?? 120);
 
   const multiSelectDisplayOptions = useMemo(() => {
     const options = currentQuestion?.options ?? [];
@@ -1546,7 +1571,9 @@ export function Questionnaire() {
                           ? "Puedes elegir varias opciones en orden de importancia."
                           : "Puedes elegir varias opciones."
                         : currentQuestion.type === "slider"
-                          ? "Desliza para indicar tu respuesta."
+                          ? currentQuestion.id === "base_01"
+                            ? "Escribe tu edad para continuar."
+                            : "Desliza para indicar tu respuesta."
                           : "Elige la opción que más se parezca a ti."}
                     </p>
 
@@ -1670,7 +1697,45 @@ export function Questionnaire() {
 
                     
 
-                    {currentQuestion.type === "slider" && (
+                    {currentQuestion.type === "slider" && isAgeQuestion && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.3 }}
+                        className="space-y-6"
+                      >
+                        <div className="question-slider-panel rounded-2xl border border-purple-500/20 bg-slate-800/50 p-6">
+                          <p className="mb-3 text-center text-sm font-medium text-purple-200">
+                            Desliza para elegir tu edad
+                          </p>
+                          <AgeWheelPicker
+                            value={ageValue}
+                            min={currentQuestion.sliderMin ?? 12}
+                            max={currentQuestion.sliderMax ?? 120}
+                            onChange={(age) => {
+                              setInputValue(String(age));
+                              setSubmissionError("");
+                            }}
+                            onTick={playAgeTick}
+                          />
+                          <p id="age-answer-help" className="mt-3 text-center text-sm text-purple-300">
+                            Debes tener al menos {currentQuestion.sliderMin ?? 12} años.
+                          </p>
+                        </div>
+
+                        <Button
+                          type="button"
+                          onClick={() => advanceWithAnswer(ageValue)}
+                          disabled={!canContinueAge || isAiThinking || isFinalizing}
+                          className="question-continue-button w-full rounded-2xl bg-gradient-to-r from-purple-500 to-blue-500 py-6 text-lg text-white"
+                        >
+                          Continuar
+                          <ArrowRight className="ml-2 h-5 w-5" />
+                        </Button>
+                      </motion.div>
+                    )}
+
+                    {currentQuestion.type === "slider" && !isAgeQuestion && (
                       <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
