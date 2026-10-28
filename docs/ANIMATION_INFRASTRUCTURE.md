@@ -19,6 +19,7 @@ Esta capa prepara futuras interacciones visuales sin modificar las preguntas, el
 - `components/animation/ParticlesEffect.tsx`: wrapper de tsParticles. Es nulo si no se habilita o si el usuario prefiere reducir movimiento.
 - `lib/animation/soundManager.ts`: registro, reproducción, mute, volumen maestro y descarga de sonidos locales.
 - `lib/animation/tickSound.ts`: genera el tic breve de la ruleta de edad con Web Audio API, sin descargar ni distribuir audio externo.
+  También ofrece sonidos breves para arrastre, depósito, apertura del editor y eliminación de tarjetas.
 
 ## Solicitar un efecto futuro
 
@@ -69,8 +70,22 @@ Los archivos deben vivir en `public/audio/`. Si faltan, el navegador bloquea aut
 
 ## Próximos puntos de integración
 
-1. **Tres preguntas con tarjetas:** implementar la selección visual en la capa de presentación usando `AnimatedCard`; no modificar `Question`, `submitAnswer`, `ProfileState`, ni las interpretaciones. Las tres preguntas aún no están seleccionadas intencionalmente.
-2. **Efectos de las siete preguntas:** en `components/guidance/pages/Questionnaire.tsx`, `advanceWithAnswer` es el punto donde el motor confirma una respuesta. Los efectos deben conectarse después de `submitAnswer` y de la confirmación de persistencia correspondiente, sin introducir esperas artificiales ni bloquear errores/reintentos.
+1. **Tres preguntas con tarjetas:** ya están conectadas en `components/guidance/pages/Questionnaire.tsx` para `base_04`, `base_06` y `base_08` (las preguntas 4, 6 y 8 de la fase `Perfil inicial`). `CardSorting.tsx` mantiene las tarjetas no clasificadas y dos pilas corregibles; el drag es la interacción principal y los controles de corrección permiten devolver una tarjeta al área activa.
+2. **Efectos de las siete preguntas:** en `components/guidance/pages/Questionnaire.tsx`, `advanceWithAnswer` es el punto donde el motor confirma una respuesta. Los futuros efectos deben conectarse después de `submitAnswer` y de la confirmación de persistencia correspondiente, sin introducir esperas artificiales ni bloquear errores/reintentos.
+
+### Contrato de las tarjetas
+
+Las tarjetas son únicamente una presentación de la respuesta. Las opciones ubicadas en `Me interesa` se guardan en `multiSelectValue` y las de `No me interesa` se guardan temporalmente en `cardSortNoInterestValue`. Al continuar, `advanceWithAnswer()` envía al backend únicamente el array de opciones positivas, que es el mismo formato que utilizaban estas preguntas antes de la interfaz de dos pilas. No se envían las etiquetas de las pilas, no se crean endpoints nuevos y no se modifica el motor.
+
+El botón solo se habilita cuando las 12 opciones únicas esperadas están clasificadas exactamente una vez. Al devolver una tarjeta a la zona activa, se eliminan sus dos clasificaciones y el botón vuelve a deshabilitarse.
+
+### Ajustar la interacción
+
+- Umbral de entrega: `info.offset.x <= -170` o `>= 170` en `CardSorting.tsx`, para evitar clasificaciones accidentales.
+- Elasticidad y área de arrastre: `dragElastic` y `dragConstraints` en la tarjeta activa.
+- Rotación y escala: `useTransform(dragX, ...)` en la misma clase.
+- Apilado: `card-sort-pile__stack-card` usa offsets y rotaciones deterministas por índice en `globals.css`.
+- Movimiento reducido: `reducedMotion` desactiva el drag y reduce las transiciones, manteniendo los botones de clasificación.
 
 ## Validación
 

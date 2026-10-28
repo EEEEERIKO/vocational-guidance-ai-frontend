@@ -109,6 +109,7 @@ import { Button } from "@/components/guidance/ui/button";
 import { Card } from "@/components/guidance/ui/card";
 import { Progress } from "@/components/guidance/ui/progress";
 import { AgeWheelPicker } from "@/components/guidance/AgeWheelPicker";
+import { CardSorting, type CardClassification } from "@/components/guidance/CardSorting";
 import { playAgeTick } from "@/lib/animation/tickSound";
 
 import {
@@ -184,6 +185,8 @@ const FOLLOWUP_FALLBACK_ICONS: LucideIcon[] = [
   Network, Wrench, Stethoscope, BarChart3, Users, GitCompare,
   MessageCircle, PenLine, BookOpen, Microscope, Lightbulb, Sprout,
 ];
+
+const CARD_SORT_QUESTION_IDS = new Set(["base_04", "base_06", "base_08"]);
 
 function getOptionIconFamily(option: string): FollowupIconFamily | null {
   const text = option
@@ -310,7 +313,7 @@ function QuestionLandscape({ phase }: { phase: number }) {
 }
 
 function QuestionnaireBrand() {
-  return <div className="questionnaire-brand"><span className="brand-mark"><Compass size={25} /></span><span><strong>OrientaAI</strong><small>Tu orientación vocacional</small></span></div>;
+  return <div className="questionnaire-brand"><span className="brand-mark"><Compass size={25} /></span><span><strong>Brújula</strong><small>Tu orientación vocacional</small></span></div>;
 }
 
 function JourneyNav({ active, phaseProgress = 0, compact = false }: { active: number; phaseProgress?: number; compact?: boolean }) {
@@ -480,7 +483,13 @@ export function Questionnaire() {
   const [multiSelectValue, setMultiSelectValue] =
     useState<string[]>([]);
 
+  const [cardSortNoInterestValue, setCardSortNoInterestValue] =
+    useState<string[]>([]);
+
   const isAgeQuestion = currentQuestion?.id === "base_01";
+  const isCardSortQuestion = currentQuestion
+    ? CARD_SORT_QUESTION_IDS.has(currentQuestion.id)
+    : false;
 
   const [isHydrated, setIsHydrated] = useState(false);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
@@ -605,6 +614,7 @@ export function Questionnaire() {
     setInputValue("");
 
     setMultiSelectValue([]);
+    setCardSortNoInterestValue([]);
 
     
 
@@ -716,6 +726,24 @@ export function Questionnaire() {
         return;
       }
       value = age;
+    }
+
+    if (isCardSortQuestion) {
+      const expected = new Set(currentQuestion.options ?? []);
+      const selected = Array.isArray(value) ? value : multiSelectValue;
+      const classified = new Set([...selected, ...cardSortNoInterestValue]);
+      const isComplete = expected.size === 12
+        && classified.size === expected.size
+        && [...classified].every(option => expected.has(option));
+
+      if (!isComplete) {
+        setSubmissionError("Clasifica las 12 actividades antes de continuar.");
+        return;
+      }
+
+      // El backend sigue recibiendo únicamente las opciones positivas,
+      // exactamente como antes de esta presentación en dos grupos.
+      value = selected;
     }
 
 
@@ -1043,7 +1071,15 @@ export function Questionnaire() {
   // ==========================================================
 
   const canContinueMultiSelect =
-  currentQuestion?.ordered
+    isCardSortQuestion
+      ? (() => {
+          const expected = new Set(currentQuestion?.options ?? []);
+          const classified = new Set([...multiSelectValue, ...cardSortNoInterestValue]);
+          return expected.size === 12
+            && classified.size === expected.size
+            && [...classified].every(option => expected.has(option));
+        })()
+      : currentQuestion?.ordered
     ? multiSelectValue.length === (
         currentQuestion.maxSelections ?? 3
       )
@@ -1057,6 +1093,25 @@ export function Questionnaire() {
     && Number.isInteger(ageValue)
     && ageValue >= (currentQuestion?.sliderMin ?? 12)
     && ageValue <= (currentQuestion?.sliderMax ?? 120);
+
+  const classifyCard = (option: string, classification: CardClassification | null) => {
+    if (!isCardSortQuestion || isAiThinking || isFinalizing) return;
+
+    if (classification === "interested") {
+      setMultiSelectValue(current => [...current.filter(item => item !== option), option]);
+      setCardSortNoInterestValue(current => current.filter(item => item !== option));
+      return;
+    }
+
+    if (classification === "not-interested") {
+      setMultiSelectValue(current => current.filter(item => item !== option));
+      setCardSortNoInterestValue(current => [...current.filter(item => item !== option), option]);
+      return;
+    }
+
+    setMultiSelectValue(current => current.filter(item => item !== option));
+    setCardSortNoInterestValue(current => current.filter(item => item !== option));
+  };
 
   const multiSelectDisplayOptions = useMemo(() => {
     const options = currentQuestion?.options ?? [];
@@ -1565,17 +1620,19 @@ export function Questionnaire() {
                       {currentQuestion.question}
                     </h1>
 
-                    <p className="question-guidance">
-                      {currentQuestion.type === "multi-select"
-                        ? currentQuestion.ordered
-                          ? "Puedes elegir varias opciones en orden de importancia."
-                          : "Puedes elegir varias opciones."
-                        : currentQuestion.type === "slider"
-                          ? currentQuestion.id === "base_01"
-                            ? "Escribe tu edad para continuar."
-                            : "Desliza para indicar tu respuesta."
-                          : "Elige la opción que más se parezca a ti."}
-                    </p>
+                    {!isCardSortQuestion && (
+                      <p className="question-guidance">
+                        {currentQuestion.type === "multi-select"
+                          ? currentQuestion.ordered
+                            ? "Puedes elegir varias opciones en orden de importancia."
+                            : "Puedes elegir varias opciones."
+                          : currentQuestion.type === "slider"
+                            ? currentQuestion.id === "base_01"
+                              ? "Escribe tu edad para continuar."
+                              : "Desliza para indicar tu respuesta."
+                            : "Elige la opción que más se parezca a ti."}
+                      </p>
+                    )}
 
                   </motion.div>
 
@@ -1793,8 +1850,32 @@ export function Questionnaire() {
                         MULTI SELECT
                     ======================================== */}
 
-                    {currentQuestion.type ===
-                      "multi-select" && (
+                    {currentQuestion.type === "multi-select" && isCardSortQuestion && (
+                      <motion.div className="space-y-5">
+                        <CardSorting
+                          options={currentQuestion.options ?? []}
+                          interested={multiSelectValue}
+                          notInterested={cardSortNoInterestValue}
+                          icons={Object.fromEntries(
+                            (currentQuestion.options ?? []).map((option, index) => [option, questionOptionIcons[index]])
+                          )}
+                          onClassify={classifyCard}
+                        />
+                        {canContinueMultiSelect && (
+                          <Button
+                            type="button"
+                            onClick={() => advanceWithAnswer(multiSelectValue)}
+                            disabled={isAiThinking || isFinalizing}
+                            className="w-full rounded-2xl bg-gradient-to-r from-purple-500 to-blue-500 py-6 text-lg text-white"
+                          >
+                            Continuar
+                            <ArrowRight className="ml-2 h-5 w-5" />
+                          </Button>
+                        )}
+                      </motion.div>
+                    )}
+
+                    {currentQuestion.type === "multi-select" && !isCardSortQuestion && (
 
                       <motion.div
                         initial={{
