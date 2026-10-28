@@ -16,6 +16,10 @@ Esta capa prepara futuras interacciones visuales sin modificar las preguntas, el
 - `lib/animation/controller.ts`: controlador tipado y agnóstico del render. Conoce eventos futuros como `answer:submitted`, `question:completed`, `phase:completed`, `card:selected` y `card:swiped`; deduplica por clave y permite cancelar o limpiar.
 - `components/animation/AnimationInfrastructureProvider.tsx`: contexto global con controlador y preferencia `prefers-reduced-motion`.
 - `components/animation/AnimatedCard.tsx`: primitiva preparada para entrada, selección y swipe. `interactive` es opt-in y todavía no se usa en preguntas reales.
+- `components/guidance/MotionTrail.tsx`: registra un historial acotado del `MotionValue` de arrastre y construye una curva SVG que se actualiza por `requestAnimationFrame`; al soltar, se desvanece y limpia sus puntos.
+- `components/guidance/ParticleCelebration.tsx`: celebra cada respuesta confirmada en un `canvas` de viewport completo con poblaciones independientes de confeti (220/260), estrellas (45/58), destellos y partículas luminosas; incluye emisiones laterales, ondas de luz, ráfagas radiales, gravedad, resistencia del aire, rotación y desvanecimiento.
+- `components/guidance/QuestionAchievementTransition.tsx`: adaptador visual sin texto, insignias ni controles; conserva el contrato usado por el cuestionario y monta únicamente la celebración de partículas.
+- `lib/animation/celebrationEngine.ts`: registro de ocho presets (`star-explosion`, `prism-wave`, `constellation`, `vortex`, `solar-pulse`, `stardust`, `mini-fireworks` y `falling-stars`), selector que evita repetir los últimos tres y audio procedural breve asociado a cada familia.
 - `components/animation/ParticlesEffect.tsx`: wrapper de tsParticles. Es nulo si no se habilita o si el usuario prefiere reducir movimiento.
 - `lib/animation/soundManager.ts`: registro, reproducción, mute, volumen maestro y descarga de sonidos locales.
 - `lib/animation/tickSound.ts`: genera el tic breve de la ruleta de edad con Web Audio API, sin descargar ni distribuir audio externo.
@@ -62,11 +66,11 @@ Los archivos deben vivir en `public/audio/`. Si faltan, el navegador bloquea aut
 
 ## Partículas
 
-`ParticlesEffect` acepta un `ISourceOptions` de tsParticles y permanece inactivo por defecto. Una futura configuración puede definir bursts o partículas flotantes y pasar `enabled` únicamente durante un efecto corto. No debe montarse como decoración permanente.
+`ParticlesEffect` acepta un `ISourceOptions` de tsParticles y permanece inactivo por defecto. La celebración activa usa el renderer Canvas propio para evitar duplicar motores; tsParticles queda disponible para efectos futuros que no requieran esta orquestación.
 
 ## Reduced motion
 
-`useReducedMotionPreference()` escucha cambios del sistema. Los presets reducen duración e intensidad, las tarjetas no permiten drag y las partículas no se montan. La navegación y la respuesta del test siguen disponibles.
+`useReducedMotionPreference()` escucha cambios del sistema. Los presets reducen duración e intensidad, la celebración conserva solo una confirmación breve, las tarjetas no permiten drag y la navegación y respuesta del test siguen disponibles. El control de sonido del encabezado guarda la preferencia en `localStorage`.
 
 ## Próximos puntos de integración
 

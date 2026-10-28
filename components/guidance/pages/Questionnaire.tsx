@@ -94,6 +94,8 @@ import {
   TreePine,
   UserRound,
   Sparkles,
+  Volume2,
+  VolumeX,
   ArrowRight,
   Check,
   Users,
@@ -109,8 +111,11 @@ import { Button } from "@/components/guidance/ui/button";
 import { Card } from "@/components/guidance/ui/card";
 import { Progress } from "@/components/guidance/ui/progress";
 import { AgeWheelPicker } from "@/components/guidance/AgeWheelPicker";
+import { QuestionAchievementTransition, type AchievementEffect } from "@/components/guidance/QuestionAchievementTransition";
+import { useAnimationInfrastructure } from "@/components/animation/AnimationInfrastructureProvider";
 import { CardSorting, type CardClassification } from "@/components/guidance/CardSorting";
 import { playAgeTick } from "@/lib/animation/tickSound";
+import { isCelebrationSoundMuted, playCelebrationSound, selectCelebrationPreset, setCelebrationSoundMuted, type CelebrationMilestone } from "@/lib/animation/celebrationEngine";
 
 import {
   getInitialQuestion,
@@ -301,6 +306,40 @@ function TrailHiker({ x, y, scale = 1 }: { x: number; y: number; scale?: number 
 }
 
 function QuestionLandscape({ phase }: { phase: number }) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layerRoot = scene.parentElement;
+    if (!layerRoot) return;
+
+    let frame = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    const update = () => {
+      currentX += (targetX - currentX) * 0.08;
+      currentY += (targetY - currentY) * 0.08;
+      layerRoot.style.setProperty("--parallax-x", `${currentX.toFixed(2)}px`);
+      layerRoot.style.setProperty("--parallax-y", `${currentY.toFixed(2)}px`);
+      frame = requestAnimationFrame(update);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      targetX = Math.max(-1, Math.min(1, event.clientX / window.innerWidth * 2 - 1)) * 3;
+      targetY = Math.max(-1, Math.min(1, event.clientY / window.innerHeight * 2 - 1)) * 2;
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    frame = requestAnimationFrame(update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onPointerMove);
+      layerRoot.style.removeProperty("--parallax-x");
+      layerRoot.style.removeProperty("--parallax-y");
+    };
+  }, []);
+
   const scenes = [
     { mountain: "M0 189 151 92l91 67 126-106 137 123 114-81 120 86 122-69 145 84 133-72 201 96v100H0V189Z", ground: "M0 235c218-50 393 5 561-24 190-33 368-11 879 26v83H0v-85Z", path: "M720 330c-1-39-27-52-23-86", label: "INICIO" },
     { mountain: "M0 177 138 68l99 84L373 35l145 139 112-101 133 103 118-85 159 101 118-89 282 113v104H0V177Z", ground: "M0 226c204-57 352 7 526-16 231-31 431-1 914 29v81H0v-94Z", path: "M727 330c-12-45 37-54 8-91-20-25-9-42 10-57", label: "EXPLORAR" },
@@ -309,7 +348,34 @@ function QuestionLandscape({ phase }: { phase: number }) {
     { mountain: "M0 216 128 137l75 47 102-92 112 103 89-64 96 70 101-85 112 81 91-57 108 65 116-76 110 77v114H0V216Z", ground: "M0 293c213-25 399 12 573-4 181-17 324-8 486 3 135 9 237-9 381-13v41H0v-27Z", path: "M610 320c30-22 66-28 114-27", label: "MIRADOR" },
   ];
   const scene = scenes[Math.min(Math.max(phase, 0), scenes.length - 1)];
-  return <div className={`question-landscape landscape-phase-${phase + 1}`} aria-hidden="true"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMid slice"><circle cx="1110" cy="57" r="46" fill="#f4dca1" /><path d={scene.mountain} fill={phase === 0 ? "#aebfaf" : phase === 4 ? "#638579" : "#789689"} /><path d={scene.ground} fill={phase === 4 ? "#315e51" : "#dfe3c7"} /><path d={scene.path} fill="none" stroke="#e7c98d" strokeWidth={phase === 2 ? "38" : "46"} strokeLinecap="round" /><path d={scene.path} fill="none" stroke="#f3dca8" strokeWidth={phase === 2 ? "25" : "24"} strokeLinecap="round" /><TrailHiker x={phase === 3 ? 739 : phase === 2 ? 659 : phase === 1 ? 725 : 691} y={phase === 3 ? 215 : phase === 2 ? 192 : phase === 1 ? 206 : 219} scale={1.08} /><g transform={`translate(${phase === 0 ? 630 : 805} ${phase === 3 ? 80 : 192})`}><path d="M0 48V0" stroke="#70503b" strokeWidth="5" /><path d="M3 3h78L67 16l14 14H3V3Z" fill={phase === 4 ? "#7453a6" : "#fffaf0"} stroke="#c8bfa9" /><text x="37" y="19" textAnchor="middle" fill={phase === 4 ? "#fff" : "#7453a6"} fontSize="8" fontWeight="700">{scene.label}</text></g></svg></div>;
+  return <div ref={sceneRef} className={`question-landscape landscape-phase-${phase + 1}`} aria-hidden="true"><div className="question-landscape__light" /><svg className="question-landscape__art" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMid slice"><circle cx="1110" cy="57" r="46" fill="#f4dca1" /><path d={scene.mountain} fill={phase === 0 ? "#aebfaf" : phase === 4 ? "#638579" : "#789689"} /><path d={scene.ground} fill={phase === 4 ? "#315e51" : "#dfe3c7"} /><path d={scene.path} fill="none" stroke="#e7c98d" strokeWidth={phase === 2 ? "38" : "46"} strokeLinecap="round" /><path d={scene.path} fill="none" stroke="#f3dca8" strokeWidth={phase === 2 ? "25" : "24"} strokeLinecap="round" /><TrailHiker x={phase === 3 ? 739 : phase === 2 ? 659 : phase === 1 ? 725 : 691} y={phase === 3 ? 215 : phase === 2 ? 192 : phase === 1 ? 206 : 219} scale={1.08} /><g transform={`translate(${phase === 0 ? 630 : 805} ${phase === 3 ? 80 : 192})`}><path d="M0 48V0" stroke="#70503b" strokeWidth="5" /><path d="M3 3h78L67 16l14 14H3V3Z" fill={phase === 4 ? "#7453a6" : "#fffaf0"} stroke="#c8bfa9" /><text x="37" y="19" textAnchor="middle" fill={phase === 4 ? "#fff" : "#7453a6"} fontSize="8" fontWeight="700">{scene.label}</text></g></svg></div>;
+}
+
+function QuestionFoliage() {
+  return <div className="question-foliage" aria-hidden="true">
+    <svg className="question-foliage__cluster question-foliage__cluster--left" viewBox="0 0 280 250" role="presentation">
+      <g className="question-foliage__plant question-foliage__plant--left">
+        <path className="question-foliage__stem" d="M26 253C42 196 76 145 124 91" />
+        <path className="question-foliage__stem question-foliage__stem--fine" d="M62 231C82 184 143 151 190 129M92 181c-7-40-1-79 12-119M121 145c43-25 76-28 112-20" />
+        <g className="question-foliage__leaf question-foliage__leaf--one"><path d="M121 95C83 80 57 47 63 13c35 5 65 30 58 82Z" /><path className="question-foliage__vein" d="M119 91C99 69 83 46 65 16" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--two"><path d="M124 145C77 151 37 135 18 101c38-13 78 0 106 44Z" /><path className="question-foliage__vein" d="M119 143C83 133 52 119 21 103" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--three"><path d="M157 136c9-46 40-78 81-87 8 39-20 78-81 87Z" /><path className="question-foliage__vein" d="M162 132c25-30 48-55 73-79" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--four"><path d="M77 213c-45-4-73-29-77-66 37-5 70 17 77 66Z" /><path className="question-foliage__vein" d="M72 207C46 185 25 162 3 149" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--five"><path d="M66 228c35-38 75-48 112-29-18 34-58 47-112 29Z" /><path className="question-foliage__vein" d="M72 224c34-13 65-20 101-22" /></g>
+      </g>
+    </svg>
+    <svg className="question-foliage__cluster question-foliage__cluster--right" viewBox="0 0 300 270" role="presentation">
+      <g className="question-foliage__plant question-foliage__plant--right">
+        <path className="question-foliage__stem" d="M274 272C254 210 220 149 164 89" />
+        <path className="question-foliage__stem question-foliage__stem--fine" d="M240 244c-30-51-74-87-126-117M215 204c7-46 3-91-13-132M181 143c-39-26-76-34-121-24" />
+        <g className="question-foliage__leaf question-foliage__leaf--one"><path d="M166 96c42-20 72-54 68-92-38 3-70 30-68 92Z" /><path className="question-foliage__vein" d="M168 91c21-25 42-50 64-83" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--two"><path d="M164 142c50 5 90-14 108-49-40-14-82-1-108 49Z" /><path className="question-foliage__vein" d="M169 139c37-12 69-27 98-44" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--three"><path d="M132 130c-7-48-37-80-77-91-10 40 18 79 77 91Z" /><path className="question-foliage__vein" d="M127 126C103 96 80 70 56 45" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--four"><path d="M225 226c45-5 72-32 75-70-37-4-69 19-75 70Z" /><path className="question-foliage__vein" d="M230 219c25-24 45-47 66-65" /></g>
+        <g className="question-foliage__leaf question-foliage__leaf--five"><path d="M232 244c-35-39-74-51-113-33 18 36 59 51 113 33Z" /><path className="question-foliage__vein" d="M226 239c-34-14-66-23-102-25" /></g>
+      </g>
+    </svg>
+  </div>;
 }
 
 function QuestionnaireBrand() {
@@ -321,8 +387,8 @@ function JourneyNav({ active, phaseProgress = 0, compact = false }: { active: nu
   return <div className={`questionnaire-journey ${compact ? "is-compact" : ""}`} aria-label="Progreso del recorrido"><div className="questionnaire-journey-line">{labels.slice(0, -1).map((_, index) => { const segmentProgress = index < active ? 100 : index === active ? phaseProgress * 100 : 0; return <span className="questionnaire-journey-segment" key={index}><i style={{ width: `${segmentProgress}%` }} /></span>; })}</div>{labels.map((label, index) => <span className={`questionnaire-journey-stop ${index <= active ? "is-active" : ""}`} key={label}><i>{index < active ? <Check size={13} /> : index + 1}</i><small>{label}</small></span>)}</div>;
 }
 
-function QuestionnaireShell({ step, phaseProgress, onHome }: { step: number; phaseProgress: number; onHome: () => void }) {
-  return <nav className="experience-nav questionnaire-experience-nav"><button type="button" className="questionnaire-brand-button" onClick={onHome}><QuestionnaireBrand /></button><div className="questionnaire-nav-progress"><span>Tu recorrido</span><JourneyNav active={step} phaseProgress={phaseProgress} compact /></div><button type="button" className="close-button" onClick={onHome}>Salir</button></nav>;
+function QuestionnaireShell({ step, phaseProgress, onHome, soundMuted, onToggleSound }: { step: number; phaseProgress: number; onHome: () => void; soundMuted: boolean; onToggleSound: () => void }) {
+  return <nav className="experience-nav questionnaire-experience-nav"><button type="button" className="questionnaire-brand-button" onClick={onHome}><QuestionnaireBrand /></button><div className="questionnaire-nav-progress"><span>Tu recorrido</span><JourneyNav active={step} phaseProgress={phaseProgress} compact /></div><div className="questionnaire-nav-actions"><button type="button" className="questionnaire-sound-toggle" onClick={onToggleSound} aria-label={soundMuted ? "Activar sonidos de celebración" : "Silenciar sonidos de celebración"} title={soundMuted ? "Activar sonidos" : "Silenciar sonidos"}>{soundMuted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}</button><button type="button" className="close-button" onClick={onHome}>Salir</button></div></nav>;
 }
 
 function Processing({ onDone, ready }: { onDone: () => void; ready: boolean }) {
@@ -437,6 +503,7 @@ export function startNewVocationalTest(): void {
 export function Questionnaire() {
 
   const navigate = useNavigate();
+  const { reducedMotion } = useAnimationInfrastructure();
 
 
   // ==========================================================
@@ -464,6 +531,10 @@ export function Questionnaire() {
 
   const [isFinalizing, setIsFinalizing] =
     useState(false);
+
+  const [achievementEffect, setAchievementEffect] = useState<{ effect: AchievementEffect; phaseChange: boolean } | null>(null);
+
+  const [celebrationSoundMuted, setCelebrationSoundMutedState] = useState(isCelebrationSoundMuted);
 
   const [resultsReady, setResultsReady] =
     useState(false);
@@ -879,6 +950,11 @@ export function Questionnaire() {
 
         completedRef.current = true;
 
+        const finalEffect = selectCelebrationPreset("final");
+        setAchievementEffect({ effect: finalEffect, phaseChange: true });
+        playCelebrationSound(finalEffect, "final");
+        window.setTimeout(() => setAchievementEffect(null), 1320);
+
         setIsAiThinking(false);
 
         setResultsReady(false);
@@ -977,6 +1053,14 @@ export function Questionnaire() {
       // ------------------------------------------------------
       // ACTUALIZAR PREGUNTA
       // ------------------------------------------------------
+
+      const phaseChange = result.nextQuestion.phase !== currentQuestion.phase;
+      const milestone: CelebrationMilestone = phaseChange ? "phase" : null;
+      const effect = selectCelebrationPreset(milestone);
+      setAchievementEffect({ effect, phaseChange });
+      playCelebrationSound(effect, milestone);
+      await new Promise(resolve => setTimeout(resolve, reducedMotion ? 180 : phaseChange ? 1050 : 900));
+      setAchievementEffect(null);
 
       setCurrentQuestion(
         result.nextQuestion
@@ -1210,8 +1294,27 @@ export function Questionnaire() {
 
     <main className={`questionnaire-reference experience questionnaire-options-${questionOptionCount} phase-${phaseIndex + 1} min-h-screen flex flex-col`}>
 
-      <QuestionnaireShell step={isFinalizing ? 4 : phaseIndex} phaseProgress={isFinalizing ? 1 : phaseProgress} onHome={() => navigate("/")} />
+      <QuestionnaireShell
+        step={isFinalizing ? 4 : phaseIndex}
+        phaseProgress={isFinalizing ? 1 : phaseProgress}
+        onHome={() => navigate("/")}
+        soundMuted={celebrationSoundMuted}
+        onToggleSound={() => {
+          const nextMuted = !celebrationSoundMuted;
+          setCelebrationSoundMutedState(nextMuted);
+          setCelebrationSoundMuted(nextMuted);
+        }}
+      />
       <section className={`question-screen phase-${phaseIndex + 1}`}>
+      <AnimatePresence>
+        {achievementEffect && (
+          <QuestionAchievementTransition
+            effect={achievementEffect.effect}
+            phaseChange={achievementEffect.phaseChange}
+            reducedMotion={reducedMotion}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={`question-landscape-${phaseIndex}`}
@@ -1225,6 +1328,7 @@ export function Questionnaire() {
         </motion.div>
       </AnimatePresence>
       {phaseIndex === 0 && <div className="question-clouds" aria-hidden="true"><span className="question-cloud cloud-one" /><span className="question-cloud cloud-two" /><span className="question-cloud cloud-three" /></div>}
+      <QuestionFoliage />
       <div className="question-lower-symbols" aria-hidden="true">
         <span className="background-symbol lower-symbol-one">✦</span>
         <span className="background-symbol lower-symbol-two">◌</span>
@@ -1405,144 +1509,6 @@ export function Questionnaire() {
                 }}
               />
 
-            ) : isAiThinking ? (
-
-              <motion.div
-                key="thinking"
-                initial={{
-                  opacity: 0,
-                  scale: 0.9,
-                }}
-                animate={{
-                  opacity: 1,
-                  scale: 1,
-                }}
-                exit={{
-                  opacity: 0,
-                  scale: 0.9,
-                }}
-              >
-
-                <Card className="
-                  bg-slate-900/50
-                  backdrop-blur-xl
-                  border-purple-500/20
-                  p-12
-                  rounded-3xl
-                  text-center
-                ">
-
-                  <motion.div
-                    animate={{
-                      rotate: 360,
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                    className="
-                      inline-flex
-                      items-center
-                      justify-center
-                      w-20
-                      h-20
-                      rounded-full
-                      bg-gradient-to-br
-                      from-purple-500/20
-                      to-blue-500/20
-                      mb-6
-                    "
-                  >
-
-                    <Sparkles
-                      className="
-                        w-10
-                        h-10
-                        text-purple-400
-                      "
-                    />
-
-                  </motion.div>
-
-
-                  <h2 className="
-                    text-2xl
-                    font-semibold
-                    text-white
-                    mb-3
-                  ">
-                    {isFinalizing
-                      ? "Preparando tus resultados..."
-                      : "Analizando tu respuesta..."}
-                  </h2>
-
-
-                  <p className="
-                    text-purple-200/70
-                  ">
-                    {isFinalizing
-                      ? "Estamos organizando tu perfil vocacional."
-                      : "Estamos identificando qué información necesitamos conocer a continuación."}
-                  </p>
-
-
-                  <div className="
-                    flex
-                    items-center
-                    justify-center
-                    gap-2
-                    mt-6
-                  ">
-
-                    {[0, 1, 2].map(
-                      (item) => (
-
-                        <motion.div
-                          key={item}
-                          animate={{
-                            scale: [
-                              1,
-                              1.2,
-                              1,
-                            ],
-                          }}
-                          transition={{
-                            duration: 0.8,
-                            repeat: Infinity,
-                            delay:
-                              item * 0.2,
-                          }}
-                          className="
-                            w-2
-                            h-2
-                            rounded-full
-                            bg-purple-400
-                          "
-                        />
-
-                      )
-                    )}
-
-                  </div>
-
-
-                  {submissionError && (
-
-                    <p className="
-                      mt-6
-                      text-sm
-                      text-red-300
-                    ">
-                      {submissionError}
-                    </p>
-
-                  )}
-
-                </Card>
-
-              </motion.div>
-
             ) : (
 
 
@@ -1554,19 +1520,22 @@ export function Questionnaire() {
                 key={`question-${currentQuestion.id}`}
                 initial={{
                   opacity: 0,
-                  x: 100,
+                  y: 16,
+                  scale: 0.985,
                 }}
                 animate={{
                   opacity: 1,
-                  x: 0,
+                  y: 0,
+                  scale: 1,
                 }}
                 exit={{
                   opacity: 0,
-                  x: -100,
+                  y: -12,
+                  scale: 0.99,
                 }}
                 transition={{
-                  type: "spring",
-                  stiffness: 100,
+                  duration: 0.42,
+                  ease: "easeOut",
                 }}
               >
 
