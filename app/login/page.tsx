@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthBrand, AuthLandscape } from "@/components/auth/AuthVisual";
 import { authService } from "@/lib/auth/authService";
+import { withBasePath } from "@/lib/basePath";
 
 type AuthMode = "login" | "register";
 
@@ -56,7 +57,7 @@ export default function LoginPage() {
 
       // Fuerza una navegación real después de autenticar para que producción
       // no conserve una ruta 404 del router cliente/caché anterior.
-      window.location.replace(destination);
+      window.location.replace(withBasePath(destination));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error desconocido");
     } finally {
