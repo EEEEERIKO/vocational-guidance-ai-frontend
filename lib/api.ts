@@ -4,6 +4,7 @@
  */
 
 import { clearSession, getStoredSession } from "./auth/sessionAuth";
+import { stripBasePath, withBasePath } from "./basePath";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3001/api";
 
@@ -63,9 +64,10 @@ class ApiClient {
     if (!response.ok) {
       if (response.status === 401 && typeof window !== "undefined") {
         clearSession();
-        const currentPath = `${window.location.pathname}${window.location.search}`;
-        if (!window.location.pathname.startsWith("/login")) {
-          window.location.replace(`/login?redirect=${encodeURIComponent(currentPath)}`);
+        const pathname = stripBasePath(window.location.pathname);
+        const currentPath = `${pathname}${window.location.search}`;
+        if (!pathname.startsWith("/login")) {
+          window.location.replace(withBasePath(`/login?redirect=${encodeURIComponent(currentPath)}`));
         }
       }
       const errorMessage = data.message || data.error || "Error desconocido";
